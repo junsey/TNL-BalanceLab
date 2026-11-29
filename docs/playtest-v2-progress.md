@@ -21,8 +21,8 @@ Verificación local: lint, format:check, typecheck,155/155tests, build, test:web
 |---:|---|---|
 |01|Auditoría y baseline reproducible|`035f7be` + ajuste `5baf09e`; remoto verificado, árbol limpio, CI46217440870 verde|
 |02|Versiones, Atributos y resolución|`3af9a9e`; remoto verificado, árbol limpio al entregar, CI46218363630 verde|
-|03|Combate alineado con CORE|Verificación local completa; commit de esta entrega, CI remoto a verificar|
-|04|Catálogos, creación y cristales iniciales|Pendiente|
+|03|Combate alineado con CORE|`1e3e2f7`; remoto verificado, árbol limpio al entregar, CI46271402990 verde|
+|04|Catálogos, creación y cristales iniciales|Verificación local completa; commit de esta entrega, CI remoto a verificar|
 |05|Persistencia y mejoras atómicas|Pendiente|
 |06|Lifecycle, mapa y Coliseo cinco niveles|Pendiente|
 |07|Equipamiento y tienda solo lectura|Pendiente|
@@ -59,3 +59,9 @@ Implementación, criterio de01con escudo, cobertura parcial del banco y modelos 
 Hallazgo en verificación: activar tablas de deterioro/lesiones ausentes detiene el encuentro como `UNRESOLVED_RULE`. Se preservó ese comportamiento y las omisiones explícitas del banco anterior, se añadieron sus etiquetas visibles y se separaron versiones de informe por cobertura. No se lo ocultó como un fallo de dados ni se inventaron consecuencias. Los tests de criatura usan el banco parcial autorizado; las pruebas de lesión habilitan la consulta de tabla para verificar la condición exacta.
 
 Verificación de entrega:13 pruebas específicas,175/175suite total, lint, format:check, typecheck, build, test:web, baseline congelado y test:current-core-ui correctos. Test:web también guarda/restaura un replay vigente por HTTP/PostgreSQL de ensayo y rechaza versiones ajenas. Test:ui histórico pasó1/4PJ,15enemigos,390/1440px, defensa/equipo/reanudación/replay. Sin migraciones DB, cambios de dependencias ni activación de Home. Las capturas históricas generadas por test:ui se revisaron y conservaron sus originales en git; el nuevo reporte UI se guarda separado. CI de la etapa02 completo y verde antes de entregar03.
+
+## Etapa04: catálogo y generador actuales
+
+Fuentes de creación revalidadas29/11, sin cambios de revisión. Transcripción nativa, catálogo versionado y procedimiento compartido con versión histórica; detalles en [playtest-v2-creation.md](playtest-v2-creation.md). Resuelve R12–19/R68–76 para la generación vigente. R19 se corrigió en auditoría: el generador anterior permitía algunas Entrenadas como adicionales. Los históricos conservan su comportamiento por versión; la nueva entrada pública rechaza puntos libres y describe10/0/0 cristales únicamente al completar. La confirmación y concesión persistentes se implementan en05. No se acuñó ningún recurso real durante las auditorías.
+
+Verificación de entrega:8 pruebas específicas y183/183suite total; lint, formato, types, build y test:web correctos. `audit:creation` verificó1000creaciones actuales y1000rutas mundiales, conservando960pendientes; tres vectores actuales congelados. El baseline01 y las10000creaciones históricas permanecen exactos. Se conservó el comando histórico separado. No cambió UI ni DB: el wizard básico entra en09. Sin secretos, dependencias nuevas ni datos personales en los reportes.

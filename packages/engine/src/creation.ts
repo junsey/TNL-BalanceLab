@@ -3,6 +3,15 @@ import { seedRng, rngVersion, rollDie } from "./rng.ts";
 import { parseDice, thresholds } from "./dice.ts";
 import { skillValue } from "./skills.ts";
 import {
+  currentRulesVersion,
+  currentAttributeGeneration,
+  capacityThresholds,
+  skillCapacity,
+  deriveHumanReserves,
+  validateCurrentManualAttribute,
+} from "./current-rules.ts";
+import { currentAttributeCategory } from "../../schemas/src/current-rules.ts";
+import {
   attributeGeneration,
   creationAttribute,
   parseCreationCatalog,
@@ -12,6 +21,7 @@ import {
 } from "./creation-catalog.ts";
 
 export const creationVersion = "core02-creation-v2";
+export const currentCreationVersion = "core02-creation-v3";
 const choicesSchema = z.strictObject({
   specializations: z
     .record(z.string(), z.string().trim().min(1).max(120))
@@ -114,8 +124,25 @@ export function generateCharacter(
   raw: CreationInput,
   catalogInput: unknown,
 ): CreationResult {
+  return generateCreationWithRules(raw, catalogInput, false);
+}
+
+/** Shared pipeline; public callers use the versioned generation entry points. */
+export function generateCreationWithRules(
+  raw: CreationInput,
+  catalogInput: unknown,
+  current: boolean,
+): CreationResult {
   const c = parseCreationCatalog(catalogInput),
     input = creationInputSchema.parse(raw);
+  if ((c.rulesVersion === currentRulesVersion) !== current)
+    throw new RangeError(
+      "El catálogo requiere su generador versionado; no se reinterpreta la escala",
+    );
+  if (current && Object.keys(input.choices.freePoints).length)
+    throw new RangeError(
+      "La creación vigente recibe cristales, no puntos libres",
+    );
   for (const key of [
     "sex",
     "areaId",
@@ -126,7 +153,7 @@ export function generateCharacter(
     if (input[key] === undefined) delete input[key];
   const result: CreationResult = {
     schemaVersion: 1,
-    creationVersion,
+    creationVersion: current ? currentCreationVersion : creationVersion,
     catalogVersion: c.catalogVersion,
     rulesVersion: c.rulesVersion,
     rngVersion,
@@ -146,7 +173,12 @@ export function generateCharacter(
     talents: [],
   };
   // Freeze the audited seed namespace: v2 only canonicalizes free-point ordering.
-  let rng = seedRng(JSON.stringify(["core02-creation-v1", input.seed]));
+  let rng = seedRng(
+    JSON.stringify([
+      current ? currentCreationVersion : "core02-creation-v1",
+      input.seed,
+    ]),
+  );
   const roll = (key: string, formula: string, fixedMaximum = false) => {
     const { count, sides, modifier } = parseDice(formula),
       before = rng.draws,
@@ -264,8 +296,20 @@ export function generateCharacter(
   if (city.id === "ficino_city_982" && roll("ficino_blindness", "1d100") <= 5)
     result.traits.push("ceguera_congenita");
   for (const attribute of creationAttribute.options) {
-    const category = origin.attributeCategories[attribute] ?? "normal",
-      f = attributeGeneration[category];
+    const category = origin.attributeCategories[attribute] ?? "normal";
+    if (current) {
+      const key = currentAttributeCategory.parse(category);
+      result.attributes[attribute] = validateCurrentManualAttribute(
+        key,
+        input.attributes[attribute] ??
+          roll(
+            "attribute:" + attribute,
+            currentAttributeGeneration[key].formula,
+          ),
+      );
+      continue;
+    }
+    const f = attributeGeneration[category];
     const value =
       input.attributes[attribute] ??
       (roll("attribute:" + attribute, `1d${f.sides}`) + f.add) * f.multiplier;
@@ -278,11 +322,17 @@ export function generateCharacter(
     result.attributes[attribute] = value;
   }
   const attr = result.attributes as Record<CreationAttribute, number>;
-  result.reserves = {
-    healthMax: 25 + Math.floor(attr.strength / 2),
-    mentalHealthMax: 25 + Math.floor(attr.will / 2),
-    vigorMax: 4 + Math.floor((attr.strength + attr.will) / 20),
-  };
+  result.reserves = current
+    ? deriveHumanReserves(attr)
+    : {
+        healthMax: 25 + Math.floor(attr.strength / 2),
+        mentalHealthMax: 25 + Math.floor(attr.will / 2),
+        vigorMax: 4 + Math.floor((attr.strength + attr.will) / 20),
+      };
+  const skillThresholds = (attribute: number, training: number) =>
+    current
+      ? capacityThresholds(skillCapacity(attribute, training, "creation"))
+      : thresholds(skillValue(attribute, training));
   const add = (
     skill: CreationCatalog["skills"][number],
     label: string,
@@ -310,7 +360,7 @@ export function generateCharacter(
       training,
       origins: [originKey],
       specialized: skill.specialized,
-      ...thresholds(skillValue(attr[skill.attribute], training)),
+      ...skillThresholds(attr[skill.attribute], training),
     });
   };
   const request = (
@@ -322,6 +372,15 @@ export function generateCharacter(
     result.requests.push({ key, label, count, options });
     missing(label);
   };
+  const tactileReading = () =>
+    add(
+      c.skills.find((s) => s.id === "sapiencia")!,
+      "Sapiencia (Lectura táctil)",
+      "2d10+20",
+      "social",
+      "Lectura táctil",
+    );
+  if (current && city.id === "ficino_city_982") tactileReading();
   for (const t of archetype.training) {
     const base = t.skillLabel.startsWith("Sapiencia")
       ? "Sapiencia"
@@ -351,7 +410,7 @@ export function generateCharacter(
       veteran,
     );
   }
-  if (city.id === "ficino_city_982")
+  if (!current && city.id === "ficino_city_982")
     add(
       c.skills.find((s) => s.id === "sapiencia")!,
       "Sapiencia (Lectura táctil)",
@@ -368,7 +427,14 @@ export function generateCharacter(
   ) => {
     const selected = input.choices[key],
       eligible = faculties.filter(
-        (s) => !result.skills.some((x) => x.catalogId === s.id),
+        (s) =>
+          !result.skills.some((x) => x.catalogId === s.id) &&
+          (!current ||
+            !input.choices[
+              key === "originFaculties"
+                ? "archetypeFaculties"
+                : "originFaculties"
+            ].includes(s.id)),
       );
     if (!count) {
       if (selected.length)
@@ -447,6 +513,7 @@ export function generateCharacter(
   const eligible = c.skills.filter(
     (s) =>
       !s.specialized &&
+      (!current || !s.trained) &&
       !s.seer &&
       !result.skills.some((x) => x.catalogId === s.id),
   );
@@ -470,63 +537,65 @@ export function generateCharacter(
       add(s, s.label, extra!.formula, "additional", undefined, veteran);
     }
   }
-  const points = Object.entries(input.choices.freePoints).sort(([a], [b]) =>
-      a.localeCompare(b, "en"),
-    ),
-    sum = points.reduce((sum, [, n]) => sum + n, 0);
-  if (!points.length)
-    request(
-      "freePoints",
-      "Distribuí 20 puntos entre dos o más habilidades",
-      20,
-      c.skills
-        .filter((s) => !s.specialized)
-        .map((s) => s.id)
-        .concat(
-          result.skills
-            .filter((s) => s.specialized && s.origins.includes("archetype"))
-            .map((s) => s.id),
-        ),
-    );
-  else {
-    if (points.length < 2 || sum !== 20)
-      throw new RangeError(
-        "Distribuí exactamente 20 puntos entre dos o más habilidades",
+  if (!current) {
+    const points = Object.entries(input.choices.freePoints).sort(([a], [b]) =>
+        a.localeCompare(b, "en"),
+      ),
+      sum = points.reduce((sum, [, n]) => sum + n, 0);
+    if (!points.length)
+      request(
+        "freePoints",
+        "Distribuí 20 puntos entre dos o más habilidades",
+        20,
+        c.skills
+          .filter((s) => !s.specialized)
+          .map((s) => s.id)
+          .concat(
+            result.skills
+              .filter((s) => s.specialized && s.origins.includes("archetype"))
+              .map((s) => s.id),
+          ),
       );
-    for (const [id, n] of points) {
-      let s = result.skills.find((s) => s.id === id);
-      if (!s) {
-        const def = c.skills.find((s) => s.id === id);
-        if (!def || def.specialized || def.seer)
+    else {
+      if (points.length < 2 || sum !== 20)
+        throw new RangeError(
+          "Distribuí exactamente 20 puntos entre dos o más habilidades",
+        );
+      for (const [id, n] of points) {
+        let s = result.skills.find((s) => s.id === id);
+        if (!s) {
+          const def = c.skills.find((s) => s.id === id);
+          if (!def || def.specialized || def.seer)
+            throw new RangeError(
+              "No se adquieren especializaciones con puntos libres",
+            );
+          s = {
+            id,
+            catalogId: id,
+            label: def.label,
+            attribute: def.attribute,
+            training: 0,
+            origins: [],
+            specialized: false,
+            ...thresholds(skillValue(attr[def.attribute], 0)),
+          };
+          result.skills.push(s);
+        }
+        if (s.specialized && !s.origins.includes("archetype"))
           throw new RangeError(
-            "No se adquieren especializaciones con puntos libres",
+            "No se mejora una especialización concedida solo por origen social",
           );
-        s = {
-          id,
-          catalogId: id,
-          label: def.label,
-          attribute: def.attribute,
-          training: 0,
-          origins: [],
-          specialized: false,
-          ...thresholds(skillValue(attr[def.attribute], 0)),
-        };
-        result.skills.push(s);
+        if (s.training + n > 50)
+          throw new RangeError(
+            "Entrenamiento supera 50; no se desperdician puntos",
+          );
+        s.training += n;
+        s.origins.push("free_points");
       }
-      if (s.specialized && !s.origins.includes("archetype"))
-        throw new RangeError(
-          "No se mejora una especialización concedida solo por origen social",
-        );
-      if (s.training + n > 50)
-        throw new RangeError(
-          "Entrenamiento supera 50; no se desperdician puntos",
-        );
-      s.training += n;
-      s.origins.push("free_points");
     }
   }
   for (const s of result.skills)
-    Object.assign(s, thresholds(skillValue(attr[s.attribute], s.training)));
+    Object.assign(s, skillThresholds(attr[s.attribute], s.training));
   let condition = true;
   for (const line of archetype.possessionsText.split(/\r?\n/)) {
     if (line.startsWith("Si eres Investigator Judge"))

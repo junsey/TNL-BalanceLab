@@ -2,11 +2,16 @@ import { z } from "zod";
 import { bytesToHex } from "@noble/hashes/utils.js";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { canonicalJson } from "./state.ts";
+import {
+  currentRulesVersion,
+  currentAttributeCategory,
+} from "../../schemas/src/current-rules.ts";
 
 const id = z.string().regex(/^[a-z0-9_]+$/);
 const metadata = {
   sourceDoc: z.url(),
   sourceSection: z.string().min(1),
+  sourceRevision: z.string().min(1).optional(),
   status: z.enum([
     "CORE_DEFINIDO",
     "PENDIENTE_DE_REGLAS",
@@ -44,7 +49,9 @@ export const creationCatalogSchema = z.strictObject({
   catalogVersion: z.string().min(1),
   rulesVersion: z.string().min(1),
   areas: z.array(row),
-  cities: z.array(row.extend({ areaId: id })),
+  cities: z.array(
+    row.extend({ areaId: id, description: z.string().optional() }),
+  ),
   socialOrigins: z.array(
     row.extend({
       cityId: id,
@@ -93,6 +100,7 @@ export const creationCatalogSchema = z.strictObject({
       id,
       label: z.string(),
       attribute: creationAttribute,
+      description: z.string().optional(),
       trained: z.boolean(),
       memory: z.boolean(),
       specialized: z.boolean(),
@@ -147,6 +155,16 @@ export function percentileEntry<T extends { min: number; max: number }>(
 }
 export function parseCreationCatalog(input: unknown): CreationCatalog {
   const c = creationCatalogSchema.parse(input);
+  if (c.rulesVersion === currentRulesVersion) {
+    for (const origin of c.socialOrigins)
+      for (const category of Object.values(origin.attributeCategories))
+        currentAttributeCategory.parse(category);
+    for (const skill of c.skills)
+      if (!skill.description?.trim() || !skill.sourceRevision)
+        throw new RangeError(
+          "Habilidad vigente sin descripción o revisión de fuente: " + skill.id,
+        );
+  }
   const unique = (items: { id: string }[]) => {
     if (new Set(items.map((x) => x.id)).size !== items.length)
       throw new RangeError("IDs duplicados en catálogo");

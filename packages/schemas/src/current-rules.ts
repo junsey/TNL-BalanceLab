@@ -23,6 +23,16 @@ export const creatureAttribute = count.max(
   Math.floor((Number.MAX_SAFE_INTEGER - 102) / 2),
 );
 export const creatureActionTraining = count.max(50);
+export const experienceCrystals = z.strictObject({
+  small: count,
+  medium: count,
+  large: count,
+});
+export const startingExperienceCrystals = z.strictObject({
+  small: z.literal(10),
+  medium: z.literal(0),
+  large: z.literal(0),
+});
 export const currentHumanAttributes = z.strictObject({
   strength: humanAttribute,
   dexterity: humanAttribute,
