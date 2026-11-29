@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { rngVersion } from "./rng.ts";
 import type { TacticalSetup } from "./tactical.ts";
+import { currentRulesVersion, currentEngineVersion } from "./current-rules.ts";
 
 export const metricsVersion = "combat-metrics-v2";
 export const reportVersionsSchema = z.strictObject({
@@ -14,6 +15,23 @@ export const reportVersionsSchema = z.strictObject({
   naturalOnePolicy: z.string().min(1),
 });
 export type ReportVersions = z.infer<typeof reportVersionsSchema>;
+
+/** Metadata for the new model; historical setup interpretation remains unchanged. */
+export function currentSimulationVersions(
+  catalogVersion: string,
+  model: ReportVersions["model"] = "tactical",
+): ReportVersions {
+  return reportVersionsSchema.parse({
+    schemaVersion: 2,
+    engineVersion: currentEngineVersion,
+    rulesVersion: currentRulesVersion,
+    catalogVersion,
+    rngVersion,
+    metricsVersion,
+    model,
+    naturalOnePolicy: "CORE:alwaysCritical",
+  });
+}
 
 export function simulationVersions(
   setup: TacticalSetup,

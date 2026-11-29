@@ -19,8 +19,8 @@ Verificación local: lint, format:check, typecheck,155/155tests, build, test:web
 
 | Etapa | Entrega | Estado / commit |
 |---:|---|---|
-|01|Auditoría y baseline reproducible|Verificación local completa; commit de esta entrega, CI remoto a verificar|
-|02|Versiones, Atributos y resolución|Pendiente|
+|01|Auditoría y baseline reproducible|`035f7be` + ajuste `5baf09e`; remoto verificado, árbol limpio, CI46217440870 verde|
+|02|Versiones, Atributos y resolución|Verificación local completa; commit de esta entrega, CI remoto a verificar|
 |03|Combate alineado con CORE|Pendiente|
 |04|Catálogos, creación y cristales iniciales|Pendiente|
 |05|Persistencia y mejoras atómicas|Pendiente|
@@ -43,3 +43,11 @@ La comprobación contrasta ejecución automática, secuencia de acciones manuale
 Pendientes de diseño y diferencias vigentes están en la auditoría. No se solicitaron estadísticas nuevas ni se ejecutaron migraciones en producción. La etapa01 no cambia reglas ni activa rutas nuevas.
 
 Checks de etapa01: `node scripts/capture-playtest-baseline.ts --capture --sources <extracciones verificadas>` y comparación posterior sin `--capture`; capturas con `--screens`; lint, format:check, typecheck,155/155tests, build y test:web correctos. CI de la corrección previa completó toda la suite UI con éxito. En Windows se normalizaron finales de línea en el working tree para Prettier, sin cambios de contenido fuera de la etapa. `git diff --check` sin errores;8PNG suman menos de1MB y JSON de baseline menos de40KB. No hay cambios de dependencias, secretos ni archivos de entorno.
+
+## Etapa02: modelo y migración explícitos
+
+Contratos y límites contextualizados en `packages/schemas/src/current-rules.ts`; cálculo universal y cinco categorías en `packages/engine/src/current-rules.ts`; conversión/archivo en `current-migration.ts`; versiones de informe independientes en `versions.ts`. Detalles y fronteras de integración en [playtest-v2-rules.md](playtest-v2-rules.md). El laboratorio anterior conserva su motor/catálogos; la conexión táctica es etapa03 y el generador nuevo etapa04. No se adelantaron pantallas ni persistencia privada.
+
+Reglas auditadas R01/R02/R04/R06/R13–15/R20 tienen implementación vigente pura y pruebas nuevas; R03 dispone de clasificación01garantizada pero su aplicación táctica se cierra en03. R07/R69 se mantienen con requisitos de acceso explícitos. R08/R09/R10/R11 continúan con el alcance y pendientes indicados en auditoría. La tabla inicial describe la base49aba71; este seguimiento no reescribe esa evidencia.
+
+Verificación de entrega (29/11/2026):7 pruebas específicas correctas,162/162suite total correcta, lint/formato/types correctos, build y test:web correctos, comparación del baseline histórico idéntica. Se rechazan reservas nativas cuyos máximos no correspondan a los Atributos. Las migraciones de esta etapa son funciones puras explícitas, no se ejecutan contra ninguna DB ni conceden recursos a fichas antiguas. Los recursos de tipo cristal pertenecen a04/05. No se afectaron componentes visuales; la regresión UI completa se conserva en CI.
