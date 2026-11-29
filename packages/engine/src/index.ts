@@ -31,3 +31,5 @@ export * from "./current-rules.ts";
 export * from "./current-migration.ts";
 export * from "./psychological-damage.ts";
 export * from "./current-creation.ts";
+export * from "./current-progression.ts";
+export * from "./playtest-profile.ts";

@@ -22,8 +22,8 @@ Verificación local: lint, format:check, typecheck,155/155tests, build, test:web
 |01|Auditoría y baseline reproducible|`035f7be` + ajuste `5baf09e`; remoto verificado, árbol limpio, CI46217440870 verde|
 |02|Versiones, Atributos y resolución|`3af9a9e`; remoto verificado, árbol limpio al entregar, CI46218363630 verde|
 |03|Combate alineado con CORE|`1e3e2f7`; remoto verificado, árbol limpio al entregar, CI46271402990 verde|
-|04|Catálogos, creación y cristales iniciales|Verificación local completa; commit de esta entrega, CI remoto a verificar|
-|05|Persistencia y mejoras atómicas|Pendiente|
+|04|Catálogos, creación y cristales iniciales|`03df8e9`; remoto verificado, árbol limpio al entregar, CI46299895414 verde|
+|05|Persistencia y mejoras atómicas|Verificación local completa; commit de esta entrega, CI remoto a verificar|
 |06|Lifecycle, mapa y Coliseo cinco niveles|Pendiente|
 |07|Equipamiento y tienda solo lectura|Pendiente|
 |08|Home y acceso Avanzado|Pendiente|
@@ -65,3 +65,9 @@ Verificación de entrega:13 pruebas específicas,175/175suite total, lint, forma
 Fuentes de creación revalidadas29/11, sin cambios de revisión. Transcripción nativa, catálogo versionado y procedimiento compartido con versión histórica; detalles en [playtest-v2-creation.md](playtest-v2-creation.md). Resuelve R12–19/R68–76 para la generación vigente. R19 se corrigió en auditoría: el generador anterior permitía algunas Entrenadas como adicionales. Los históricos conservan su comportamiento por versión; la nueva entrada pública rechaza puntos libres y describe10/0/0 cristales únicamente al completar. La confirmación y concesión persistentes se implementan en05. No se acuñó ningún recurso real durante las auditorías.
 
 Verificación de entrega:8 pruebas específicas y183/183suite total; lint, formato, types, build y test:web correctos. `audit:creation` verificó1000creaciones actuales y1000rutas mundiales, conservando960pendientes; tres vectores actuales congelados. El baseline01 y las10000creaciones históricas permanecen exactos. Se conservó el comando histórico separado. No cambió UI ni DB: el wizard básico entra en09. Sin secretos, dependencias nuevas ni datos personales en los reportes.
+
+## Etapa05: perfil privado y progreso atómico
+
+Identidad estable firmada ligada a la sesión existente; mismo alias en distintos navegadores no comparte propiedad. Migración005 aditiva y agregado PostgreSQL con bloqueo por perfil; desarrollo sin credenciales usa memoria de ensayo aislada incluso si DATABASE_URL existe. Receta nativa inmutable por personaje,10 pequeños una sola vez por confirmación, Fichas de fuente, inventario por instancias y contratos de equipo/encuentro. Motor puro de cristales; operación idempotente con semilla de servidor, secuencia y resultado completo. No se activó Home ni se migró producción. Límites y continuidad por navegador documentados en [playtest-v2-persistence.md](playtest-v2-persistence.md).
+
+Verificación:4 pruebas específicas,187/187 totales; lint, format:check, typecheck y build correctos. test:web correcto con migración005 en DB aislada: propiedad entre alias idénticos, confirmación concurrente única, mejora repetida simultánea, conflicto entre operaciones distintas, rollback SQL forzado sin consumo ni evento, saldo insuficiente, reload/cambio/logout/reingreso. También mantiene sesiones/CSRF y persistencia compartida anterior. Baseline congelado idéntico. Durante verificación se corrigió la serialización JSONB para usar el serializador nativo de postgres; el caso real por HTTP ya pasa. Ningún nuevo paquete ni secreto. CI04 completo y verde.

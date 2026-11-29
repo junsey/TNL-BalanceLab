@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { testPlaytestStorage } from "./test-playtest-storage.ts";
 import { spawn } from "node:child_process";
 import { randomBytes, randomUUID, scryptSync } from "node:crypto";
 import { readFile, readdir } from "node:fs/promises";
@@ -451,6 +452,12 @@ try {
   };
   assert.equal(savedBatch.record.next_index, 2);
   assert.equal(savedBatch.chunks.length, 2);
+  const privateSql = postgres(database, { max: 1, prepare: false });
+  try {
+    await testPlaytestStorage(origin, password, privateSql);
+  } finally {
+    await privateSql.end({ timeout: 1 });
+  }
   const logout = await fetch(origin + "/api/session", {
     method: "DELETE",
     headers: { Origin: origin, Cookie: second },
