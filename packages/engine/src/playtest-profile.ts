@@ -78,7 +78,7 @@ export const improvementRequest = improvementSelection.extend({
 export const playtestOperation = z.strictObject({
   id,
   characterId: id,
-  kind: z.enum(["creation", "improvement"]),
+  kind: z.enum(["creation", "improvement", "encounter"]),
   requestHash: z.string().length(64),
   seed: z.string().min(1),
   result: z.json(),

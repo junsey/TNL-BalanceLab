@@ -23,8 +23,8 @@ Verificación local: lint, format:check, typecheck,155/155tests, build, test:web
 |02|Versiones, Atributos y resolución|`3af9a9e`; remoto verificado, árbol limpio al entregar, CI46218363630 verde|
 |03|Combate alineado con CORE|`1e3e2f7`; remoto verificado, árbol limpio al entregar, CI46271402990 verde|
 |04|Catálogos, creación y cristales iniciales|`03df8e9`; remoto verificado, árbol limpio al entregar, CI46299895414 verde|
-|05|Persistencia y mejoras atómicas|Verificación local completa; commit de esta entrega, CI remoto a verificar|
-|06|Lifecycle, mapa y Coliseo cinco niveles|Pendiente|
+|05|Persistencia y mejoras atómicas|`09d3d37`; remoto verificado, árbol limpio al entregar, CI46300801413 verde|
+|06|Lifecycle, mapa y Coliseo cinco niveles|Verificación local completa; commit de esta entrega, CI remoto a verificar|
 |07|Equipamiento y tienda solo lectura|Pendiente|
 |08|Home y acceso Avanzado|Pendiente|
 |09|Wizard básico|Pendiente|
@@ -71,3 +71,9 @@ Verificación de entrega:8 pruebas específicas y183/183suite total; lint, forma
 Identidad estable firmada ligada a la sesión existente; mismo alias en distintos navegadores no comparte propiedad. Migración005 aditiva y agregado PostgreSQL con bloqueo por perfil; desarrollo sin credenciales usa memoria de ensayo aislada incluso si DATABASE_URL existe. Receta nativa inmutable por personaje,10 pequeños una sola vez por confirmación, Fichas de fuente, inventario por instancias y contratos de equipo/encuentro. Motor puro de cristales; operación idempotente con semilla de servidor, secuencia y resultado completo. No se activó Home ni se migró producción. Límites y continuidad por navegador documentados en [playtest-v2-persistence.md](playtest-v2-persistence.md).
 
 Verificación:4 pruebas específicas,187/187 totales; lint, format:check, typecheck y build correctos. test:web correcto con migración005 en DB aislada: propiedad entre alias idénticos, confirmación concurrente única, mejora repetida simultánea, conflicto entre operaciones distintas, rollback SQL forzado sin consumo ni evento, saldo insuficiente, reload/cambio/logout/reingreso. También mantiene sesiones/CSRF y persistencia compartida anterior. Baseline congelado idéntico. Durante verificación se corrigió la serialización JSONB para usar el serializador nativo de postgres; el caso real por HTTP ya pasa. Ningún nuevo paquete ni secreto. CI04 completo y verde.
+
+## Etapa06: encuentros y cinco niveles
+
+Controlador persistente sobre motor/IA compartidos, mapa19zonas, acciones/defensas exclusivamente del PJ, pausa/reanudación y eventos reproducibles. Finalización transaccional guarda resultado antes de restitución, sin recompensas; progreso por personaje solo por victoria. Tres presets heredados compatibles en estado test; niveles4/5pendientes conforme alternativa06.3, sin composiciones inventadas. Informe90simulaciones y limitaciones en [playtest-v2-encounters.md](playtest-v2-encounters.md).
+
+Verificación:4 pruebas específicas,191/191 totales; lint, formato, types y build correctos. test:web verifica además inicio/acción/abandono concurrentes e idempotentes, reload, actor enemigo rechazado, pertenencia, revisiones, bloqueos y conservación de recursos. Baseline anterior sigue exacto y CI05terminó verde con toda la regresión UI del laboratorio y Coliseo avanzado. No cambia UI pública ni requiere otra migración. El proyector no concede equipo/Entrenamiento: una ficha sin arma equipada produce error hasta gestionar sus objetos en07.

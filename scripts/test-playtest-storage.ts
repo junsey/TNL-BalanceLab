@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { testPlaytestEncountersHttp } from "./test-playtest-encounters-http.ts";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import type postgres from "postgres";
@@ -202,6 +203,7 @@ export async function testPlaytestStorage(
   });
   assert.equal(selected.status, 200);
   assert.equal((await get(first)).activeCharacterId, char.id);
+  await testPlaytestEncountersHttp({ first, second, sql, get, post });
   const logout = await fetch(origin + "/api/session", {
     method: "DELETE",
     headers: { Origin: origin, Cookie: first },

@@ -1,0 +1,88 @@
+{
+  "providerVersion": "playtest-presets-v1",
+  "fixture": "Vigía aprobado convertido explícitamente al CORE actual; IA automática también para el PJ solo en esta auditoría",
+  "scope": "Ensayo parcial, sin recompensas. No demuestra dificultad creciente ni aprueba balance. Niveles4/5 pendientes; cada personaje puede dar resultados distintos.",
+  "results": [
+    {
+      "level": 1,
+      "status": "test",
+      "pack": ["small_stinging_creature"],
+      "sample": 30,
+      "outcomes": {
+        "won_encounter": 30
+      },
+      "meanRounds": 4.9,
+      "meanHealthLost": 0.6666666666666666,
+      "firstHash": "2ab588877a91cd929e619e3e1bc70afde4631b0f6023c22d06e7eb153ec2811a",
+      "lastHash": "34936424c22b4d0292cb0e77d51bb9317394b0bcc6e7f7ea57f8da6539f6d1fa",
+      "versions": {
+        "schemaVersion": 2,
+        "engineVersion": "0.15.0-current-core",
+        "rulesVersion": "core-2026-11-24-v1/omitted:critical-injuries,defense-overflow,equipment-wear,fumble-consequences",
+        "catalogVersion": "coliseum-current-core-2026-11-24-v1/core-fixtures-v2",
+        "rngVersion": "mulberry32-utf8-v1",
+        "metricsVersion": "combat-metrics-v2",
+        "model": "tactical",
+        "naturalOnePolicy": "CORE:alwaysCritical"
+      }
+    },
+    {
+      "level": 2,
+      "status": "test",
+      "pack": ["fire_pit_scorpion"],
+      "sample": 30,
+      "outcomes": {
+        "won_encounter": 30
+      },
+      "meanRounds": 6.9,
+      "meanHealthLost": 3.3333333333333335,
+      "firstHash": "3c47f7b2c90cc9efee015c97f9f9490493f641c411370e6b7ea4e63dc9693b46",
+      "lastHash": "d77756a2b88324c36a4e9f91b48daa68e5f77cb812b9eb77203e838e7dbf4367",
+      "versions": {
+        "schemaVersion": 2,
+        "engineVersion": "0.15.0-current-core",
+        "rulesVersion": "core-2026-11-24-v1/omitted:critical-injuries,defense-overflow,equipment-wear,fumble-consequences",
+        "catalogVersion": "coliseum-current-core-2026-11-24-v1/core-fixtures-v2",
+        "rngVersion": "mulberry32-utf8-v1",
+        "metricsVersion": "combat-metrics-v2",
+        "model": "tactical",
+        "naturalOnePolicy": "CORE:alwaysCritical"
+      }
+    },
+    {
+      "level": 3,
+      "status": "test",
+      "pack": ["fire_pit_scorpion", "small_stinging_creature"],
+      "sample": 30,
+      "outcomes": {
+        "won_encounter": 30
+      },
+      "meanRounds": 10.2,
+      "meanHealthLost": 5.066666666666666,
+      "firstHash": "115429de7e644896760cad6b015d76133f58a36a5c0a0e2fea1bb982a3aa6bb1",
+      "lastHash": "22c5e61d6463fe516bd659ac2dcfbdc053206f113628cc1eeb6dc7626850f4c9",
+      "versions": {
+        "schemaVersion": 2,
+        "engineVersion": "0.15.0-current-core",
+        "rulesVersion": "core-2026-11-24-v1/omitted:critical-injuries,defense-overflow,equipment-wear,fumble-consequences",
+        "catalogVersion": "coliseum-current-core-2026-11-24-v1/core-fixtures-v2",
+        "rngVersion": "mulberry32-utf8-v1",
+        "metricsVersion": "combat-metrics-v2",
+        "model": "tactical",
+        "naturalOnePolicy": "CORE:alwaysCritical"
+      }
+    },
+    {
+      "level": 4,
+      "status": "pending",
+      "pack": [],
+      "note": "Composición pendiente de diseño y aprobación; no se puede iniciar"
+    },
+    {
+      "level": 5,
+      "status": "pending",
+      "pack": [],
+      "note": "Composición pendiente de diseño y aprobación; no se puede iniciar"
+    }
+  ]
+}

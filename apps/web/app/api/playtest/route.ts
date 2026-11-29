@@ -8,6 +8,19 @@ import {
 import { transactPlaytest } from "../../../lib/playtest-store";
 import { currentCreationCatalogData } from "../../../../../packages/fixtures/src/current-creation-catalog.ts";
 import {
+  playtestEncounterProvider,
+  playtestLevelCatalog,
+} from "../../../../../packages/fixtures/src/playtest-encounters.ts";
+import {
+  startPlaytestRequest,
+  playtestActionRequest,
+  abandonPlaytestRequest,
+  startPlaytestEncounter,
+  actPlaytestEncounter,
+  abandonPlaytestEncounter,
+} from "../../../../../packages/engine/src/playtest-encounters.ts";
+import { restoreTacticalEncounter } from "../../../../../packages/engine/src/tactical.ts";
+import {
   currentCreationInputSchema,
   generateCurrentCharacter,
 } from "../../../../../packages/engine/src/current-creation.ts";
@@ -27,6 +40,12 @@ const command = z.discriminatedUnion("action", [
     input: currentCreationInputSchema,
   }),
   z.strictObject({ action: z.literal("improve"), request: improvementRequest }),
+  z.strictObject({ action: z.literal("start"), request: startPlaytestRequest }),
+  z.strictObject({ action: z.literal("act"), request: playtestActionRequest }),
+  z.strictObject({
+    action: z.literal("abandon"),
+    request: abandonPlaytestRequest,
+  }),
   z.strictObject({
     action: z.literal("select"),
     characterId: z.uuid(),
@@ -70,7 +89,27 @@ export async function GET() {
     return Response.json(
       {
         profile,
-        characters: profile.characters.map(playtestCharacterView),
+        characters: profile.characters.map((c) => {
+          const view = playtestCharacterView(c);
+          const active = profile.encounters.find(
+            (e) => e.id === profile.activeEncounterId && e.characterId === c.id,
+          );
+          if (active) {
+            const f = restoreTacticalEncounter(active.state).actors.find(
+              (a) => a.fighter.id === c.id,
+            )!.fighter;
+            view.resources = {
+              health: f.health,
+              healthMax: f.healthMax,
+              mentalHealth: f.mentalHealth!,
+              mentalHealthMax: f.mentalHealthMax!,
+              vigor: f.vigor,
+              vigorMax: f.vigorMax,
+            };
+          }
+          return view;
+        }),
+        levels: playtestLevelCatalog,
         storage: developmentAccess()
           ? "development-memory-bench"
           : "postgresql",
@@ -120,6 +159,17 @@ export async function POST(request: Request) {
       }
       if (action.action === "improve")
         return improvePlaytestCharacter(profile, action.request, { now, seed });
+      if (action.action === "start")
+        return startPlaytestEncounter(
+          profile,
+          action.request,
+          playtestEncounterProvider,
+          { id: randomUUID(), seed, now },
+        );
+      if (action.action === "act")
+        return actPlaytestEncounter(profile, action.request, now);
+      if (action.action === "abandon")
+        return abandonPlaytestEncounter(profile, action.request, now);
       selectPlaytestCharacter(
         profile,
         action.characterId,
