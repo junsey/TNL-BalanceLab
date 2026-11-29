@@ -259,9 +259,11 @@ function complete(run: Run, active: Active): Run {
 export function Coliseum({
   existing,
   initialExisting = false,
+  skipSavedRun = false,
 }: {
   existing: ColiseumEntry | null;
   initialExisting?: boolean;
+  skipSavedRun?: boolean;
 }) {
   const [settings, setSettings] = useState(defaultColiseumSettings);
   const [presets, setPresets] = useState<string[]>([
@@ -302,7 +304,7 @@ export function Coliseum({
   const [playbackPaused, setPlaybackPaused] = useState(false);
   useEffect(() => {
     // Entering with an explicitly prepared character opens setup; saved careers remain loadable.
-    if (initialExisting) return;
+    if (skipSavedRun) return;
     try {
       const text = localStorage.getItem(storageKey + "-active");
       if (text) {

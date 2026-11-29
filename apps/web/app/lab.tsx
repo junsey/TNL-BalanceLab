@@ -238,6 +238,7 @@ export function Lab({
   const [fixedSeed, setFixedSeed] = useState(false);
   const [map, setMap] = useState<string>(maps[0].id);
   const [mode, setMode] = useState<Mode>(initialMode);
+  const [freshColiseum, setFreshColiseum] = useState(false);
   const [creationUnsaved, setCreationUnsaved] = useState(false),
     [leavingCreation, setLeavingCreation] = useState<Mode | null>(null);
   const [session, setSession] = useState(() =>
@@ -904,7 +905,10 @@ export function Lab({
               type="button"
               key={item}
               aria-pressed={mode === item}
-              onClick={() => switchMode(item)}
+              onClick={() => {
+                if (item === "coliseum") setFreshColiseum(false);
+                switchMode(item);
+              }}
             >
               {
                 {
@@ -997,6 +1001,7 @@ export function Lab({
               ? playerProfiles.activateCreated(record, entry)
               : playerProfiles.activateEntry(entry);
             if (target === "coliseum") {
+              setFreshColiseum(true);
               switchMode("coliseum", true);
               return;
             }
@@ -1026,6 +1031,7 @@ export function Lab({
         />
       ) : mode === "coliseum" ? (
         <Coliseum
+          skipSavedRun={freshColiseum}
           initialExisting={!!createdEntry}
           existing={(() => {
             if (createdEntry) return createdEntry;
