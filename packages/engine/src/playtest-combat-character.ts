@@ -124,7 +124,18 @@ export function playtestCombatCharacter(
         ? { model: shieldModel, remaining: shield.durability }
         : null,
     hands: { right: slot(right), left: slot(left) },
-    injections: { medical: 0, stamina: 0 },
+    injections: {
+      medical: c.inventory
+        .filter(
+          (i) => i.kind === "consumable" && i.catalogId === "medical-injection",
+        )
+        .reduce((n, i) => n + i.quantity, 0),
+      stamina: c.inventory
+        .filter(
+          (i) => i.kind === "consumable" && i.catalogId === "stamina-injection",
+        )
+        .reduce((n, i) => n + i.quantity, 0),
+    },
   });
   Object.assign(f, commonSkills(f));
   f.mastery = attackSkill(f).mastery;

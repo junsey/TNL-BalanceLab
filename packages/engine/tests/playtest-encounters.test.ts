@@ -1,21 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { randomUUID } from "node:crypto";
-import { currentCreationCatalogData as catalog } from "../../fixtures/src/current-creation-catalog.ts";
 import {
   playtestEncounterProvider as provider,
   playtestLevelCatalog,
 } from "../../fixtures/src/playtest-encounters.ts";
-import {
-  generateCurrentCharacter,
-  currentCreationInputSchema,
-} from "../src/current-creation.ts";
-import { currentAttributeGeneration } from "../src/current-rules.ts";
-import {
-  emptyPlaytestProfile,
-  confirmPlaytestCreation,
-  playtestProfile,
-} from "../src/playtest-profile.ts";
+import { playtestProfile } from "../src/playtest-profile.ts";
 import {
   playtestArena,
   playtestSpawnZones,
@@ -37,71 +27,7 @@ import { chooseTacticalAction, standardProfile } from "../src/automation.ts";
 import { stateHash } from "../src/state.ts";
 
 const now = "2026-11-29T14:00:00.000Z";
-export function watchmanPlaytestFixture() {
-  const origin = catalog.socialOrigins.find(
-    (o) =>
-      o.archetypeTableId === "augyre_siege_arquetipos_de_veteranos_de_la_tower",
-  )!;
-  let input = currentCreationInputSchema.parse({
-    seed: "playtest-watchman-fixture",
-    name: "Watchman de ensayo",
-    mode: "manual",
-    sex: "male",
-    cityId: origin.cityId,
-    socialOriginId: origin.id,
-    archetypeId: "watchman",
-    attributes: Object.fromEntries(
-      Object.entries(origin.attributeCategories).map(([key, value]) => [
-        key,
-        currentAttributeGeneration[
-          value as keyof typeof currentAttributeGeneration
-        ].min,
-      ]),
-    ),
-  });
-  let created = generateCurrentCharacter(input, catalog);
-  for (let i = 0; i < 12 && created.status === "needs_decisions"; i++) {
-    const choices = structuredClone(input.choices);
-    for (const request of created.requests) {
-      if (request.key === "additionalSkills")
-        choices.additionalSkills = request.options.slice(0, request.count);
-      else if (
-        request.key === "originFaculties" ||
-        request.key === "archetypeFaculties"
-      )
-        choices[request.key] = request.options
-          .filter(
-            (id) =>
-              ![
-                ...choices.originFaculties,
-                ...choices.archetypeFaculties,
-              ].includes(id),
-          )
-          .slice(0, request.count);
-      else if (request.key.startsWith("archetype:"))
-        choices.specializations[request.key] = "Disciplina de ensayo";
-      else throw new Error(request.key);
-    }
-    input = { ...input, choices };
-    created = generateCurrentCharacter(input, catalog);
-  }
-  assert.equal(created.status, "complete");
-  const profile = emptyPlaytestProfile(randomUUID());
-  confirmPlaytestCreation(profile, created, catalog, {
-    operationId: randomUUID(),
-    characterId: randomUUID(),
-    itemIds: created.possessions.map(() => randomUUID()),
-    now,
-    seed: "creation",
-  });
-  const c = profile.characters[0]!,
-    diskos = c.inventory.find((i) => i.label.includes("Diskos de servicio"))!;
-  // Tests recognize only a possession already granted by source; production mapping arrives in07.
-  diskos.kind = "weapon";
-  diskos.catalogId = "diskos-off";
-  c.equipment.mainHand = diskos.id;
-  return profile;
-}
+import { watchmanPlaytestFixture } from "./helpers/playtest-character.ts";
 test("Playtest:19 zonas, anillos1/6/12, conectividad, apariciones exteriores únicas y deterministas", () => {
   const zones = playtestArena();
   assert.equal(zones.length, 19);

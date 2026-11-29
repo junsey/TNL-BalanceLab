@@ -1,0 +1,17 @@
+{
+  "checks": [
+    {
+      "width": 1440,
+      "overflow": false,
+      "axeViolations": 0,
+      "fixture": "Fuente Watchman actual, mismo motor de equipo; API interceptada solo para aislar UI. Persistencia SQL se prueba en test:web."
+    },
+    {
+      "width": 390,
+      "overflow": false,
+      "axeViolations": 0,
+      "fixture": "Fuente Watchman actual, mismo motor de equipo; API interceptada solo para aislar UI. Persistencia SQL se prueba en test:web."
+    }
+  ],
+  "errors": []
+}

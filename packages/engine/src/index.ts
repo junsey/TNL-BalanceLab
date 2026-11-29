@@ -34,3 +34,5 @@ export * from "./current-creation.ts";
 export * from "./current-progression.ts";
 export * from "./playtest-profile.ts";
 export * from "./playtest-encounters.ts";
+export * from "./playtest-combat-character.ts";
+export * from "./playtest-equipment.ts";

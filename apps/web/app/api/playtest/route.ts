@@ -7,6 +7,12 @@ import {
 } from "../../../lib/session";
 import { transactPlaytest } from "../../../lib/playtest-store";
 import { currentCreationCatalogData } from "../../../../../packages/fixtures/src/current-creation-catalog.ts";
+import { playtestEquipmentCatalog } from "../../../../../packages/fixtures/src/playtest-equipment.ts";
+import {
+  equipPlaytestRequest,
+  equipPlaytestCharacter,
+  recognizePlaytestPossessions,
+} from "../../../../../packages/engine/src/playtest-equipment.ts";
 import {
   playtestEncounterProvider,
   playtestLevelCatalog,
@@ -40,6 +46,7 @@ const command = z.discriminatedUnion("action", [
     input: currentCreationInputSchema,
   }),
   z.strictObject({ action: z.literal("improve"), request: improvementRequest }),
+  z.strictObject({ action: z.literal("equip"), request: equipPlaytestRequest }),
   z.strictObject({ action: z.literal("start"), request: startPlaytestRequest }),
   z.strictObject({ action: z.literal("act"), request: playtestActionRequest }),
   z.strictObject({
@@ -83,9 +90,14 @@ export async function GET() {
       { status: 401 },
     );
   try {
-    const profile = await transactPlaytest(session.profileId, (p) =>
-      structuredClone(p),
-    );
+    const profile = await transactPlaytest(session.profileId, (p) => {
+      recognizePlaytestPossessions(
+        p,
+        playtestEquipmentCatalog,
+        new Date().toISOString(),
+      );
+      return structuredClone(p);
+    });
     return Response.json(
       {
         profile,
@@ -110,6 +122,7 @@ export async function GET() {
           return view;
         }),
         levels: playtestLevelCatalog,
+        catalog: playtestEquipmentCatalog,
         storage: developmentAccess()
           ? "development-memory-bench"
           : "postgresql",
@@ -144,7 +157,7 @@ export async function POST(request: Request) {
           action.input,
           currentCreationCatalogData,
         );
-        return confirmPlaytestCreation(
+        const confirmation = confirmPlaytestCreation(
           profile,
           created,
           currentCreationCatalogData,
@@ -156,9 +169,18 @@ export async function POST(request: Request) {
             seed,
           },
         );
+        recognizePlaytestPossessions(profile, playtestEquipmentCatalog, now);
+        return confirmation;
       }
       if (action.action === "improve")
         return improvePlaytestCharacter(profile, action.request, { now, seed });
+      if (action.action === "equip")
+        return equipPlaytestCharacter(
+          profile,
+          action.request,
+          playtestEquipmentCatalog,
+          now,
+        );
       if (action.action === "start")
         return startPlaytestEncounter(
           profile,

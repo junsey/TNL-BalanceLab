@@ -38,6 +38,49 @@ export async function testPlaytestEncountersHttp(context: {
   c.revision++;
   p.revision++;
   await sql`UPDATE playtest_profiles SET state=${sql.json(p)},revision=${p.revision} WHERE id=${p.id}`;
+  const remove = {
+    action: "equip",
+    request: {
+      operationId: randomUUID(),
+      characterId: c.id,
+      expectedRevision: c.revision,
+      itemId: null,
+      slot: "mainHand",
+    },
+  };
+  assert.equal((await post(second, remove)).status, 400);
+  const gear = await Promise.all([post(first, remove), post(first, remove)]);
+  for (const response of gear) assert.equal(response.status, 200);
+  assert.deepEqual(await gear[0]!.json(), await gear[1]!.json());
+  p = await get(first);
+  const afterRemove = p.characters.find((x) => x.id === c.id)!;
+  assert.equal(afterRemove.equipment.mainHand, null);
+  assert.equal(
+    (
+      await post(first, {
+        action: "equip",
+        request: {
+          ...remove.request,
+          operationId: randomUUID(),
+          expectedRevision: afterRemove.revision,
+          itemId,
+        },
+      })
+    ).status,
+    200,
+  );
+  p = await get(first);
+  assert.equal(
+    p.characters.find((x) => x.id === c.id)!.equipment.mainHand,
+    itemId,
+  );
+  const beforeShop = structuredClone(p);
+  assert.equal(
+    (await post(first, { action: "buy", catalogId: "daga", quantity: 1 }))
+      .status,
+    400,
+  );
+  assert.deepEqual(await get(first), beforeShop);
   const blocked = {
     action: "start",
     request: {
@@ -85,6 +128,14 @@ export async function testPlaytestEncountersHttp(context: {
       action: "select",
       characterId: p.characters[1]!.id,
       expectedRevision: p.revision,
+    },
+    {
+      action: "equip",
+      request: {
+        ...remove.request,
+        operationId: randomUUID(),
+        expectedRevision: p.characters.find((x) => x.id === c.id)!.revision,
+      },
     },
     {
       action: "improve",

@@ -42,7 +42,8 @@
     "test:creation-training-ui": "node scripts/test-creation-training-ui.ts",
     "test:creation-review-ui": "node scripts/test-creation-review-ui.ts",
     "test:creation-accessibility": "node scripts/test-creation-accessibility.ts",
-    "test:profile-ui": "node scripts/test-player-profile-ui.ts"
+    "test:profile-ui": "node scripts/test-player-profile-ui.ts",
+    "test:playtest-equipment-ui": "node scripts/test-playtest-equipment-ui.ts"
   },
   "dependencies": {
     "@noble/hashes": "^2.4.0",

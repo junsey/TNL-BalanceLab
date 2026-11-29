@@ -668,8 +668,10 @@ export function parryWeapon(fighter: Fighter) {
 
 const parryCost = (fighter: Fighter) =>
   parryWeapon(fighter)?.model.category === "heavy" ? 2 : 1;
-const blockCost = (fighter: Fighter) =>
-  fighter.shield?.model.category === "heavy" ? 2 : 1;
+export const shieldVigorCost = (
+  model: Pick<NonNullable<Fighter["shield"]>["model"], "category"> | undefined,
+) => (model?.category === "heavy" ? 2 : 1);
+const blockCost = (fighter: Fighter) => shieldVigorCost(fighter.shield?.model);
 
 export function legalDefenses(
   fighter: Fighter,

@@ -1,0 +1,129 @@
+import { weapons, armors } from "./index.ts";
+import {
+  playtestCatalogItem,
+  type PlaytestCatalogItem,
+} from "../../engine/src/playtest-equipment.ts";
+import { currentCreationCatalogData } from "./current-creation-catalog.ts";
+import { stateHash } from "../../engine/src/state.ts";
+export const playtestEquipmentCatalogVersion = "playtest-equipment-v1";
+const base = {
+  version: playtestEquipmentCatalogVersion,
+  source: "CORE03 · catálogo existente de equipo de ensayo",
+  status: "test",
+  price: null,
+  currency: "goldTokens",
+  availability: "reference",
+  weapon: null,
+  armor: null,
+  shield: null,
+  consumable: null,
+  possessionTexts: [],
+  pending: [],
+};
+export const playtestEquipmentCatalog: PlaytestCatalogItem[] = [
+  ...weapons.map((w) =>
+    playtestCatalogItem.parse({
+      ...base,
+      id: w.id,
+      label: w.label,
+      kind: "weapon",
+      description:
+        "Modelo de arma del banco de pruebas. Sus cifras no constituyen balance definitivo.",
+      weapon: w,
+      possessionTexts:
+        w.id === "diskos-off"
+          ? [
+              "Un Diskos de servicio.",
+              "Un Diskos de servicio. (Propiedad de la Watch)",
+            ]
+          : [],
+      pending: [
+        "Desgaste, reparación y capacidad estructural de Parada",
+        ...(w.id.startsWith("diskos-")
+          ? ["Activación, capacidad y recarga de Energía del Diskos"]
+          : []),
+      ],
+    }),
+  ),
+  ...armors.map((a) =>
+    playtestCatalogItem.parse({
+      ...base,
+      id: a.id,
+      label: a.label,
+      kind: "armor",
+      description:
+        "Modelo de armadura de ensayo existente; no equivale automáticamente a una nightsuit narrativa.",
+      armor: a,
+      pending: ["Deterioro por tramos y reparación particular del modelo"],
+    }),
+  ),
+  ...(["light", "heavy"] as const).map((size) =>
+    playtestCatalogItem.parse({
+      ...base,
+      id: "shield-" + size,
+      label: size === "light" ? "Escudo ligero" : "Escudo pesado",
+      kind: "shield",
+      description:
+        "Bloquear recompara el ataque con la Resistencia temporal del escudo. Modelo particular pendiente.",
+      status: "pending",
+      availability: "pending",
+      pending: [
+        "Bonificación, Durabilidad, desgaste, reparación y posible absorción por modelo",
+      ],
+    }),
+  ),
+  playtestCatalogItem.parse({
+    ...base,
+    id: "stamina-injection",
+    label: "Inyección de estamina",
+    kind: "consumable",
+    description: "Consumible experimental del banco de pruebas.",
+    consumable: {
+      kind: "stamina",
+      action: "minor",
+      effect: "Recupera Vigor hasta el máximo; no cura Salud ni lesiones.",
+    },
+  }),
+  playtestCatalogItem.parse({
+    ...base,
+    id: "medical-injection",
+    label: "Inyección médica",
+    kind: "consumable",
+    description: "Consumible experimental del banco de pruebas.",
+    consumable: {
+      kind: "medical",
+      action: "minor",
+      effect:
+        "Recupera 2d6+4 de Salud hasta el máximo; no elimina lesiones ni revive muertos. Puede asistir a un incapacitado vivo.",
+    },
+  }),
+  ...Array.from(
+    new Set(
+      currentCreationCatalogData.archetypes
+        .flatMap((a) =>
+          a.possessionsText
+            .split("\n")
+            .filter((line) => line.startsWith("* "))
+            .map((line) => line.slice(2)),
+        )
+        .filter(
+          (text) =>
+            !text.startsWith("Ahorros por ") &&
+            !text.includes("Diskos de servicio"),
+        ),
+    ),
+  ).map((text) =>
+    playtestCatalogItem.parse({
+      ...base,
+      id: "possession-" + stateHash(text).slice(0, 16),
+      label: text,
+      kind: "possession",
+      description:
+        "Posesión narrativa de Arquetipo. Su descripción no concede estadísticas ni efectos de combate.",
+      source: "CORE02 · Arquetipos y posesiones iniciales",
+      status: "current",
+      possessionTexts: [],
+      pending: ["Sin modelo numérico de combate asociado"],
+    }),
+  ),
+];
