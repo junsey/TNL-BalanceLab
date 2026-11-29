@@ -1,0 +1,1074 @@
+{
+  "schemaVersion": 1,
+  "scope": "Historical executable baseline; NOT conformance or balance of current CORE",
+  "cases": [
+    {
+      "context": "lab",
+      "seed": "playtest-v2-baseline-lab",
+      "setup": {
+        "schemaVersion": 1,
+        "seed": "[\"encounter-v1\",\"[\\\"batch-v1\\\",\\\"playtest-v2-baseline-lab\\\",0]\",0]",
+        "mapLabel": "La cisterna",
+        "player": "vigia",
+        "aggressor": "player",
+        "zones": [
+          {
+            "id": "-1,2",
+            "q": -1,
+            "r": 2,
+            "terrain": "Humedad"
+          },
+          {
+            "id": "0,0",
+            "q": 0,
+            "r": 0,
+            "terrain": "Piedra"
+          },
+          {
+            "id": "0,1",
+            "q": 0,
+            "r": 1,
+            "terrain": "Humedad"
+          },
+          {
+            "id": "0,2",
+            "q": 0,
+            "r": 2,
+            "terrain": "Humedad"
+          },
+          {
+            "id": "1,0",
+            "q": 1,
+            "r": 0,
+            "terrain": "Piedra"
+          },
+          {
+            "id": "1,1",
+            "q": 1,
+            "r": 1,
+            "terrain": "Humedad"
+          },
+          {
+            "id": "1,2",
+            "q": 1,
+            "r": 2,
+            "terrain": "Humedad"
+          },
+          {
+            "id": "2,0",
+            "q": 2,
+            "r": 0,
+            "terrain": "Piedra"
+          },
+          {
+            "id": "2,1",
+            "q": 2,
+            "r": 1,
+            "terrain": "Humedad"
+          }
+        ],
+        "participants": [
+          {
+            "fighter": {
+              "id": "acechador",
+              "schemaVersion": 2,
+              "rulesVersion": "core03-sheet-v1",
+              "catalogVersion": "core-fixtures-v2",
+              "source": {
+                "sourceDoc": "Ensayo aprobado por el usuario",
+                "sourceSection": "Vigía y Acechadores: valores provisionales",
+                "status": "BANCO_DE_PRUEBAS"
+              },
+              "health": 22,
+              "healthMax": 22,
+              "vigor": 5,
+              "vigorMax": 5,
+              "naturalResistance": 4,
+              "mastery": 26,
+              "dodge": 32,
+              "parry": 30,
+              "alert": 25,
+              "endurance": 33,
+              "recovery": "none",
+              "weapon": {
+                "model": {
+                  "schemaVersion": 1,
+                  "id": "daga",
+                  "revision": 1,
+                  "label": "Daga",
+                  "durability": null,
+                  "wear": null,
+                  "category": "light",
+                  "skill": {
+                    "attribute": "dexterity",
+                    "domain": "daggers"
+                  },
+                  "damage": "1d3",
+                  "halfExtra": "2d4",
+                  "quarterExtra": "4d4",
+                  "damageType": "piercing",
+                  "reach": "short",
+                  "extendedReach": null,
+                  "parryCapacity": null,
+                  "energyPerAttack": 0,
+                  "status": "experimental"
+                },
+                "remaining": null
+              },
+              "actorType": "creature",
+              "creatureActions": [
+                {
+                  "model": {
+                    "schemaVersion": 1,
+                    "id": "daga",
+                    "revision": 1,
+                    "label": "Daga",
+                    "durability": null,
+                    "wear": null,
+                    "category": "light",
+                    "skill": {
+                      "attribute": "dexterity",
+                      "domain": "daggers"
+                    },
+                    "damage": "1d3",
+                    "halfExtra": "2d4",
+                    "quarterExtra": "4d4",
+                    "damageType": "piercing",
+                    "reach": "short",
+                    "extendedReach": null,
+                    "parryCapacity": null,
+                    "energyPerAttack": 0,
+                    "status": "experimental"
+                  },
+                  "attributeKey": "strength",
+                  "value": 20
+                }
+              ],
+              "creatureAttributes": {
+                "strength": 25
+              },
+              "armor": null,
+              "shield": null
+            },
+            "zone": "2,0"
+          },
+          {
+            "fighter": {
+              "id": "acechador-2",
+              "schemaVersion": 2,
+              "rulesVersion": "core03-sheet-v1",
+              "catalogVersion": "core-fixtures-v2",
+              "source": {
+                "sourceDoc": "Ensayo aprobado por el usuario",
+                "sourceSection": "Vigía y Acechadores: valores provisionales",
+                "status": "BANCO_DE_PRUEBAS"
+              },
+              "health": 22,
+              "healthMax": 22,
+              "vigor": 5,
+              "vigorMax": 5,
+              "naturalResistance": 4,
+              "mastery": 26,
+              "dodge": 32,
+              "parry": 30,
+              "alert": 25,
+              "endurance": 33,
+              "recovery": "none",
+              "weapon": {
+                "model": {
+                  "schemaVersion": 1,
+                  "id": "daga",
+                  "revision": 1,
+                  "label": "Daga",
+                  "durability": null,
+                  "wear": null,
+                  "category": "light",
+                  "skill": {
+                    "attribute": "dexterity",
+                    "domain": "daggers"
+                  },
+                  "damage": "1d3",
+                  "halfExtra": "2d4",
+                  "quarterExtra": "4d4",
+                  "damageType": "piercing",
+                  "reach": "short",
+                  "extendedReach": null,
+                  "parryCapacity": null,
+                  "energyPerAttack": 0,
+                  "status": "experimental"
+                },
+                "remaining": null
+              },
+              "actorType": "creature",
+              "creatureActions": [
+                {
+                  "model": {
+                    "schemaVersion": 1,
+                    "id": "daga",
+                    "revision": 1,
+                    "label": "Daga",
+                    "durability": null,
+                    "wear": null,
+                    "category": "light",
+                    "skill": {
+                      "attribute": "dexterity",
+                      "domain": "daggers"
+                    },
+                    "damage": "1d3",
+                    "halfExtra": "2d4",
+                    "quarterExtra": "4d4",
+                    "damageType": "piercing",
+                    "reach": "short",
+                    "extendedReach": null,
+                    "parryCapacity": null,
+                    "energyPerAttack": 0,
+                    "status": "experimental"
+                  },
+                  "attributeKey": "strength",
+                  "value": 20
+                }
+              ],
+              "creatureAttributes": {
+                "strength": 25
+              },
+              "armor": null,
+              "shield": null
+            },
+            "zone": "1,0"
+          },
+          {
+            "fighter": {
+              "id": "vigia",
+              "schemaVersion": 2,
+              "rulesVersion": "core03-sheet-v1",
+              "catalogVersion": "core-fixtures-v2",
+              "source": {
+                "sourceDoc": "Ensayo aprobado por el usuario",
+                "sourceSection": "Vigía y Acechadores: valores provisionales",
+                "status": "BANCO_DE_PRUEBAS"
+              },
+              "sheet": {
+                "name": "Vigía",
+                "role": "Personaje de ensayo",
+                "attributes": {
+                  "strength": 25,
+                  "dexterity": 25,
+                  "perception": 25,
+                  "will": 25,
+                  "knowledge": 25,
+                  "presence": 25
+                },
+                "training": {
+                  "alert": 20,
+                  "dodge": 30,
+                  "endurance": 25
+                },
+                "mastery": {
+                  "swords": 35,
+                  "daggers": 35
+                }
+              },
+              "health": 37,
+              "healthMax": 37,
+              "vigor": 6,
+              "vigorMax": 6,
+              "naturalResistance": 4,
+              "mastery": 35,
+              "dodge": 55,
+              "parry": 60,
+              "alert": 45,
+              "endurance": 50,
+              "recovery": "none",
+              "weapon": {
+                "model": {
+                  "schemaVersion": 1,
+                  "id": "espada-corta",
+                  "revision": 1,
+                  "label": "Espada corta",
+                  "durability": null,
+                  "wear": null,
+                  "category": "light",
+                  "skill": {
+                    "attribute": "strength",
+                    "domain": "swords"
+                  },
+                  "damage": "1d6+1",
+                  "halfExtra": "1d4",
+                  "quarterExtra": "2d4",
+                  "damageType": "slashing",
+                  "reach": "short",
+                  "extendedReach": null,
+                  "parryCapacity": null,
+                  "energyPerAttack": 0,
+                  "perk": "Ágil",
+                  "status": "experimental"
+                },
+                "remaining": null
+              },
+              "stowedDagger": {
+                "model": {
+                  "schemaVersion": 1,
+                  "id": "daga",
+                  "revision": 1,
+                  "label": "Daga",
+                  "durability": null,
+                  "wear": null,
+                  "category": "light",
+                  "skill": {
+                    "attribute": "dexterity",
+                    "domain": "daggers"
+                  },
+                  "damage": "1d3",
+                  "halfExtra": "2d4",
+                  "quarterExtra": "4d4",
+                  "damageType": "piercing",
+                  "reach": "short",
+                  "extendedReach": null,
+                  "parryCapacity": null,
+                  "energyPerAttack": 0,
+                  "status": "experimental"
+                },
+                "remaining": null
+              },
+              "armor": {
+                "model": {
+                  "weightClass": "medium",
+                  "schemaVersion": 1,
+                  "id": "media",
+                  "revision": 1,
+                  "label": "Media",
+                  "durability": 12,
+                  "wear": null,
+                  "protection": 6,
+                  "resistanceBonus": 6,
+                  "directReduction": 0,
+                  "status": "experimental"
+                },
+                "remaining": 12
+              },
+              "shield": null
+            },
+            "zone": "0,0"
+          }
+        ],
+        "roundLimit": 8,
+        "stopAtIncapacitation": false,
+        "rules": {
+          "gradeEffectsVersion": "approved-grade-effects-v1",
+          "statusEffectsVersion": "approved-status-effects-v1",
+          "combatVersion": "core03-combat-v1",
+          "calculationVersion": "core03-sheet-v1",
+          "fumbleConsequences": false,
+          "criticalInjuries": false,
+          "dodgeDisplacement": false,
+          "equipmentWear": false,
+          "defenseOverflow": false
+        },
+        "disabled": {
+          "opportunities": false,
+          "preparedActions": false,
+          "stabilization": false
+        }
+      },
+      "versions": {
+        "schemaVersion": 2,
+        "engineVersion": "0.14.0-bleeding",
+        "rulesVersion": "core03-sheet-v1/core03-combat-v1/approved-grade-effects-v1/approved-status-effects-v1",
+        "catalogVersion": "core-fixtures-v2",
+        "rngVersion": "mulberry32-utf8-v1",
+        "metricsVersion": "combat-metrics-v2",
+        "model": "tactical",
+        "naturalOnePolicy": "BANCO_DE_PRUEBAS:requiresImpact"
+      },
+      "initialHash": "088f13632a0dc7851f7427e36ac8c243bf7f2d4378cfa6deec2c1c9b2e255ee1",
+      "finalHash": "9ce29517ca63ee73ba0d347eed7cd46f1567a470311e77c47c36e422bb672be9",
+      "eventHash": "3216a4f1505bd394ae427ddb8c9db29420794b075c5ce1a22bac34e750c09dfb",
+      "actions": 53,
+      "draws": 51,
+      "outcome": "censored_round_limit",
+      "metrics": {
+        "attacks": 14,
+        "hits": 7,
+        "criticalHits": 1,
+        "defenses": 4,
+        "dodges": 3,
+        "opportunities": 0,
+        "damageInflicted": 35,
+        "damageReceived": 0,
+        "damageMitigated": 0,
+        "vigorSpent": 22,
+        "vigorRecovered": 7,
+        "energySpent": 0,
+        "equipmentWear": 0,
+        "conditionsAdded": 0
+      },
+      "equalManualAutomaticBatchReplay": true
+    },
+    {
+      "context": "coliseum",
+      "seed": "playtest-v2-baseline-coliseum",
+      "setup": {
+        "schemaVersion": 1,
+        "seed": "[\"encounter-v1\",\"[\\\"batch-v1\\\",\\\"[\\\\\\\"coliseum-lab-v1\\\\\\\",\\\\\\\"playtest-v2-baseline-coliseum\\\\\\\",1]\\\",0]\",0]",
+        "rngStreams": "isolated-streams-v2",
+        "mapLabel": "Coliseo · arena abierta",
+        "player": "hero",
+        "playerTeam": ["hero"],
+        "aggressor": "enemies",
+        "zones": [
+          {
+            "id": "0,0",
+            "q": 0,
+            "r": 0,
+            "terrain": "Piedra"
+          },
+          {
+            "id": "0,1",
+            "q": 0,
+            "r": 1,
+            "terrain": "Piedra"
+          },
+          {
+            "id": "0,2",
+            "q": 0,
+            "r": 2,
+            "terrain": "Piedra"
+          },
+          {
+            "id": "0,3",
+            "q": 0,
+            "r": 3,
+            "terrain": "Piedra"
+          },
+          {
+            "id": "0,4",
+            "q": 0,
+            "r": 4,
+            "terrain": "Piedra"
+          },
+          {
+            "id": "0,5",
+            "q": 0,
+            "r": 5,
+            "terrain": "Piedra"
+          },
+          {
+            "id": "0,6",
+            "q": 0,
+            "r": 6,
+            "terrain": "Piedra"
+          },
+          {
+            "id": "1,0",
+            "q": 1,
+            "r": 0,
+            "terrain": "Piedra"
+          },
+          {
+            "id": "1,1",
+            "q": 1,
+            "r": 1,
+            "terrain": "Piedra"
+          },
+          {
+            "id": "1,2",
+            "q": 1,
+            "r": 2,
+            "terrain": "Piedra"
+          },
+          {
+            "id": "1,3",
+            "q": 1,
+            "r": 3,
+            "terrain": "Piedra"
+          },
+          {
+            "id": "1,4",
+            "q": 1,
+            "r": 4,
+            "terrain": "Piedra"
+          },
+          {
+            "id": "1,5",
+            "q": 1,
+            "r": 5,
+            "terrain": "Piedra"
+          },
+          {
+            "id": "1,6",
+            "q": 1,
+            "r": 6,
+            "terrain": "Piedra"
+          },
+          {
+            "id": "2,0",
+            "q": 2,
+            "r": 0,
+            "terrain": "Piedra"
+          },
+          {
+            "id": "2,1",
+            "q": 2,
+            "r": 1,
+            "terrain": "Piedra"
+          },
+          {
+            "id": "2,2",
+            "q": 2,
+            "r": 2,
+            "terrain": "Piedra"
+          },
+          {
+            "id": "2,3",
+            "q": 2,
+            "r": 3,
+            "terrain": "Piedra"
+          },
+          {
+            "id": "2,4",
+            "q": 2,
+            "r": 4,
+            "terrain": "Piedra"
+          },
+          {
+            "id": "2,5",
+            "q": 2,
+            "r": 5,
+            "terrain": "Piedra"
+          },
+          {
+            "id": "2,6",
+            "q": 2,
+            "r": 6,
+            "terrain": "Piedra"
+          },
+          {
+            "id": "3,0",
+            "q": 3,
+            "r": 0,
+            "terrain": "Piedra"
+          },
+          {
+            "id": "3,1",
+            "q": 3,
+            "r": 1,
+            "terrain": "Piedra"
+          },
+          {
+            "id": "3,2",
+            "q": 3,
+            "r": 2,
+            "terrain": "Piedra"
+          },
+          {
+            "id": "3,3",
+            "q": 3,
+            "r": 3,
+            "terrain": "Piedra"
+          },
+          {
+            "id": "3,4",
+            "q": 3,
+            "r": 4,
+            "terrain": "Piedra"
+          },
+          {
+            "id": "3,5",
+            "q": 3,
+            "r": 5,
+            "terrain": "Piedra"
+          },
+          {
+            "id": "3,6",
+            "q": 3,
+            "r": 6,
+            "terrain": "Piedra"
+          },
+          {
+            "id": "4,0",
+            "q": 4,
+            "r": 0,
+            "terrain": "Piedra"
+          },
+          {
+            "id": "4,1",
+            "q": 4,
+            "r": 1,
+            "terrain": "Piedra"
+          },
+          {
+            "id": "4,2",
+            "q": 4,
+            "r": 2,
+            "terrain": "Piedra"
+          },
+          {
+            "id": "4,3",
+            "q": 4,
+            "r": 3,
+            "terrain": "Piedra"
+          },
+          {
+            "id": "4,4",
+            "q": 4,
+            "r": 4,
+            "terrain": "Piedra"
+          },
+          {
+            "id": "4,5",
+            "q": 4,
+            "r": 5,
+            "terrain": "Piedra"
+          },
+          {
+            "id": "4,6",
+            "q": 4,
+            "r": 6,
+            "terrain": "Piedra"
+          }
+        ],
+        "participants": [
+          {
+            "fighter": {
+              "id": "enemy-0",
+              "schemaVersion": 2,
+              "rulesVersion": "core03-sheet-v1",
+              "catalogVersion": "coliseum-catalog-2026-11-22-v5",
+              "source": {
+                "sourceDoc": "The Night Land · W. H. Hodgson · https://www.gutenberg.org/cache/epub/10662/pg10662.html.utf8",
+                "sourceSection": "Fauna junto a pozos de fuego y seres punzantes sin especie identificada. Nombres y todas las cifras: plan de ensayo 2.1, no canon literario ni CORE.",
+                "status": "BANCO_DE_PRUEBAS"
+              },
+              "health": 6,
+              "healthMax": 6,
+              "vigor": 0,
+              "vigorMax": 0,
+              "naturalResistance": 2,
+              "mastery": 10,
+              "dodge": 0,
+              "parry": 0,
+              "alert": 12,
+              "endurance": 0,
+              "recovery": "none",
+              "weapon": {
+                "model": {
+                  "schemaVersion": 1,
+                  "id": "small_sting",
+                  "revision": 1,
+                  "label": "Picar",
+                  "durability": null,
+                  "wear": null,
+                  "category": "light",
+                  "damage": "1d3",
+                  "halfExtra": "1d2",
+                  "quarterExtra": "2d2",
+                  "damageType": "piercing",
+                  "reach": "short",
+                  "extendedReach": null,
+                  "parryCapacity": null,
+                  "energyPerAttack": 0,
+                  "vigorCost": 0,
+                  "twoHanded": false,
+                  "status": "experimental"
+                },
+                "remaining": null
+              },
+              "actorType": "creature",
+              "creatureActions": [
+                {
+                  "model": {
+                    "schemaVersion": 1,
+                    "id": "small_sting",
+                    "revision": 1,
+                    "label": "Picar",
+                    "durability": null,
+                    "wear": null,
+                    "category": "light",
+                    "damage": "1d3",
+                    "halfExtra": "1d2",
+                    "quarterExtra": "2d2",
+                    "damageType": "piercing",
+                    "reach": "short",
+                    "extendedReach": null,
+                    "parryCapacity": null,
+                    "energyPerAttack": 0,
+                    "vigorCost": 0,
+                    "twoHanded": false,
+                    "status": "experimental"
+                  },
+                  "attributeKey": "strength",
+                  "value": 10
+                }
+              ],
+              "creatureAttributes": {
+                "strength": 6,
+                "dexterity": 7,
+                "perception": 7,
+                "will": 2,
+                "intelligence": 1,
+                "presence": 1,
+                "instinct": 6
+              },
+              "mentalHealth": 4,
+              "mentalHealthMax": 4,
+              "profileId": "small_stinging_creature",
+              "unresolvedMechanics": [],
+              "ai": {
+                "priorities": ["attack", "approach", "recover", "end"],
+                "defenses": ["none"],
+                "objective": "nearest",
+                "recoverAt": 2,
+                "fleeAt": null,
+                "takeOpportunity": true
+              },
+              "armor": null,
+              "shield": null
+            },
+            "zone": "2,0"
+          },
+          {
+            "fighter": {
+              "id": "hero",
+              "schemaVersion": 2,
+              "rulesVersion": "core03-sheet-v1",
+              "catalogVersion": "coliseum-catalog-2026-11-22-v5",
+              "source": {
+                "sourceDoc": "CORE 03",
+                "sourceSection": "Bestiario y humanos de ensayo del Coliseo",
+                "status": "BANCO_DE_PRUEBAS"
+              },
+              "sheet": {
+                "name": "Saqueador",
+                "role": "Humano de ensayo",
+                "attributes": {
+                  "strength": 25,
+                  "dexterity": 35,
+                  "perception": 30,
+                  "will": 25,
+                  "knowledge": 15,
+                  "presence": 20
+                },
+                "training": {
+                  "alert": 15,
+                  "dodge": 25,
+                  "endurance": 15
+                },
+                "mastery": {
+                  "swords": 25,
+                  "daggers": 20
+                }
+              },
+              "health": 37,
+              "healthMax": 37,
+              "vigor": 6,
+              "vigorMax": 6,
+              "naturalResistance": 8,
+              "mastery": 25,
+              "dodge": 60,
+              "parry": 55,
+              "alert": 45,
+              "endurance": 40,
+              "recovery": "none",
+              "weapon": {
+                "model": {
+                  "schemaVersion": 1,
+                  "id": "short_sword",
+                  "revision": 1,
+                  "label": "Espada corta",
+                  "durability": null,
+                  "wear": null,
+                  "category": "light",
+                  "skill": {
+                    "attribute": "strength",
+                    "domain": "swords"
+                  },
+                  "damage": "1d6+1",
+                  "halfExtra": "1d4",
+                  "quarterExtra": "2d4",
+                  "damageType": "slashing",
+                  "reach": "short",
+                  "extendedReach": null,
+                  "parryCapacity": null,
+                  "energyPerAttack": 0,
+                  "perk": "Ágil",
+                  "status": "experimental"
+                },
+                "remaining": null
+              },
+              "reserveWeapon": {
+                "model": {
+                  "schemaVersion": 1,
+                  "id": "dagger",
+                  "revision": 1,
+                  "label": "Daga",
+                  "durability": null,
+                  "wear": null,
+                  "category": "light",
+                  "skill": {
+                    "attribute": "dexterity",
+                    "domain": "daggers"
+                  },
+                  "damage": "1d3",
+                  "halfExtra": "2d4",
+                  "quarterExtra": "4d4",
+                  "damageType": "piercing",
+                  "reach": "short",
+                  "extendedReach": null,
+                  "parryCapacity": null,
+                  "energyPerAttack": 0,
+                  "status": "experimental"
+                },
+                "remaining": null
+              },
+              "actorType": "human",
+              "mentalHealth": 37,
+              "mentalHealthMax": 37,
+              "profileId": "pale_raider",
+              "unresolvedMechanics": [
+                "Intercepción estructural de Parar y desgaste pendientes"
+              ],
+              "ai": {
+                "priorities": [
+                  "flee",
+                  "breathe",
+                  "attack",
+                  "approach",
+                  "recover",
+                  "end"
+                ],
+                "defenses": ["block", "parry", "dodge", "none"],
+                "objective": "nearest",
+                "recoverAt": 2,
+                "fleeAt": null,
+                "takeOpportunity": true
+              },
+              "armor": {
+                "model": {
+                  "weightClass": "light",
+                  "schemaVersion": 1,
+                  "id": "armor_light",
+                  "revision": 1,
+                  "label": "Ligera",
+                  "durability": 8,
+                  "wear": null,
+                  "protection": 3,
+                  "resistanceBonus": 3,
+                  "directReduction": 0,
+                  "status": "experimental"
+                },
+                "remaining": 8
+              },
+              "shield": null
+            },
+            "zone": "0,0"
+          }
+        ],
+        "roundLimit": 8,
+        "light": "sufficient",
+        "stopAtIncapacitation": true,
+        "rules": {
+          "gradeEffectsVersion": "approved-grade-effects-v1",
+          "statusEffectsVersion": "approved-status-effects-v1",
+          "combatVersion": "core03-combat-v1",
+          "calculationVersion": "core03-sheet-v1",
+          "fumbleConsequences": false,
+          "criticalInjuries": false,
+          "dodgeDisplacement": false,
+          "equipmentWear": false,
+          "defenseOverflow": false
+        },
+        "maneuvers": {
+          "version": 1,
+          "sneakVigor": 1,
+          "kickVigor": 1,
+          "sweepSurcharge": 1
+        },
+        "disabled": {
+          "opportunities": false,
+          "preparedActions": false,
+          "stabilization": false
+        }
+      },
+      "versions": {
+        "schemaVersion": 2,
+        "engineVersion": "0.14.0-bleeding",
+        "rulesVersion": "core03-sheet-v1/core03-combat-v1/approved-grade-effects-v1/approved-status-effects-v1",
+        "catalogVersion": "coliseum-catalog-2026-11-22-v5",
+        "rngVersion": "mulberry32-utf8-v1",
+        "metricsVersion": "combat-metrics-v2",
+        "model": "tactical",
+        "naturalOnePolicy": "BANCO_DE_PRUEBAS:requiresImpact"
+      },
+      "initialHash": "4a474d6b2cd4e49c7a9113a3e90dc88e411c28f405c15bf8994a67657017b88b",
+      "finalHash": "d431b40280d4db3e846fd13edeeb6f5694023bcb9a5112ab895fad3dfd4e193f",
+      "eventHash": "a2fe638390469d196b7cdebfb368a526e19a1003499ea686f2c8c905ba9fcad9",
+      "actions": 5,
+      "draws": 7,
+      "outcome": "won_encounter",
+      "metrics": {
+        "attacks": 1,
+        "hits": 1,
+        "criticalHits": 0,
+        "defenses": 0,
+        "dodges": 0,
+        "opportunities": 0,
+        "damageInflicted": 6,
+        "damageReceived": 0,
+        "damageMitigated": 0,
+        "vigorSpent": 1,
+        "vigorRecovered": 0,
+        "energySpent": 0,
+        "equipmentWear": 0,
+        "conditionsAdded": 0
+      },
+      "equalManualAutomaticBatchReplay": true
+    }
+  ],
+  "creations": [
+    {
+      "input": {
+        "seed": "playtest-v2-baseline-augyre_siege",
+        "name": "Fixture augyre_siege",
+        "mode": "assisted",
+        "sex": "female",
+        "cityId": "augyre_siege",
+        "attributes": {},
+        "choices": {
+          "specializations": {},
+          "originFaculties": [],
+          "archetypeFaculties": [],
+          "additionalSkills": ["fuerza_bruta", "aguante"],
+          "freePoints": {
+            "fuerza_bruta": 19,
+            "aguante": 1
+          }
+        }
+      },
+      "route": {
+        "areaId": "upper_cities",
+        "cityId": "augyre_siege",
+        "socialOriginId": "augyre_siege_veterano",
+        "archetypeId": "monstruwacan"
+      },
+      "creationVersion": "core02-creation-v2",
+      "catalogVersion": "creation-catalog-2026-11-21-v2",
+      "rulesVersion": "core02-2026-11-16",
+      "rngVersion": "mulberry32-utf8-v1",
+      "resultHash": "2d04e4109a23715a2d15d2af27026059b1ee4f8cfaec83fc371e43a480ea6854",
+      "attributes": {
+        "strength": 35,
+        "dexterity": 50,
+        "perception": 50,
+        "will": 45,
+        "knowledge": 45,
+        "presence": 45
+      },
+      "reserves": {
+        "healthMax": 42,
+        "mentalHealthMax": 47,
+        "vigorMax": 8
+      },
+      "rolls": 17,
+      "timelineHash": "a55e61d7dfbf36b990db1e91e6ac0caec1da775b8490b3542c2b7f19533cb1a6",
+      "naturalResistance": null
+    },
+    {
+      "input": {
+        "seed": "playtest-v2-baseline-ficino_city_982",
+        "name": "Fixture ficino_city_982",
+        "mode": "assisted",
+        "sex": "female",
+        "cityId": "ficino_city_982",
+        "attributes": {},
+        "choices": {
+          "specializations": {
+            "archetype:Artesanía (expresión artística principal)": "Propuesta editable 1",
+            "archetype:Artesanía (expresión artística secundaria)": "Propuesta editable 2"
+          },
+          "originFaculties": [],
+          "archetypeFaculties": [],
+          "additionalSkills": [],
+          "freePoints": {
+            "fuerza_bruta": 19,
+            "aguante": 1
+          }
+        }
+      },
+      "route": {
+        "areaId": "upper_cities",
+        "cityId": "ficino_city_982",
+        "socialOriginId": "ficino_city_982_poblacion_comun",
+        "archetypeId": "artist"
+      },
+      "creationVersion": "core02-creation-v2",
+      "catalogVersion": "creation-catalog-2026-11-21-v2",
+      "rulesVersion": "core02-2026-11-16",
+      "rngVersion": "mulberry32-utf8-v1",
+      "resultHash": "33dcb4584c093fa8785a4c8fdf27650c34ec7a660ac241cf98eaa09d0fd3df75",
+      "attributes": {
+        "strength": 5,
+        "dexterity": 20,
+        "perception": 50,
+        "will": 45,
+        "knowledge": 25,
+        "presence": 25
+      },
+      "reserves": {
+        "healthMax": 27,
+        "mentalHealthMax": 47,
+        "vigorMax": 6
+      },
+      "rolls": 15,
+      "timelineHash": "949efda10fbc8198183b22d47459bfda48eb5d5e92bcaafaf5942a6d7f7bbcf7",
+      "naturalResistance": null
+    },
+    {
+      "input": {
+        "seed": "playtest-v2-baseline-high_aerie",
+        "name": "Fixture high_aerie",
+        "mode": "assisted",
+        "sex": "female",
+        "cityId": "high_aerie",
+        "attributes": {},
+        "choices": {
+          "specializations": {},
+          "originFaculties": [],
+          "archetypeFaculties": [],
+          "additionalSkills": ["fuerza_bruta", "aguante"],
+          "freePoints": {
+            "fuerza_bruta": 19,
+            "aguante": 1
+          }
+        }
+      },
+      "route": {
+        "areaId": "upper_cities",
+        "cityId": "high_aerie",
+        "socialOriginId": "high_aerie_mujer_comun",
+        "archetypeId": "medic"
+      },
+      "creationVersion": "core02-creation-v2",
+      "catalogVersion": "creation-catalog-2026-11-21-v2",
+      "rulesVersion": "core02-2026-11-16",
+      "rngVersion": "mulberry32-utf8-v1",
+      "resultHash": "2b040b972275fb8840963cc178eb54acc57462b2bda6521c950c639d19c5a595",
+      "attributes": {
+        "strength": 20,
+        "dexterity": 25,
+        "perception": 35,
+        "will": 10,
+        "knowledge": 45,
+        "presence": 35
+      },
+      "reserves": {
+        "healthMax": 35,
+        "mentalHealthMax": 30,
+        "vigorMax": 5
+      },
+      "rolls": 16,
+      "timelineHash": "7115f856a22266975256d800011e31fa78433e579dc7b6fe07e110c35d7051fd",
+      "naturalResistance": null
+    }
+  ],
+  "capturedAtCommit": "772ebd07a1b49b076fef57c43b0cb2ba68403800"
+}

@@ -1,0 +1,86 @@
+{
+  "checkedOn": "2026-11-28",
+  "method": "Google Drive metadata + native Docs paragraphs; SHA256 of paragraphs joined with LF",
+  "sources": [
+    {
+      "key": "core01",
+      "documentId": "1VStCBzbHJWPHsW_VRNJdnbKklWAmD8bzZrSTDDeskHY",
+      "title": "01 - Resolución de acciones",
+      "url": "https://docs.google.com/document/d/1VStCBzbHJWPHsW_VRNJdnbKklWAmD8bzZrSTDDeskHY",
+      "modifiedTime": "2026-11-24T15:24:57.343Z",
+      "revisionId": "AHj4eMTx_Awyr3P7_NzdaMBPXb8tsiox0cCh6sy1U_VIvcFLvhPRulnVQKjtZ4BLddfVGbpMgek2Ur_JPN-8EpA0vWIVkBOF0-KGNGS8iXk",
+      "contentSha256": "3c2f51aa5475863f20a340f23e3fd8d7402637064ce06fbfcd27419ebba6e8de",
+      "characters": 4553
+    },
+    {
+      "key": "core02",
+      "documentId": "15D3CWXjoYmwbRMJFsUhT0F7Le5_idJLIfMG-GFGoSdo",
+      "title": "02 - Creación de personajes",
+      "url": "https://docs.google.com/document/d/15D3CWXjoYmwbRMJFsUhT0F7Le5_idJLIfMG-GFGoSdo",
+      "modifiedTime": "2026-11-24T15:37:25.807Z",
+      "revisionId": "AHj4eMROcSSzqoLyDi0zfq9nNNPQQsefJg4kMNqThlrX-TkW9s-ADQy1najJE4VL44eRpG82yunmH7z6M0fa0iacxaIvXh1al-CjcsdduXQ",
+      "contentSha256": "fabdf3273715fd7ccfe3f901fe24327f10efda1e3a6b1790b4d99cb0fd220a0d",
+      "characters": 8693
+    },
+    {
+      "key": "core03",
+      "documentId": "1sXRXLuB6rFQ8XTGH0BesdaFhgWm0mcIBm4Rtb8Y_ZsI",
+      "title": "03 - Combate",
+      "url": "https://docs.google.com/document/d/1sXRXLuB6rFQ8XTGH0BesdaFhgWm0mcIBm4Rtb8Y_ZsI",
+      "modifiedTime": "2026-11-24T15:25:01.972Z",
+      "revisionId": "AHj4eMQeiOqz1445iX5mBAYTeQn3xae8-NBFjh9VK6n4Iqp48OheCqnJMgfhPm2rnKBLTeaxjl1wTKjMDgWL31AY7Y7iN6XvkT5eL6VVctA",
+      "contentSha256": "05b34c25e229561ceb0d0704bac98715db12855e1287d9eaf31d3e99331c9528",
+      "characters": 28537
+    },
+    {
+      "key": "core04",
+      "documentId": "16ix5U6S3a8j1KlezqWSZY-o3fuS9CnyLWBgXAtRlqiY",
+      "title": "04 - Resistencia y armaduras",
+      "url": "https://docs.google.com/document/d/16ix5U6S3a8j1KlezqWSZY-o3fuS9CnyLWBgXAtRlqiY",
+      "modifiedTime": "2026-11-24T15:33:53.789Z",
+      "revisionId": "AHj4eMSQbYxBKjg-pMWUQY0EOex27G0mLdV6OCeZ-Ajt_f8prk0tYjzEuGTBCJZs6qcP6mVT2NaGyldn3NgA7xESwO1ppmutRePoywipEAQ",
+      "contentSha256": "ff910ee7d5b612b476fba7cad367e916b34641d8c6755b1c562969eadfde83c3",
+      "characters": 2660
+    },
+    {
+      "key": "core05",
+      "documentId": "1qbFScgrel13i95FEDC7V3SV6URLmPWLBrE35DEdJ5mw",
+      "title": "05 - Salud y consecuencias",
+      "url": "https://docs.google.com/document/d/1qbFScgrel13i95FEDC7V3SV6URLmPWLBrE35DEdJ5mw",
+      "modifiedTime": "2026-11-24T15:25:06.140Z",
+      "revisionId": "AHj4eMTUKCwLwmUfEf_uexGPFhh5fKGAhtnK311dGcsUCyxnXAQKnrbPgvvrbm2kU_fd4mVWeXuxdRY-HLnvHxrX7Zp9svghvSbfKKCR0Jw",
+      "contentSha256": "cee1027efa277bd196ed6243d461cf6bcdbed654998a6ba33fd403f283d35c15",
+      "characters": 3768
+    },
+    {
+      "key": "core06",
+      "documentId": "1q3YK3hURoJ3SZoIwnBBDUfWTD8pEoJeRsSUzKVPxMZ8",
+      "title": "06 - Progresión",
+      "url": "https://docs.google.com/document/d/1q3YK3hURoJ3SZoIwnBBDUfWTD8pEoJeRsSUzKVPxMZ8",
+      "modifiedTime": "2026-11-24T15:25:07.994Z",
+      "revisionId": "AHj4eMTIzb5CtgFG6RTHyQ8DmmjyAFrdUD1EAUAnaGbn6ihYyrtBpUVC3fvW6JsjTa8bSbzJsij5Dm2TKLfXNNSEtLjDo7RoDh2VT80NsnA",
+      "contentSha256": "8e2b00c6201858127f75c64c1fe8f0952b898770e18a77b66fef2fd7da46f613",
+      "characters": 1207
+    },
+    {
+      "key": "skills",
+      "documentId": "1MADQVhqkQG7G-IEky58MYu-04b_HW1MtijLxDOIC3W0",
+      "title": "1. Atributos y habilidades",
+      "url": "https://docs.google.com/document/d/1MADQVhqkQG7G-IEky58MYu-04b_HW1MtijLxDOIC3W0",
+      "modifiedTime": "2026-11-24T15:25:10.726Z",
+      "revisionId": "AHj4eMQ1fFX_WPKUqcW9vZ9IqWaUHRV-fWlb-OGEu0YC9N9ih632x4bR1QF16u7VoFgPEMWlHiSc-isnQXEUyTCt0gKxkUbBWoYAg24XfKM",
+      "contentSha256": "e6ad9fb476350f490527ac9dab162a45e192cf1d1af167d1e1a784275918a315",
+      "characters": 13415
+    },
+    {
+      "key": "origins",
+      "documentId": "155OKRQ0wxXLh55RTZHDPq9fF_prjEnZ381QCQHEWjtU",
+      "title": "2. Nacionalidades y Arquetipos",
+      "url": "https://docs.google.com/document/d/155OKRQ0wxXLh55RTZHDPq9fF_prjEnZ381QCQHEWjtU",
+      "modifiedTime": "2026-11-24T15:36:10.626Z",
+      "revisionId": "AHj4eMRVdLflRZtuPjOGehEuOJfPk9wyWi8bxBP0Xd-arVK1LwYkUFyujotwqzEqHiBKU0BBik2po47vBfTo4kgZ9JbZU-XxyB-yf1xL_i4",
+      "contentSha256": "0e7af6d501d0529526afb6489a8311d2a00554ceffe44868c73022b49cedd097",
+      "characters": 40513
+    }
+  ]
+}

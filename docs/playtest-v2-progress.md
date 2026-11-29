@@ -1,0 +1,45 @@
+# Playtest v2: seguimiento de entrega
+
+Prioridad indicada por el usuario: `TNL_BalanceLab_Playtest_Plan_Atomico.md` (24/11/2026). Revisión de trabajo: 28/11/2026. Entrega secuencial en `main`, un commit por etapa, sin activar Home antes de cumplir aceptación. Los otros lotes quedan subordinados a este plan.
+
+## Base y fuentes
+
+- Base solicitada y comprobada: `49aba7167813e0df96fdd5814a17c613c862bb5e`. `git fetch origin`: sin divergencia. No se encontraron instrucciones `AGENTS.md` aplicables. Revisados README, PLAN, manifiestos, CI y despliegue. Node24/npm; sin actualizaciones de dependencias.
+- Ocho manuales actuales leídos mediante Google Drive/Docs; revisiones nativas y hashes en [sources.json](../reports/playtest-v2/baseline/sources.json). Todos con modificación24/11/2026. Copias íntegras fuera del repo. Ninguna modificación de fuentes.
+- Auditoría: [playtest-v2-audit.md](playtest-v2-audit.md),90 reglas/contratos y23 filas por Arquetipo. La fuente tiene23 entradas desarrolladas frente a24 mencionadas en el plan; prevalece fuente, sin entrada inventada.
+- Antes de este plan había trabajo local de simplificación del Coliseo ilimitado. Conservado íntegramente en rama local `codex/coliseum-before-playtest-v2`, commit `cbc8171`. No publicado como nuevo portal. Se reutilizará únicamente lo compatible con las etapas aprobadas.
+
+## Corrección previa necesaria para la línea base
+
+`772ebd07a1b49b076fef57c43b0cb2ba68403800` — `fix(coliseum): restore saved runs with an active profile`, publicado en `main`; SHA remoto verificado. En49aba71, el perfil Vigía activo por defecto impedía reanudar una carrera porque `initialExisting` también significaba omitir autoguardado. Ahora solo una entrada explícita desde creación omite la carrera; elegir Coliseo desde cabecera conserva reanudación.
+
+Verificación local: lint, format:check, typecheck,155/155tests, build, test:web con PGlite aislado y test:ui con1/4PJ,15enemigos,390px, reanudación y replay. CI remoto: ejecución `46216920304` completada con éxito (incluye toda la regresión UI). Sin cambio de mecánica ni rediseño en esta corrección.
+
+## Etapas
+
+| Etapa | Entrega | Estado / commit |
+|---:|---|---|
+|01|Auditoría y baseline reproducible|Verificación local completa; commit de esta entrega, CI remoto a verificar|
+|02|Versiones, Atributos y resolución|Pendiente|
+|03|Combate alineado con CORE|Pendiente|
+|04|Catálogos, creación y cristales iniciales|Pendiente|
+|05|Persistencia y mejoras atómicas|Pendiente|
+|06|Lifecycle, mapa y Coliseo cinco niveles|Pendiente|
+|07|Equipamiento y tienda solo lectura|Pendiente|
+|08|Home y acceso Avanzado|Pendiente|
+|09|Wizard básico|Pendiente|
+|10|Mejoras y diálogo de resultados|Pendiente|
+|11|Combate tres columnas y selector Coliseo|Pendiente|
+|12|QA integral, documentación y activación|Pendiente|
+
+## Etapa01: evidencia y reproducción
+
+Artefactos versionados compactos en `reports/playtest-v2/baseline/`: `engine.json` con semillas/configuraciones/versiones/hashes/métricas; `sources.json` con identidad de las8fuentes; `screens.json` con medidas;8capturas de viewport Home/Lab, combate, creación y Coliseo a1440×900 y390×900. Solo presets y nombres de fixtures; sin datos personales ni secretos. Las capturas son del estado actual, no una propuesta de rediseño. No se sobrescribieron las referencias históricas de otros lotes.
+
+Reproducción: `node scripts/capture-playtest-baseline.ts` compara contra el JSON congelado y falla si cambian resultados. `--screens` vuelve a capturar con `npm run dev` iniciado; opcional `TNL_UI_URL` para servidor de ensayo. `--capture` es una operación explícita para crear otra referencia y no debe usarse para ocultar una regresión. `--sources <carpeta>` requiere extracciones nativas verificadas y solo guarda metadatos/hashes, no los manuales completos.
+
+La comprobación contrasta ejecución automática, secuencia de acciones manuales idénticas, lote y replay desde un mismo snapshot inicial; en el caso Coliseo también ejecución directa de oleada. Las razones textuales de IA no forman parte de igualdad mecánica; sí los detalles, hashes, dados y resultado. Las tres creaciones asistidas fijan sexo/elecciones y registran input completo; son casos reproducibles, no una muestra mundial ni una calibración de balance.
+
+Pendientes de diseño y diferencias vigentes están en la auditoría. No se solicitaron estadísticas nuevas ni se ejecutaron migraciones en producción. La etapa01 no cambia reglas ni activa rutas nuevas.
+
+Checks de etapa01: `node scripts/capture-playtest-baseline.ts --capture --sources <extracciones verificadas>` y comparación posterior sin `--capture`; capturas con `--screens`; lint, format:check, typecheck,155/155tests, build y test:web correctos. CI de la corrección previa completó toda la suite UI con éxito. En Windows se normalizaron finales de línea en el working tree para Prettier, sin cambios de contenido fuera de la etapa. `git diff --check` sin errores;8PNG suman menos de1MB y JSON de baseline menos de40KB. No hay cambios de dependencias, secretos ni archivos de entorno.

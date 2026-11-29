@@ -1,0 +1,61 @@
+{
+  "personalData": false,
+  "screens": [
+    {
+      "screen": "home",
+      "width": 1440,
+      "height": 900,
+      "documentWidth": 1440,
+      "viewportWidth": 1440
+    },
+    {
+      "screen": "combat",
+      "width": 1440,
+      "height": 900,
+      "documentWidth": 1440,
+      "viewportWidth": 1440
+    },
+    {
+      "screen": "creation",
+      "width": 1440,
+      "height": 900,
+      "documentWidth": 1440,
+      "viewportWidth": 1440
+    },
+    {
+      "screen": "coliseum",
+      "width": 1440,
+      "height": 900,
+      "documentWidth": 1440,
+      "viewportWidth": 1440
+    },
+    {
+      "screen": "home",
+      "width": 390,
+      "height": 900,
+      "documentWidth": 390,
+      "viewportWidth": 390
+    },
+    {
+      "screen": "combat",
+      "width": 390,
+      "height": 900,
+      "documentWidth": 390,
+      "viewportWidth": 390
+    },
+    {
+      "screen": "creation",
+      "width": 390,
+      "height": 900,
+      "documentWidth": 390,
+      "viewportWidth": 390
+    },
+    {
+      "screen": "coliseum",
+      "width": 390,
+      "height": 900,
+      "documentWidth": 390,
+      "viewportWidth": 390
+    }
+  ]
+}
