@@ -8,6 +8,7 @@ import {
   attackSkill,
   combatSkill,
   bodyResistance,
+  usesCurrentRules,
   type TacticalState,
 } from "../../../packages/engine/src/index.ts";
 import { Conditions, PixelSprite, Resource } from "./combat-view";
@@ -124,7 +125,9 @@ export function PartyBar({
               )}
               {fighter.energy && (
                 <p>
-                  Energía {fighter.energy.remaining ?? "∞"}
+                  Energía{" "}
+                  {fighter.energy.remaining ??
+                    (usesCurrentRules(fighter) ? "Pendiente" : "∞")}
                   {fighter.energy.capacity !== null &&
                     "/" + fighter.energy.capacity}
                 </p>

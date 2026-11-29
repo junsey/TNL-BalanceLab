@@ -8,6 +8,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { PGLiteSocketServer } from "@electric-sql/pglite-socket";
 import postgres from "postgres";
 import { tacticalDemo } from "../packages/fixtures/src/tactical-demo.ts";
+import { currentCombatFixture } from "../packages/fixtures/src/current-combat.ts";
 import { creationCatalogData } from "../packages/fixtures/src/creation-catalog.ts";
 import { weapons, armors } from "../packages/fixtures/src/index.ts";
 import {
@@ -31,6 +32,7 @@ import {
   getLegalActions,
   resolveAction,
   startTacticalEncounter,
+  runAutomaticEncounter,
   type BatchPlan,
 } from "../packages/engine/src/index.ts";
 
@@ -357,6 +359,38 @@ try {
     data: { initial, state: initial, events: [] },
   });
   assert.equal(rewrite.status, 409);
+  const currentInitial = startTacticalEncounter(
+    currentCombatFixture("web-current-core"),
+  ).state;
+  const currentResult = runAutomaticEncounter(currentInitial, new Map(), {
+    recordEvents: true,
+  });
+  const currentRun = {
+    initial: currentInitial,
+    state: currentResult.state,
+    events: currentResult.events!,
+    versions: currentResult.versions,
+  };
+  const currentSaved = await write(first, {
+    kind: "run",
+    expected: 0,
+    data: currentRun,
+  });
+  assert.equal(currentSaved.status, 201, await currentSaved.clone().text());
+  const currentId = ((await currentSaved.json()) as { id: string }).id;
+  const currentLoaded = await fetch(route + "?kind=run&id=" + currentId, {
+    headers: { Cookie: second },
+  });
+  assert.equal(currentLoaded.status, 200);
+  const currentRevisions = (await currentLoaded.json()) as { data: unknown }[];
+  assert.deepEqual(currentRevisions[0]!.data, currentRun);
+  const wrongVersion = structuredClone(currentRun);
+  wrongVersion.versions.rulesVersion = "core03-sheet-v1";
+  assert.equal(
+    (await write(first, { kind: "run", expected: 0, data: wrongVersion }))
+      .status,
+    400,
+  );
   const checkpoints = origin + "/api/checkpoints";
   assert.equal((await fetch(checkpoints)).status, 401);
   const plan: BatchPlan = {

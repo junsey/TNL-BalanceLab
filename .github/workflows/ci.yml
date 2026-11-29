@@ -40,6 +40,7 @@ jobs:
           UI_SERVER_PID=$!
           trap 'kill "$UI_SERVER_PID"' EXIT
           npm run test:ui
+          npm run test:current-core-ui
           npm run test:creation-ui
           npm run test:wizard-shell-ui
           npm run test:creation-route-ui
@@ -58,6 +59,7 @@ jobs:
           name: shared-combat-ui
           path: |
             reports/shared-combat-ui/
+            reports/current-core-ui/
             reports/creation-ui/
             reports/creation-wizard/
             reports/secondary-dagger-ui/

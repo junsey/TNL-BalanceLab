@@ -255,7 +255,13 @@ export const run = z.strictObject({
     "failed_engine",
   ]),
   terminal: z
-    .enum(["won_encounter", "escaped_encounter", "incapacitated", "dead"])
+    .enum([
+      "won_encounter",
+      "escaped_encounter",
+      "incapacitated",
+      "dead",
+      "lost_control",
+    ])
     .nullable(),
   events: z.array(event).nullable(),
   finalHash: id.nullable(),

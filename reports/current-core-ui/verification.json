@@ -1,0 +1,27 @@
+{
+  "initialHash": "4d5e3cc950a85427e118fc2cb1e77571efff95319e615a4d848554aba6d9f0a6",
+  "finalHash": "a0e72e99f559fa5cb4e44cee3e3ffd43d3cc358362ad5bd687bd2247e21ec6bf",
+  "versions": {
+    "schemaVersion": 2,
+    "engineVersion": "0.15.0-current-core",
+    "rulesVersion": "core-2026-11-24-v1/omitted:critical-injuries,defense-overflow,equipment-wear,fumble-consequences",
+    "catalogVersion": "core-fixtures-v2",
+    "rngVersion": "mulberry32-utf8-v1",
+    "metricsVersion": "combat-metrics-v2",
+    "model": "tactical",
+    "naturalOnePolicy": "CORE:alwaysCritical"
+  },
+  "results": [
+    {
+      "width": 1440,
+      "viewport": 1440,
+      "document": 1440
+    },
+    {
+      "width": 390,
+      "viewport": 390,
+      "document": 390
+    }
+  ],
+  "errors": []
+}

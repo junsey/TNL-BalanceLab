@@ -14,13 +14,24 @@ import {
   coreCalculationVersion,
   attackSkill,
   combatSkill,
-  skillValue,
   coreResistance,
+  fighterSkillValue,
+  usesCurrentRules,
 } from "./skills.ts";
 import { applyDamage } from "./combat-math.ts";
 import { classify, rollDice, rollPercentile, thresholds } from "./dice.ts";
 import { rngState } from "./state.ts";
 import { tacticalProfile } from "./profiles.ts";
+import {
+  currentCalculationVersion,
+  capacityThresholds,
+  classifyCurrent,
+  deriveHumanReserves,
+} from "./current-rules.ts";
+import {
+  currentHumanAttributes,
+  progressedTraining,
+} from "../../schemas/src/current-rules.ts";
 import {
   activeCondition,
   applyConsequence,
@@ -68,17 +79,22 @@ const energy = z.strictObject({
 export const fighterState = z
   .strictObject({
     id,
-    schemaVersion: z.literal(2).optional(),
-    rulesVersion: z.literal("core03-sheet-v1").optional(),
+    schemaVersion: z.union([z.literal(2), z.literal(3)]).optional(),
+    rulesVersion: z
+      .enum(["core03-sheet-v1", currentCalculationVersion])
+      .optional(),
     catalogVersion: id.optional(),
     source: sourceReference.optional(),
     sheet: z
       .strictObject({
         name: id,
         role: id,
-        attributes: character.shape.attributes,
-        training: character.shape.training,
-        mastery: character.shape.mastery,
+        attributes: z.union([
+          character.shape.attributes,
+          currentHumanAttributes,
+        ]),
+        training: z.record(id, progressedTraining),
+        mastery: z.record(id, progressedTraining),
       })
       .optional(),
     health: z.number().int(),
@@ -87,12 +103,12 @@ export const fighterState = z
     vigorMax: count,
     vulnerability: percent.optional(),
     naturalResistance: count.optional(),
-    mastery: count.max(50),
-    dodge: percent,
-    parry: percent,
-    alert: percent,
-    firstAid: percent.optional(),
-    endurance: percent,
+    mastery: count.max(100),
+    dodge: count.safe(),
+    parry: count.safe(),
+    alert: count.safe(),
+    firstAid: count.safe().optional(),
+    endurance: count.safe(),
     injections: z.strictObject({ stamina: count, medical: count }).optional(),
     recovery: z.enum(["none", "resting", "interrupted"]),
     weapon: equippedWeapon,
@@ -120,6 +136,25 @@ export const fighterState = z
       .max(16)
       .optional(),
     creatureAttributes: z.record(id, count).optional(),
+    creatureSkills: z
+      .partialRecord(
+        z.enum(["alert", "endurance", "firstAid", "temple"]),
+        z.strictObject({
+          attributeKey: id,
+          value: count.max(50),
+        }),
+      )
+      .optional(),
+    creatureReactions: z
+      .partialRecord(
+        z.enum(["dodge", "parry", "block"]),
+        z.strictObject({
+          attributeKey: id.optional(),
+          value: count.max(50).optional(),
+          vigorCost: count,
+        }),
+      )
+      .optional(),
     vigorAbsent: z.boolean().optional(),
     mentalHealth: z.number().int().optional(),
     mentalHealthMax: count.optional(),
@@ -141,6 +176,117 @@ export const fighterState = z
     shield: equippedShield.nullable(),
   })
   .superRefine((fighter, ctx) => {
+    const current = fighter.rulesVersion === currentCalculationVersion;
+    if (current && fighter.actorType !== "creature") {
+      if (
+        !fighter.sheet ||
+        fighter.mentalHealth === undefined ||
+        fighter.mentalHealthMax === undefined
+      )
+        ctx.addIssue({
+          code: "custom",
+          message: "Ficha humana vigente requiere Atributos y Salud Mental",
+        });
+      else {
+        const parsed = currentHumanAttributes.safeParse(
+          fighter.sheet.attributes,
+        );
+        if (parsed.success) {
+          const max = deriveHumanReserves(parsed.data);
+          if (
+            fighter.healthMax !== max.healthMax ||
+            fighter.mentalHealthMax !== max.mentalHealthMax ||
+            fighter.vigorMax !== max.vigorMax
+          )
+            ctx.addIssue({
+              code: "custom",
+              message:
+                "Máximos humanos incompatibles con la Bonificación de Atributos",
+            });
+        }
+      }
+    }
+    if (
+      fighter.mentalHealth !== undefined &&
+      fighter.mentalHealthMax !== undefined &&
+      fighter.mentalHealth > fighter.mentalHealthMax
+    )
+      ctx.addIssue({
+        code: "custom",
+        message: "Salud Mental superior al máximo",
+      });
+    if (current && fighter.actorType === "creature") {
+      for (const skill of Object.values(fighter.creatureSkills ?? {}))
+        if (
+          skill &&
+          !Object.hasOwn(fighter.creatureAttributes ?? {}, skill.attributeKey)
+        )
+          ctx.addIssue({
+            code: "custom",
+            message: "Habilidad de criatura sin Atributo asociado",
+          });
+      for (const [kind, reaction] of Object.entries(
+        fighter.creatureReactions ?? {},
+      )) {
+        if (!reaction) continue;
+        if (
+          (kind !== "block" &&
+            (reaction.value === undefined ||
+              !reaction.attributeKey ||
+              !Object.hasOwn(
+                fighter.creatureAttributes ?? {},
+                reaction.attributeKey,
+              ))) ||
+          (fighter.vigorAbsent && reaction.vigorCost > 0)
+        )
+          ctx.addIssue({
+            code: "custom",
+            message: "Reacción propia de criatura incompleta o impagable",
+          });
+      }
+      if (!fighter.creatureSkills?.alert)
+        ctx.addIssue({
+          code: "custom",
+          message:
+            "La iniciativa requiere una acción Alerta de criatura explícita",
+        });
+    }
+    if (current !== (fighter.schemaVersion === 3))
+      ctx.addIssue({
+        code: "custom",
+        message: "Versión de ficha y escala incompatibles",
+      });
+    if (fighter.sheet) {
+      const attributes = current
+        ? currentHumanAttributes
+        : character.shape.attributes;
+      if (
+        !attributes.safeParse(fighter.sheet.attributes).success ||
+        (!current &&
+          (!character.shape.training.safeParse(fighter.sheet.training)
+            .success ||
+            !character.shape.mastery.safeParse(fighter.sheet.mastery).success))
+      )
+        ctx.addIssue({
+          code: "custom",
+          message: "Escala de ficha incompatible con su versión",
+        });
+    }
+    if (
+      !current &&
+      (fighter.mastery > 50 ||
+        [
+          fighter.dodge,
+          fighter.parry,
+          fighter.alert,
+          fighter.endurance,
+          fighter.firstAid ?? 0,
+        ].some((value) => value > 100))
+    )
+      ctx.addIssue({
+        code: "custom",
+        message: "Capacidad histórica fuera de rango",
+      });
     if (
       fighter.capabilities?.gifts.some((g) => g.id === "night_hearing") &&
       ["oido_nocturno", "nightHearing", "night_hearing"].some((id) =>
@@ -226,8 +372,10 @@ export const fighterState = z
 export const attackRules = z.strictObject({
   gradeEffectsVersion: z.literal(gradeEffectsVersion).optional(),
   statusEffectsVersion: z.literal("approved-status-effects-v1").optional(),
-  combatVersion: z.literal("core03-combat-v1").optional(),
-  calculationVersion: z.literal(coreCalculationVersion).optional(),
+  combatVersion: z.enum(["core03-combat-v1", "core03-combat-v2"]).optional(),
+  calculationVersion: z
+    .enum([coreCalculationVersion, currentCalculationVersion])
+    .optional(),
   fumbleConsequences: z.boolean(),
   criticalInjuries: z.boolean(),
   dodgeDisplacement: z.boolean(),
@@ -237,23 +385,34 @@ export const attackRules = z.strictObject({
   tables: consequenceTables.optional(),
   resistance: z.record(id, resistanceExperiment).optional(),
 });
-export const pendingImpact = z.strictObject({
-  reaction: z.literal("talent").optional(),
-  actionCost: z.literal("minor").optional(),
-  attacker: id,
-  defender: id,
-  grade: z.enum(["critical", "quarter", "half", "normal"]),
-  roll: count.min(1).max(99),
-  target: percent,
-  rng: rngState,
-  weaponId: id.optional(),
-  alternateWeapon: weapon.optional(),
-  thrown: z.boolean().optional(),
-  sweep: z
-    .strictObject({ model: weapon, remaining: z.array(id).max(64) })
-    .optional(),
-  resistance: resistanceExperiment.optional(),
-});
+export const pendingImpact = z
+  .strictObject({
+    reaction: z.literal("talent").optional(),
+    actionCost: z.literal("minor").optional(),
+    attacker: id,
+    defender: id,
+    grade: z.enum(["critical", "quarter", "half", "normal"]),
+    roll: count.min(1).max(99),
+    target: count.safe(),
+    rng: rngState,
+    weaponId: id.optional(),
+    alternateWeapon: weapon.optional(),
+    thrown: z.boolean().optional(),
+    sweep: z
+      .strictObject({ model: weapon, remaining: z.array(id).max(64) })
+      .optional(),
+    resistance: resistanceExperiment.optional(),
+  })
+  .superRefine((impact, ctx) => {
+    if (
+      impact.target > 100 &&
+      impact.resistance?.version !== "resistance-core-v2"
+    )
+      ctx.addIssue({
+        code: "custom",
+        message: "Capacidad histórica de impacto fuera de rango",
+      });
+  });
 
 export type Fighter = z.infer<typeof fighterState>;
 export type AttackRules = z.infer<typeof attackRules>;
@@ -366,6 +525,12 @@ export function weaponControlCost(
   const energy = fighter.energy;
   const cost = energy?.controls?.[operation];
   if (
+    operation === "powerOn" &&
+    usesCurrentRules(fighter) &&
+    energy?.remaining === null
+  )
+    return null;
+  if (
     !energy ||
     fighter.health <= 0 ||
     fighter.recovery !== "none" ||
@@ -454,6 +619,9 @@ export function canAttack(
     model !== null &&
     isAttackTrained(fighter, rules, model, thrown) &&
     fighter.health > 0 &&
+    (!usesCurrentRules(fighter) ||
+      fighter.mentalHealth === undefined ||
+      fighter.mentalHealth > 0) &&
     fighter.recovery === "none" &&
     fighter.weapon.remaining !== 0 &&
     (prepaid || fighter.vigor >= attackVigorCost(model))
@@ -511,13 +679,19 @@ export function legalDefenses(
   const choices: Defense[] = ["none"];
   if (
     fighter.health <= 0 ||
+    (usesCurrentRules(fighter) &&
+      fighter.mentalHealth !== undefined &&
+      fighter.mentalHealth <= 0) ||
     fighter.recovery !== "none" ||
     fighter.conditions?.some((condition) => condition.blocksReactions)
   )
     return choices;
   if (
-    fighter.vigor >= 2 &&
-    (fighter.actorType !== "creature" || fighter.dodge > 0)
+    fighter.vigor >= describeDefense(fighter, "dodge", rules).cost &&
+    (fighter.actorType !== "creature" ||
+      (usesCurrentRules(fighter)
+        ? !!fighter.creatureReactions?.dodge
+        : fighter.dodge > 0))
   )
     choices.push("dodge");
   const weapon = parryWeapon(fighter);
@@ -525,17 +699,23 @@ export function legalDefenses(
     weapon &&
     weapon.remaining !== 0 &&
     weapon.model.parryCapacity !== null &&
+    (!usesCurrentRules(fighter) ||
+      fighter.actorType !== "creature" ||
+      !!fighter.creatureReactions?.parry) &&
     isAttackTrained(fighter, rules, weapon.model) &&
-    fighter.vigor >= parryCost(fighter)
+    fighter.vigor >= describeDefense(fighter, "parry", rules).cost
   )
     choices.push("parry");
   if (
     activeShield(fighter) &&
+    (!usesCurrentRules(fighter) ||
+      fighter.actorType !== "creature" ||
+      !!fighter.creatureReactions?.block) &&
     fighter.shield!.remaining !== 0 &&
     (resistance
       ? resistance.shieldBonus > 0
       : fighter.shield!.model.absorption !== null) &&
-    fighter.vigor >= blockCost(fighter)
+    fighter.vigor >= describeDefense(fighter, "block", rules).cost
   )
     choices.push("block");
   return choices;
@@ -576,11 +756,11 @@ export function previewAttack(
 ) {
   const model = chosenWeapon;
   if (!model) return null;
-  if (rules?.calculationVersion === coreCalculationVersion) {
+  if (rules?.calculationVersion) {
     const skill = attackSkill(attacker, model, thrown);
     const resistance = coreResistance(attacker, defender, model, thrown);
     const probability = Math.max(
-      0,
+      usesCurrentRules(attacker) ? 1 : 0,
       Math.min(
         99,
         skill.capacity - resistance.naturalResistance - resistance.armorBonus,
@@ -600,7 +780,9 @@ export function previewAttack(
       },
       target: skill.capacity,
       probability,
-      thresholds: thresholds(skill.capacity),
+      thresholds: usesCurrentRules(attacker)
+        ? capacityThresholds(skill.capacity)
+        : thresholds(skill.capacity),
       mastery: skill.mastery,
       cost: attackVigorCost(model),
     };
@@ -730,7 +912,9 @@ export function declareAttack(
       cost,
       ...(rules.calculationVersion && {
         calculationVersion: rules.calculationVersion,
-        naturalOnePolicy: "BANCO_DE_PRUEBAS:requiresImpact",
+        naturalOnePolicy: usesCurrentRules(attacker)
+          ? "CORE:alwaysCritical"
+          : "BANCO_DE_PRUEBAS:requiresImpact",
       }),
       ...(sweep && { maneuver: "sweep" }),
       weapon: model.label,
@@ -742,7 +926,9 @@ export function declareAttack(
             modifiedRoll: check.modified,
             naturalResistance: resistance.naturalResistance,
             armorResistance: resistance.armorBonus,
-            thresholds: thresholds(check.capacity),
+            thresholds: usesCurrentRules(attacker)
+              ? capacityThresholds(check.capacity)
+              : thresholds(check.capacity),
           }
         : {
             mastery: attacker.mastery,
@@ -822,7 +1008,12 @@ export function resolveImpact(
   let state = impact.rng;
   const test =
     defense === "dodge" || defense === "parry" ? rollPercentile(state) : null;
-  const grade = test && target !== null ? classify(test.roll, target) : null;
+  const grade =
+    test && target !== null
+      ? usesCurrentRules(defender)
+        ? classifyCurrent(test.roll, target)
+        : classify(test.roll, target)
+      : null;
   if (test) state = test.rng;
   const shieldCheck =
     defense === "block" && impact.resistance
@@ -991,7 +1182,7 @@ export function resolveImpact(
   if (
     !impact.sweep &&
     impact.grade === "critical" &&
-    damage.residual > 0 &&
+    (usesCurrentRules(attacker) ? damage.effective > 0 : damage.residual > 0) &&
     rules.criticalInjuries
   ) {
     updated = apply(updated, "critical-injury-" + model.damageType);
@@ -1023,12 +1214,33 @@ export function describeDefense(
   defense: Defense,
   rules?: AttackRules,
 ) {
+  if (usesCurrentRules(fighter) && fighter.actorType === "creature") {
+    const reaction =
+      defense === "none" ? undefined : fighter.creatureReactions?.[defense];
+    const target =
+      reaction &&
+      defense !== "block" &&
+      reaction.attributeKey &&
+      reaction.value !== undefined
+        ? fighterSkillValue(
+            fighter,
+            fighter.creatureAttributes?.[reaction.attributeKey] ?? NaN,
+            reaction.value,
+          )
+        : null;
+    return {
+      cost: reaction?.vigorCost ?? 0,
+      target,
+      probability: target === null ? null : Math.max(1, Math.min(99, target)),
+    };
+  }
   const weapon = parryWeapon(fighter);
   const training =
     weapon && rules?.resistance?.[fighter.id]?.weaponSkills?.[weapon.model.id];
   const parry =
     rules?.calculationVersion && fighter.sheet && weapon
-      ? skillValue(
+      ? fighterSkillValue(
+          fighter,
           fighter.sheet.attributes.dexterity,
           attackSkill(fighter, weapon.model).mastery,
         )

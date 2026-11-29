@@ -17,6 +17,7 @@
     "typecheck": "tsc --noEmit && tsc -p apps/web/tsconfig.json --incremental false",
     "test:web": "node scripts/test-web.ts",
     "test:ui": "node scripts/test-combat-ui.ts",
+    "test:current-core-ui": "node scripts/test-current-core-ui.ts",
     "test:creation-ui": "node scripts/test-creation-ui.ts",
     "test:secondary-ui": "node scripts/test-secondary-ui.ts",
     "test:paired-ui": "node scripts/test-secondary-ui.ts --pairs",

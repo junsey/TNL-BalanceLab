@@ -20,8 +20,8 @@ Verificación local: lint, format:check, typecheck,155/155tests, build, test:web
 | Etapa | Entrega | Estado / commit |
 |---:|---|---|
 |01|Auditoría y baseline reproducible|`035f7be` + ajuste `5baf09e`; remoto verificado, árbol limpio, CI46217440870 verde|
-|02|Versiones, Atributos y resolución|Verificación local completa; commit de esta entrega, CI remoto a verificar|
-|03|Combate alineado con CORE|Pendiente|
+|02|Versiones, Atributos y resolución|`3af9a9e`; remoto verificado, árbol limpio al entregar, CI46218363630 verde|
+|03|Combate alineado con CORE|Verificación local completa; commit de esta entrega, CI remoto a verificar|
 |04|Catálogos, creación y cristales iniciales|Pendiente|
 |05|Persistencia y mejoras atómicas|Pendiente|
 |06|Lifecycle, mapa y Coliseo cinco niveles|Pendiente|
@@ -51,3 +51,11 @@ Contratos y límites contextualizados en `packages/schemas/src/current-rules.ts`
 Reglas auditadas R01/R02/R04/R06/R13–15/R20 tienen implementación vigente pura y pruebas nuevas; R03 dispone de clasificación01garantizada pero su aplicación táctica se cierra en03. R07/R69 se mantienen con requisitos de acceso explícitos. R08/R09/R10/R11 continúan con el alcance y pendientes indicados en auditoría. La tabla inicial describe la base49aba71; este seguimiento no reescribe esa evidencia.
 
 Verificación de entrega (29/11/2026):7 pruebas específicas correctas,162/162suite total correcta, lint/formato/types correctos, build y test:web correctos, comparación del baseline histórico idéntica. Se rechazan reservas nativas cuyos máximos no correspondan a los Atributos. Las migraciones de esta etapa son funciones puras explícitas, no se ejecutan contra ninguna DB ni conceden recursos a fichas antiguas. Los recursos de tipo cristal pertenecen a04/05. No se afectaron componentes visuales; la regresión UI completa se conserva en CI.
+
+## Etapa03: combate con versión vigente
+
+Implementación, criterio de01con escudo, cobertura parcial del banco y modelos de criaturas documentados en [playtest-v2-combat.md](playtest-v2-combat.md). Se cerraron los consumidores tácticos de R03/R21–43/R47–49 y el dado de recuperación alto. R56–58 tienen funciones puras y pruebas; R59 tiene outcome propio sin muerte. Los eventos/cuantías psicológicas y las tablas de consecuencias siguen pendientes, sin inventarse. R60–62 conservan procedimientos y consumen las nuevas Capacidades. El fixture de humano vigente deriva del Vigía autorizado mediante la conversión explícita; los modelos de criatura mantienen sus bases/dados y procedencia.
+
+Hallazgo en verificación: activar tablas de deterioro/lesiones ausentes detiene el encuentro como `UNRESOLVED_RULE`. Se preservó ese comportamiento y las omisiones explícitas del banco anterior, se añadieron sus etiquetas visibles y se separaron versiones de informe por cobertura. No se lo ocultó como un fallo de dados ni se inventaron consecuencias. Los tests de criatura usan el banco parcial autorizado; las pruebas de lesión habilitan la consulta de tabla para verificar la condición exacta.
+
+Verificación de entrega:13 pruebas específicas,175/175suite total, lint, format:check, typecheck, build, test:web, baseline congelado y test:current-core-ui correctos. Test:web también guarda/restaura un replay vigente por HTTP/PostgreSQL de ensayo y rechaza versiones ajenas. Test:ui histórico pasó1/4PJ,15enemigos,390/1440px, defensa/equipo/reanudación/replay. Sin migraciones DB, cambios de dependencias ni activación de Home. Las capturas históricas generadas por test:ui se revisaron y conservaron sus originales en git; el nuevo reporte UI se guarda separado. CI de la etapa02 completo y verde antes de entregar03.

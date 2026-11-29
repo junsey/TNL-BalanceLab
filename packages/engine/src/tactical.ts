@@ -38,6 +38,11 @@ import { canonicalJson, rngState, stateHash } from "./state.ts";
 import { compareResistanceAttack } from "./resistance.ts";
 import { attackSkill, bodyResistance, combatSkill } from "./skills.ts";
 import { applyConsequence, tickConditions } from "./effects.ts";
+import {
+  currentCalculationVersion,
+  currentEngineVersion,
+  classifyCurrent,
+} from "./current-rules.ts";
 
 const id = z.string().min(1);
 const count = z.number().int().nonnegative();
@@ -112,6 +117,7 @@ const outcomes = z.enum([
   "escaped_encounter",
   "incapacitated",
   "dead",
+  "lost_control",
   "censored_round_limit",
   "failed_engine",
 ]);
@@ -161,6 +167,7 @@ const stateSchema = z.strictObject({
     .optional(),
   setup: setupSchema,
   engineVersion: z.enum([
+    currentEngineVersion,
     "0.12.0-ai-directives",
     "0.11.0-counter-talents",
     "0.10.0-dagger-pairs",
@@ -277,6 +284,43 @@ export function canSee(state: TacticalState, from: string, to: string) {
 }
 
 function validateSetup(setup: Setup) {
+  if (setup.rules.calculationVersion === currentCalculationVersion) {
+    if (
+      setup.rules.combatVersion !== "core03-combat-v2" ||
+      setup.rules.gradeEffectsVersion ||
+      setup.rules.statusEffectsVersion ||
+      setup.rules.tables ||
+      setup.rules.dodgeDisplacement
+    )
+      throw new RangeError(
+        "El combate vigente no admite módulos experimentales ajenos al CORE",
+      );
+    for (const { fighter } of setup.participants)
+      if (
+        fighter.rulesVersion !== currentCalculationVersion ||
+        fighter.schemaVersion !== 3 ||
+        !fighter.catalogVersion ||
+        !fighter.source ||
+        fighter.naturalResistance === undefined ||
+        ["HISTORICO", "PENDIENTE_DE_REGLAS"].includes(
+          fighter.source?.status ?? "PENDIENTE_DE_REGLAS",
+        ) ||
+        !!fighter.conditions?.length ||
+        !!fighter.capabilities?.gifts.length ||
+        (fighter.energy?.mode === "powered" &&
+          fighter.energy.remaining === null) ||
+        fighter.capabilities?.talents.some(
+          (talent) => talent.id !== "two_daggers",
+        )
+      )
+        throw new RangeError(
+          "Ficha, condición, Talento o Energía incompatible con el CORE vigente",
+        );
+  } else if (
+    setup.rules.combatVersion === "core03-combat-v2" ||
+    setup.participants.some((p) => p.fighter.schemaVersion === 3)
+  )
+    throw new RangeError("No se pueden mezclar escalas históricas y vigentes");
   if (
     setup.rules.combatVersion &&
     setup.maneuvers &&
@@ -416,21 +460,25 @@ export function startHistoricalTacticalEncounter(input: unknown) {
     aggressors,
     defenders,
     combatRng(setup.seed, setup.rngStreams),
+    setup.rules.calculationVersion === currentCalculationVersion,
   );
   const state: TacticalState = {
     ...(setup.rules.combatVersion && {
       aiRng: seedRng(JSON.stringify(["ai-decisions-v1", setup.seed])),
     }),
     setup,
-    engineVersion: setup.rules.statusEffectsVersion
-      ? "0.14.0-bleeding"
-      : setup.rules.combatVersion
-        ? "0.13.0-grade-effects"
-        : setup.rules.calculationVersion
-          ? "0.7.0-core03-sheet"
-          : setup.rules.resistance
-            ? "0.6.0-resistance-experimental"
-            : tacticalVersion,
+    engineVersion:
+      setup.rules.calculationVersion === currentCalculationVersion
+        ? currentEngineVersion
+        : setup.rules.statusEffectsVersion
+          ? "0.14.0-bleeding"
+          : setup.rules.combatVersion
+            ? "0.13.0-grade-effects"
+            : setup.rules.calculationVersion
+              ? "0.7.0-core03-sheet"
+              : setup.rules.resistance
+                ? "0.6.0-resistance-experimental"
+                : tacticalVersion,
     rngVersion,
     rng,
     round: 1,
@@ -450,17 +498,30 @@ export function startHistoricalTacticalEncounter(input: unknown) {
   };
   if (setup.rules.gradeEffectsVersion)
     for (const actor of state.actors) consumeStunnedMinor(actor, []);
-  return { state, initiative };
+  return {
+    state:
+      setup.rules.calculationVersion === currentCalculationVersion
+        ? { ...state, outcome: outcomeFor(state) }
+        : state,
+    initiative,
+  };
 }
 
 export function restoreTacticalEncounter(input: unknown): TacticalState {
   const state = stateSchema.parse(input);
   if (
-    ["0.13.0-grade-effects", "0.14.0-bleeding"].includes(state.engineVersion) &&
+    ["0.13.0-grade-effects", "0.14.0-bleeding", currentEngineVersion].includes(
+      state.engineVersion,
+    ) &&
     !state.aiRng
   )
     throw new RangeError("Falta el flujo de azar de IA del encuentro actual");
   validateSetup(state.setup);
+  if (
+    (state.engineVersion === currentEngineVersion) !==
+    (state.setup.rules.calculationVersion === currentCalculationVersion)
+  )
+    throw new RangeError("Versión de motor incompatible con el snapshot");
   const ids = state.setup.participants.map((actor) => actor.fighter.id).sort();
   const idsMatch = (other: string[]) =>
     canonicalJson(ids) === canonicalJson(other.sort());
@@ -1170,6 +1231,14 @@ function outcomeFor(state: World): Outcome | null {
     isPlayerTeam(state.setup, fighter.id),
   );
   if (party.every(({ fighter }) => dead(fighter))) return "dead";
+  if (
+    state.setup.rules.calculationVersion === currentCalculationVersion &&
+    party.some(
+      ({ fighter }) =>
+        fighter.mentalHealth !== undefined && fighter.mentalHealth <= 0,
+    )
+  )
+    return "lost_control";
   if (party.every(({ fighter }) => !alive(fighter)))
     return state.setup.stopAtIncapacitation ? "incapacitated" : null;
   if (
@@ -1262,6 +1331,7 @@ function advance(state: World, details: Detail[]) {
           !!state.setup.rules.calculationVersion,
         ),
         fighter.recovery === "interrupted",
+        state.setup.rules.calculationVersion === currentCalculationVersion,
       );
       state.rng = result.rng;
       const before = fighter.vigor;
@@ -1734,7 +1804,10 @@ export function stepTacticalAction(
         );
         const test = rollPercentile(state.rng);
         state.rng = test.rng;
-        const grade = classify(test.roll, target);
+        const grade =
+          state.setup.rules.calculationVersion === currentCalculationVersion
+            ? classifyCurrent(test.roll, target)
+            : classify(test.roll, target);
         avoidOpportunity = grade !== "miss" && grade !== "fumble";
         details.push({
           kind: "SNEAK",
@@ -1839,7 +1912,11 @@ export function stepTacticalAction(
         (actor) => actor.fighter.id === decision.target,
       )!;
       const test = rollPercentile(state.rng);
-      const grade = classify(
+      const grade = (
+        state.setup.rules.calculationVersion === currentCalculationVersion
+          ? classifyCurrent
+          : classify
+      )(
         test.roll,
         combatSkill(
           actor.fighter,

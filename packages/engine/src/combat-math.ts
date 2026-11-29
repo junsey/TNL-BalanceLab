@@ -1,5 +1,11 @@
 import { classify, rollPercentile, thresholds } from "./dice.ts";
 import { rollDie, type Rng } from "./rng.ts";
+import { capacityThresholds, classifyCurrent } from "./current-rules.ts";
+
+export function currentRecoverySides(endurance: number) {
+  capacityThresholds(endurance);
+  return 2 + 2 * Math.min(5, Math.floor(endurance / 25));
+}
 
 export function recoverySides(endurance: number) {
   thresholds(endurance);
@@ -10,8 +16,12 @@ export function recoverVigor(
   rng: Rng,
   endurance: number,
   interrupted: boolean,
+  current = false,
 ) {
-  const [roll, next] = rollDie(rng, recoverySides(endurance));
+  const [roll, next] = rollDie(
+    rng,
+    current ? currentRecoverySides(endurance) : recoverySides(endurance),
+  );
   const amount = interrupted ? Math.floor((2 + roll) / 2) : 2 + roll;
   return { roll, amount, rng: next };
 }
@@ -34,8 +44,13 @@ export function applyDamage(
   };
 }
 
-export function anticipates(roll: number, alert: number, aggression: number) {
-  const grade = classify(roll, alert);
+export function anticipates(
+  roll: number,
+  alert: number,
+  aggression: number,
+  current = false,
+) {
+  const grade = current ? classifyCurrent(roll, alert) : classify(roll, alert);
   return grade !== "fumble" && grade !== "miss" && roll < aggression;
 }
 
@@ -43,6 +58,7 @@ export function rollInitiative(
   aggressors: readonly string[],
   defenders: readonly { id: string; alert: number }[],
   rng: Rng,
+  current = false,
 ) {
   const ids = [...aggressors, ...defenders.map((actor) => actor.id)];
   if (
@@ -70,7 +86,7 @@ export function rollInitiative(
       return {
         id,
         roll: test.roll,
-        anticipated: anticipates(test.roll, alert, aggression),
+        anticipated: anticipates(test.roll, alert, aggression, current),
       };
     });
   return {

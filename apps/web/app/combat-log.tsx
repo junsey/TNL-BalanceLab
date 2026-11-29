@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
 import {
-  thresholds,
+  capacityThresholds as thresholds,
   type TacticalState,
   type TacticalDetail,
   type resolveAction,

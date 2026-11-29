@@ -84,6 +84,9 @@ export function batchStatistics(
     "escaped_encounter",
     "incapacitated",
     "dead",
+    ...(sample.some((result) => result.outcome === "lost_control")
+      ? ["lost_control"]
+      : []),
   ].map((outcome) => {
     const count = sample.filter((result) => result.outcome === outcome).length;
     return {

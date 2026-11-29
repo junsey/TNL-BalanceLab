@@ -193,3 +193,29 @@ export function migrateAttributeCategory(category: string): CurrentCategory {
         : category,
   );
 }
+
+/** Coverage of the inherited test bench, not new RPG effects. Empty tables are never fabricated. */
+export function currentModelOmissions(rules: {
+  criticalInjuries: boolean;
+  fumbleConsequences: boolean;
+  equipmentWear: boolean;
+  defenseOverflow: boolean;
+}) {
+  const modules = [
+    [
+      "criticalInjuries",
+      "critical-injuries",
+      "Lesiones críticas: tablas pendientes",
+    ],
+    [
+      "fumbleConsequences",
+      "fumble-consequences",
+      "Pifias: consecuencias pendientes",
+    ],
+    ["equipmentWear", "equipment-wear", "Deterioro: modelos pendientes"],
+    ["defenseOverflow", "defense-overflow", "Parada superada: tabla pendiente"],
+  ] as const;
+  return modules
+    .filter(([key]) => !rules[key])
+    .map(([, id, label]) => ({ id, label }));
+}

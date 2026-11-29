@@ -176,6 +176,7 @@ export const batchResultSchema = z.strictObject({
       "won_encounter",
       "escaped_encounter",
       "incapacitated",
+      "lost_control",
       "dead",
       "censored_round_limit",
       "failed_engine",

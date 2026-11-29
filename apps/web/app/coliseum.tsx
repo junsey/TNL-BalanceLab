@@ -85,6 +85,7 @@ type Run = {
 };
 const storageKey = "tnl-coliseum-v1";
 const outcomeLabels: Record<string, string> = {
+  lost_control: "Pérdida de control",
   won_encounter: "Victoria",
   escaped_encounter: "Retirada",
   incapacitated: "Grupo incapacitado",

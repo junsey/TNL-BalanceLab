@@ -1,7 +1,12 @@
 import { z } from "zod";
 import { rngVersion } from "./rng.ts";
 import type { TacticalSetup } from "./tactical.ts";
-import { currentRulesVersion, currentEngineVersion } from "./current-rules.ts";
+import {
+  currentRulesVersion,
+  currentEngineVersion,
+  currentCalculationVersion,
+  currentModelOmissions,
+} from "./current-rules.ts";
 
 export const metricsVersion = "combat-metrics-v2";
 export const reportVersionsSchema = z.strictObject({
@@ -20,11 +25,14 @@ export type ReportVersions = z.infer<typeof reportVersionsSchema>;
 export function currentSimulationVersions(
   catalogVersion: string,
   model: ReportVersions["model"] = "tactical",
+  omissions: string[] = [],
 ): ReportVersions {
   return reportVersionsSchema.parse({
     schemaVersion: 2,
     engineVersion: currentEngineVersion,
-    rulesVersion: currentRulesVersion,
+    rulesVersion:
+      currentRulesVersion +
+      (omissions.length ? "/omitted:" + [...omissions].sort().join(",") : ""),
     catalogVersion,
     rngVersion,
     metricsVersion,
@@ -37,6 +45,23 @@ export function simulationVersions(
   setup: TacticalSetup,
   engineVersion?: string,
 ): ReportVersions {
+  if (setup.rules.calculationVersion === currentCalculationVersion) {
+    if (engineVersion !== undefined && engineVersion !== currentEngineVersion)
+      throw new RangeError("El motor del informe no corresponde a sus reglas");
+    return currentSimulationVersions(
+      [
+        ...new Set(
+          setup.participants.map(
+            (p) => p.fighter.catalogVersion ?? "unversioned",
+          ),
+        ),
+      ]
+        .sort()
+        .join("/"),
+      "tactical",
+      currentModelOmissions(setup.rules).map((module) => module.id),
+    );
+  }
   return {
     schemaVersion: 2,
     engineVersion:

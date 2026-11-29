@@ -95,6 +95,7 @@ const defenseNames = {
   block: "Bloquear",
 };
 const outcomeNames = {
+  lost_control: "Pérdida de control",
   won_encounter: "Victoria",
   escaped_encounter: "Huida",
   incapacitated: "Incapacitado",
@@ -103,6 +104,7 @@ const outcomeNames = {
   failed_engine: "Regla pendiente",
 };
 const shortOutcome = {
+  lost_control: "Pérdida de control",
   won_encounter: "Victoria",
   escaped_encounter: "Huida",
   incapacitated: "Incapacidad",

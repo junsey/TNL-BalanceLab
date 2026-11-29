@@ -1,6 +1,10 @@
 "use client";
 import type { ComponentProps } from "react";
-import type { TacticalState } from "../../../packages/engine/src/index.ts";
+import {
+  currentCalculationVersion,
+  currentModelOmissions,
+  type TacticalState,
+} from "../../../packages/engine/src/index.ts";
 import { TacticalBoard, CommandMenu, EnemyPanel } from "./combat-view";
 import { PartyBar } from "./party-bar";
 import { LatestResolution } from "./combat-log";
@@ -55,6 +59,16 @@ export function CombatLayout({
         />
       </PartyBar>
       <div className="combat-center">
+        {state.setup.rules.calculationVersion === currentCalculationVersion &&
+          currentModelOmissions(state.setup.rules).length > 0 && (
+            <p className="notice" role="status">
+              Ensayo parcial.{" "}
+              {currentModelOmissions(state.setup.rules)
+                .map((module) => module.label)
+                .join(" · ")}
+              . No se aplican efectos sin definir.
+            </p>
+          )}
         <TacticalBoard {...board} state={state} name={name} />
         <LatestResolution events={events} cursor={cursor} name={name} />
       </div>

@@ -7,10 +7,17 @@ import type {
   ColiseumProfile,
 } from "../../engine/src/coliseum.ts";
 import { weapons, armors } from "./index.ts";
+import {
+  attributeBonus,
+  currentCalculationVersion,
+  skillCapacity,
+} from "../../engine/src/current-rules.ts";
 
 export const historicalColiseumCatalogVersion =
   "coliseum-catalog-2026-11-18-v1";
 export const coliseumCatalogVersion = "coliseum-catalog-2026-11-22-v5";
+export const currentColiseumCatalogVersion =
+  "coliseum-current-core-2026-11-24-v1";
 export const minorFaunaSource = {
   sourceDoc:
     "The Night Land · W. H. Hodgson · https://www.gutenberg.org/cache/epub/10662/pg10662.html.utf8",
@@ -280,6 +287,7 @@ function creature(
   def: (typeof definitions)[number],
   seed: string,
   id: string,
+  current = false,
 ): ColiseumEntry {
   let rng = seedRng(seed);
   const rolls: ColiseumEntry["rolls"] = [];
@@ -307,11 +315,16 @@ function creature(
   );
   const strength = stats.strength!,
     will = stats.will!;
-  const health = roll(def.healthDice, def.health + Math.floor(strength / 2));
-  const mentalHealth = roll("1d6", def.mental + Math.floor(will / 2));
+  const bodyStrength = current ? attributeBonus(strength) : strength;
+  const bodyWill = current ? attributeBonus(will) : will;
+  const health = roll(
+    def.healthDice,
+    def.health + Math.floor(bodyStrength / 2),
+  );
+  const mentalHealth = roll("1d6", def.mental + Math.floor(bodyWill / 2));
   const vigor = def.minorFauna
     ? 0
-    : roll("1d4", 2 + Math.floor((strength + will) / 20));
+    : roll("1d4", 2 + Math.floor((bodyStrength + bodyWill) / 20));
   const naturalResistance = roll(def.resDice, def.res);
   const actions = def.actions.map((a) => ({
     model: natural(a),
@@ -321,12 +334,14 @@ function creature(
   const first = actions[0]!;
   const fighter: Fighter = {
     id,
-    schemaVersion: 2,
-    rulesVersion: "core03-sheet-v1",
+    schemaVersion: current ? 3 : 2,
+    rulesVersion: current ? currentCalculationVersion : "core03-sheet-v1",
     source: def.minorFauna ? minorFaunaSource : benchSource,
     actorType: "creature",
     profileId: def.id,
-    catalogVersion: coliseumCatalogVersion,
+    catalogVersion: current
+      ? currentColiseumCatalogVersion
+      : coliseumCatalogVersion,
     creatureAttributes: stats,
     health,
     healthMax: health,
@@ -336,12 +351,29 @@ function creature(
     vigorMax: vigor,
     naturalResistance,
     mastery: first.value,
-    dodge: def.dodge ? Math.min(100, stats.dexterity! + def.dodge) : 0,
+    dodge: def.dodge
+      ? current
+        ? skillCapacity(stats.dexterity!, def.dodge, "creature")
+        : Math.min(100, stats.dexterity! + def.dodge)
+      : 0,
     parry: 0,
-    alert: Math.min(100, stats.perception! + def.alert),
+    alert: current
+      ? skillCapacity(stats.perception!, def.alert, "creature")
+      : Math.min(100, stats.perception! + def.alert),
     endurance: 0,
     weapon: { model: first.model, remaining: null },
     creatureActions: actions,
+    ...(current && {
+      creatureSkills: {
+        alert: { attributeKey: "perception", value: def.alert },
+      },
+      ...(def.dodge > 0 && {
+        creatureReactions: {
+          dodge: { attributeKey: "dexterity", value: def.dodge, vigorCost: 2 },
+        },
+      }),
+      ...(def.minorFauna && { vigorAbsent: true }),
+    }),
     ...(!def.minorFauna && { creatureRecovery: "1d4" }),
     armor: null,
     shield: null,
@@ -362,7 +394,7 @@ function creature(
     fighter: fighterState.parse(fighter),
     rolls,
     resistance: {
-      version: "resistance-experiment-v1",
+      version: current ? "resistance-core-v2" : "resistance-experiment-v1",
       associatedAttribute: strength,
       mastery: first.value,
       weaponSkills: Object.fromEntries(
@@ -374,7 +406,7 @@ function creature(
       naturalResistance,
       armorBonus: 0,
       shieldBonus: 0,
-      naturalOne: "requiresImpact",
+      naturalOne: current ? "alwaysCritical" : "requiresImpact",
       gradeBasis: "modifiedRoll",
     },
   };
@@ -492,3 +524,14 @@ export const coliseumCatalog: ColiseumProfile[] = [
       coliseumHuman(id, instance),
   })),
 ];
+
+/** Same approved test models/base dice; new Bonificación and reserve formulas, never a balance claim. */
+export const currentCreatureCatalog: ColiseumProfile[] = definitions.map(
+  (def) => ({
+    id: def.id,
+    name: def.name,
+    kind: "creature",
+    pending: def.pending,
+    instantiate: (seed: string, id: string) => creature(def, seed, id, true),
+  }),
+);

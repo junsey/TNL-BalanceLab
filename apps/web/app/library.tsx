@@ -572,6 +572,7 @@ export function Library(props: Props) {
                     <option value="escaped_encounter">Huida</option>
                     <option value="dead">Muerte</option>
                     <option value="incapacitated">Incapacidad</option>
+                    <option value="lost_control">Pérdida de control</option>
                     <option value="censored_round_limit">Censura</option>
                     <option value="failed_engine">Fallo de reglas</option>
                   </select>

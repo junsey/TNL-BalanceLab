@@ -1,8 +1,30 @@
 import type { Fighter } from "./attack.ts";
 import { thresholds } from "./dice.ts";
+import {
+  currentCalculationVersion,
+  skillCapacity,
+  capacityThresholds,
+} from "./current-rules.ts";
 
 export const coreCalculationVersion = "core03-sheet-v1";
 export const coreNaturalOnePolicy = "requiresImpact";
+
+export function usesCurrentRules(fighter: Pick<Fighter, "rulesVersion">) {
+  return fighter.rulesVersion === currentCalculationVersion;
+}
+export function fighterSkillValue(
+  fighter: Pick<Fighter, "rulesVersion" | "actorType">,
+  attribute: number,
+  training: number,
+) {
+  return fighter.rulesVersion === currentCalculationVersion
+    ? skillCapacity(
+        attribute,
+        training,
+        fighter.actorType === "creature" ? "creature" : "human",
+      )
+    : skillValue(attribute, training, fighter.actorType !== "creature");
+}
 
 /** Universal CORE 01 sum. Creatures may have attributes above the human range. */
 export function skillValue(attribute: number, training: number, human = true) {
@@ -25,12 +47,14 @@ export function attackSkill(
 ) {
   if (thrown) {
     if (!fighter.sheet) throw new RangeError("Falta ficha para Arrojar arma");
-    const attribute = fighter.sheet.attributes.dexterity;
+    const attribute = usesCurrentRules(fighter)
+      ? fighter.sheet.attributes.perception
+      : fighter.sheet.attributes.dexterity;
     const mastery = fighter.sheet.mastery.throwing ?? 0;
     return {
       attribute,
       mastery,
-      capacity: skillValue(attribute, mastery),
+      capacity: fighterSkillValue(fighter, attribute, mastery),
       domain: "throwing",
     };
   }
@@ -47,7 +71,7 @@ export function attackSkill(
     return {
       attribute,
       mastery: action.value,
-      capacity: skillValue(attribute, action.value, false),
+      capacity: fighterSkillValue(fighter, attribute, action.value),
       domain: model.id,
     };
   }
@@ -58,7 +82,7 @@ export function attackSkill(
   return {
     attribute,
     mastery,
-    capacity: skillValue(attribute, mastery),
+    capacity: fighterSkillValue(fighter, attribute, mastery),
     domain: model.skill.domain,
   };
 }
@@ -93,11 +117,15 @@ export function coreResistance(
 ) {
   const skill = attackSkill(attacker, model, thrown);
   return {
-    version: "resistance-experiment-v1" as const,
+    version: usesCurrentRules(attacker)
+      ? ("resistance-core-v2" as const)
+      : ("resistance-experiment-v1" as const),
     associatedAttribute: skill.attribute,
     mastery: skill.mastery,
     ...bodyResistance(defender),
-    naturalOne: coreNaturalOnePolicy as typeof coreNaturalOnePolicy,
+    naturalOne: (usesCurrentRules(attacker)
+      ? "alwaysCritical"
+      : coreNaturalOnePolicy) as "alwaysCritical" | "requiresImpact",
     gradeBasis: "modifiedRoll" as const,
   };
 }
@@ -106,10 +134,10 @@ export function commonSkills(fighter: Fighter) {
   if (!fighter.sheet) throw new RangeError("Falta ficha de " + fighter.id);
   const { attributes: a, training: t } = fighter.sheet;
   return {
-    dodge: skillValue(a.dexterity, t.dodge ?? 0),
-    alert: skillValue(a.perception, t.alert ?? 0),
-    endurance: skillValue(a.strength, t.endurance ?? 0),
-    firstAid: skillValue(a.knowledge, t.firstAid ?? 0),
+    dodge: fighterSkillValue(fighter, a.dexterity, t.dodge ?? 0),
+    alert: fighterSkillValue(fighter, a.perception, t.alert ?? 0),
+    endurance: fighterSkillValue(fighter, a.strength, t.endurance ?? 0),
+    firstAid: fighterSkillValue(fighter, a.knowledge, t.firstAid ?? 0),
   };
 }
 
@@ -118,6 +146,18 @@ export function combatSkill(
   key: "dodge" | "alert" | "endurance" | "firstAid",
   core: boolean,
 ) {
+  if (core && usesCurrentRules(fighter) && fighter.actorType === "creature") {
+    const skill =
+      key === "dodge"
+        ? fighter.creatureReactions?.dodge
+        : fighter.creatureSkills?.[key];
+    if (!skill?.attributeKey || skill.value === undefined) return 0;
+    return fighterSkillValue(
+      fighter,
+      fighter.creatureAttributes?.[skill.attributeKey] ?? NaN,
+      skill.value,
+    );
+  }
   return core && fighter.actorType !== "creature"
     ? commonSkills(fighter)[key]
     : (fighter[key] ?? 0);
@@ -127,5 +167,8 @@ export function attackThresholds(
   fighter: Fighter,
   model = fighter.weapon.model,
 ) {
-  return thresholds(attackSkill(fighter, model).capacity);
+  const capacity = attackSkill(fighter, model).capacity;
+  return usesCurrentRules(fighter)
+    ? capacityThresholds(capacity)
+    : thresholds(capacity);
 }
