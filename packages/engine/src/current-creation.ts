@@ -13,6 +13,20 @@ import {
 } from "./current-rules.ts";
 import { startingExperienceCrystals } from "../../schemas/src/current-rules.ts";
 import { stateHash, canonicalJson } from "./state.ts";
+/** A commercial valuation is presentation of source dice, never liquid money. */
+export function currentCreationPossessionView(
+  result: Pick<CurrentCreationResult, "possessions">,
+) {
+  return result.possessions.map((p) => ({
+    ...p,
+    rolls: p.rolls.map((r) => {
+      const value = r.total * r.multiplier;
+      if (!Number.isSafeInteger(value))
+        throw new RangeError("Valor de posesión inválido");
+      return { ...r, value };
+    }),
+  }));
+}
 
 const currentChoices = creationInputSchema.shape.choices
   .removeDefault()

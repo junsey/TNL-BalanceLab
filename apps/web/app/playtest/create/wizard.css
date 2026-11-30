@@ -1,0 +1,158 @@
+.pt-basic-wizard {
+  max-width: 960px;
+  margin: auto;
+}
+.pt-wizard-progress {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  margin: 24px 0;
+}
+.pt-wizard-progress button {
+  width: 100%;
+  height: 100%;
+  font-size: 12px;
+  padding: 8px 6px;
+}
+.pt-wizard-progress [aria-current="step"] {
+  border-color: var(--cyan);
+  color: var(--cyan);
+  background: #16343f;
+}
+.pt-wizard-body {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.pt-wizard-body > h2 {
+  font-size: 1.6rem;
+  margin: 20px 0;
+}
+.pt-wizard-body > .wizard-card-picker {
+  margin: 24px 0;
+}
+.pt-wizard-body > .wizard-card-picker .wizard-option-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.pt-wizard-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  border-top: 1px solid var(--line);
+  margin: 28px 0 0;
+  padding: 20px 0;
+  position: sticky;
+  bottom: 0;
+  background: var(--bg);
+  z-index: 2;
+}
+.pt-wizard-footer button:last-child {
+  background: var(--cyan);
+  color: #092324;
+  font-weight: 700;
+}
+.pt-step-result {
+  margin: 24px 0;
+}
+.pt-attribute-rolls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 24px 0;
+}
+.pt-attribute-rolls h3 {
+  margin-top: 0;
+}
+.pt-source-text {
+  white-space: pre-line;
+}
+.pt-choice-group {
+  display: block;
+  margin: 24px 0;
+  min-width: 0;
+}
+.pt-choice-group legend {
+  padding: 0 8px;
+}
+.pt-choice-group > input {
+  margin: 12px 0;
+}
+.pt-choice-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.pt-choice-options label {
+  display: flex;
+  align-items: start;
+  gap: 12px;
+  min-height: 52px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.playtest-shell .pt-choice-options input {
+  width: 20px;
+  min-height: 20px;
+  flex: none;
+  margin: 2px 0;
+}
+.pt-choice-options small {
+  display: block;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.pt-basic-skill {
+  display: grid;
+  gap: 5px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+.pt-basic-skill small {
+  color: var(--muted);
+}
+.pt-basic-skill summary {
+  cursor: pointer;
+  min-height: 36px;
+  padding: 4px 0;
+}
+.pt-possessions {
+  padding-left: 20px;
+}
+.pt-possessions li {
+  padding: 12px 0;
+}
+.pt-character-name {
+  display: block;
+  margin: 20px 0;
+}
+.pt-character-name input {
+  display: block;
+  max-width: 600px;
+}
+.pt-basic-wizard summary {
+  min-height: 44px;
+  cursor: pointer;
+  padding: 10px 0;
+}
+@media (max-width: 650px) {
+  .pt-wizard-progress {
+    display: none;
+  }
+  .pt-attribute-rolls,
+  .pt-choice-options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pt-wizard-body > .wizard-card-picker .wizard-option-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pt-wizard-footer {
+    padding: 14px 0;
+  }
+  .pt-wizard-body > h2 {
+    font-size: 1.4rem;
+  }
+}

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { PlaytestHeader } from "./header";
 import "./playtest.css";
+import { playtestPortalEnabled } from "../../lib/playtest-navigation";
 export function PlaytestShell({
   children,
   alias,
@@ -9,7 +10,10 @@ export function PlaytestShell({
   alias: string;
 }) {
   return (
-    <div className="playtest-shell">
+    <div
+      className="playtest-shell"
+      data-home-href={playtestPortalEnabled() ? "/" : "/playtest"}
+    >
       <a className="pt-skip" href="#playtest-main">
         Saltar al contenido
       </a>

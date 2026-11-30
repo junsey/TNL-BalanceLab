@@ -1,0 +1,70 @@
+{
+  "checks": [
+    {
+      "width": 1440,
+      "city": "augyre_siege",
+      "archetype": "scholar",
+      "trait": null,
+      "steps": 7,
+      "preservedRolls": true,
+      "posts": 1,
+      "axeViolations": 0,
+      "overflow": false,
+      "initialCrystals": {
+        "small": 10,
+        "medium": 0,
+        "large": 0
+      }
+    },
+    {
+      "width": 1280,
+      "city": "high_aerie",
+      "archetype": "foreteller",
+      "trait": null,
+      "steps": 7,
+      "preservedRolls": true,
+      "posts": 1,
+      "axeViolations": 0,
+      "overflow": false,
+      "initialCrystals": {
+        "small": 10,
+        "medium": 0,
+        "large": 0
+      }
+    },
+    {
+      "width": 900,
+      "city": "augyre_siege",
+      "archetype": "watchman",
+      "trait": "praetorian_watchman",
+      "steps": 7,
+      "preservedRolls": true,
+      "posts": 1,
+      "axeViolations": 0,
+      "overflow": false,
+      "initialCrystals": {
+        "small": 10,
+        "medium": 0,
+        "large": 0
+      }
+    },
+    {
+      "width": 390,
+      "city": "ficino_city_982",
+      "archetype": "scholar",
+      "trait": "ceguera_congenita",
+      "steps": 7,
+      "preservedRolls": true,
+      "posts": 1,
+      "axeViolations": 0,
+      "overflow": false,
+      "initialCrystals": {
+        "small": 10,
+        "medium": 0,
+        "large": 0
+      }
+    }
+  ],
+  "errors": [],
+  "scope": "Fixtures y servidor interceptado con motor/confirmación reales. Persistencia PostgreSQL, propiedad y concurrencia se prueban en test:web."
+}

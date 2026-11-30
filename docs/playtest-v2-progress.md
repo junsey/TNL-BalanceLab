@@ -26,8 +26,8 @@ Verificación local: lint, format:check, typecheck,155/155tests, build, test:web
 |05|Persistencia y mejoras atómicas|`09d3d37`; remoto verificado, árbol limpio al entregar, CI46300801413 verde|
 |06|Lifecycle, mapa y Coliseo cinco niveles|`52cb040`; remoto verificado, árbol limpio al entregar, CI46301529714 verde|
 |07|Equipamiento y tienda solo lectura|`33fa4b7`; remoto verificado, árbol limpio al entregar, CI46302619460 verde|
-|08|Home y acceso Avanzado|Verificación local completa; commit de esta entrega, CI remoto a verificar|
-|09|Wizard básico|Pendiente|
+|08|Home y acceso Avanzado|`c297f5e`; remoto verificado, árbol limpio al entregar, CI46331557995 verde|
+|09|Wizard básico|Verificación local completa; commit de esta entrega, CI remoto a verificar|
 |10|Mejoras y diálogo de resultados|Pendiente|
 |11|Combate tres columnas y selector Coliseo|Pendiente|
 |12|QA integral, documentación y activación|Pendiente|
@@ -89,3 +89,9 @@ Verificación:4 pruebas nuevas,195/195 totales; lint, formato, types, build y te
 Home privada en `/playtest`; raíz detrás del flag hasta12. Estados vacío/activo/error, saldos reales y ficha derivada por motor; selección privada idempotente y navegación de gestión. Banner de encuentro activo, bloqueos y abandono confirmado. Avanzado monta el mismo Lab con seis modos y protección al volver. Sesiones anteriores pueden reingresar sin loop. Estado progresivo de las pantallas09–11 explícito, sin publicar Home incompleta como default. Detalles en [playtest-v2-home.md](playtest-v2-home.md).
 
 Verificación:195/195 pruebas, lint, formato, types, build y test:web correctos; HTTP incluye permisos de páginas, sesión histórica, selección concurrente e idempotente. UI1440/390con vacío/activo/error, ficha, cambio/reload, encuentro/abandono y seis modos avanzados; cero violaciones axe y sin overflow. Capturas nuevas revisadas y CI ampliado; regresión Equipamiento/Tienda correcta, PNG históricos conservados. Baseline exacto y CI07verde. No se activó la raíz ni se modificó producción.
+
+## Etapa09: wizard básico de siete pasos
+
+Generador vigente compartido, tarjetas/etiquetas existentes y presentación básica sin controles técnicos/puntos libres. Borrador por perfil reproducible, decisiones parciales, cambios de dependencia confirmados, tiradas conservadas al navegar/recargar y confirmación idempotente con retorno a Home. Texto nativo, valores brutos/bonos actuales, explicación de Entrenada/Memoria, variantes y Fichas diferenciadas de negocios. Documento [playtest-v2-wizard.md](playtest-v2-wizard.md).
+
+Verificación:3 pruebas nuevas,198/198 totales,600rutas en los diez orígenes; lint, formato, types, build y test:web correctos. UI390/900/1280/1440con siete pasos, Scholar/Foreteller/Praetorian/ceguera, error de especialización duplicada corregible, back/reload, doble click y respuesta perdida con una ficha/10pequeños, previo intacto y sin combate automático. Mundial pendiente y cancelación conservan borrador/semilla. Cero violaciones axe y sin overflow;18PNG revisados por muestra y metadatos separados, sin sobrescribir referencias anteriores. Regresión Home/Avanzado correcta; baseline congelado exacto y CI08verde. No se activó la raíz ni hubo migración/dependencias nuevas.
