@@ -111,7 +111,7 @@ export function usePlaytestProfile() {
             return {
               result: confirmed.profile.operations.find(
                 (o) => o.id === draft.operationId,
-              )!.result,
+              )!,
             };
           }
         } catch {

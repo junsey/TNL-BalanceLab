@@ -31,7 +31,9 @@ export function usePlaytestStart(state: ReturnType<typeof usePlaytestProfile>) {
         "Encuentro preparado",
       );
       if (response) {
-        const r = z.object({ encounterId: z.uuid() }).parse(response.result);
+        const r = z
+          .object({ result: z.object({ encounterId: z.uuid() }) })
+          .parse(response.result).result;
         window.location.assign("/playtest/combat/" + r.encounterId);
       }
     } finally {
