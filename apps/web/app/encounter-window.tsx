@@ -201,15 +201,17 @@ export function EncounterWindow({
           />
           {delta("health")}
         </div>
-        <div className="exchange-resource">
-          <Resource
-            label="Vigor"
-            value={actor.fighter.vigor}
-            max={actor.fighter.vigorMax}
-            kind="vp"
-          />
-          {delta("vigor")}
-        </div>
+        {!actor.fighter.vigorAbsent && (
+          <div className="exchange-resource">
+            <Resource
+              label="Vigor"
+              value={actor.fighter.vigor}
+              max={actor.fighter.vigorMax}
+              kind="vp"
+            />
+            {delta("vigor")}
+          </div>
+        )}
       </section>
     ) : (
       <div />

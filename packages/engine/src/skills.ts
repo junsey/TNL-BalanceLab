@@ -87,6 +87,10 @@ export function attackSkill(
   };
 }
 
+export function totalBodyResistance(fighter: Fighter) {
+  const r = bodyResistance(fighter);
+  return r.naturalResistance + r.armorBonus;
+}
 export function bodyResistance(fighter: Fighter) {
   if (fighter.naturalResistance === undefined)
     throw new RangeError("Falta Resistencia natural de " + fighter.id);

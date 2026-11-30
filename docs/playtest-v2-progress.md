@@ -28,8 +28,8 @@ Verificación local: lint, format:check, typecheck,155/155tests, build, test:web
 |07|Equipamiento y tienda solo lectura|`33fa4b7`; remoto verificado, árbol limpio al entregar, CI46302619460 verde|
 |08|Home y acceso Avanzado|`c297f5e`; remoto verificado, árbol limpio al entregar, CI46331557995 verde|
 |09|Wizard básico|`7d129ba`; remoto verificado, árbol limpio al entregar, CI46333589031 verde|
-|10|Mejoras y diálogo de resultados|Verificación local completa; commit de esta entrega, CI remoto a verificar|
-|11|Combate tres columnas y selector Coliseo|Pendiente|
+|10|Mejoras y diálogo de resultados|`e893c7b`; remoto verificado, CI46404343639 verde|
+|11|Combate tres columnas y selector Coliseo|Implementado; verificación y commit de esta entrega|
 |12|QA integral, documentación y activación|Pendiente|
 
 ## Etapa01: evidencia y reproducción
@@ -101,3 +101,13 @@ Verificación:3 pruebas nuevas,198/198 totales,600rutas en los diez orígenes; l
 Pantalla de Level Up, objetivos y modal de dos vistas con guardado atómico05; elegibilidad/rangos/derivados y decodificación del resultado en motor. Trap/foco/escape/retorno, guardia de petición y recuperación por mismo ID tras recarga. No hay RNG cliente, gasto de Fichas ni niveles abstractos. Documento [playtest-v2-level-up.md](playtest-v2-level-up.md).
 
 Verificación30/11/2026:2 pruebas nuevas,200/200totales; lint, formato, types, build y test:web correctos. UI1440/390con límites,excedente,24→25→26/29→30,fallo consumido,pequeños bloqueados,Entrenada0,máximo,cristales cero,cancelación,foco/trap y respuesta perdida antes/después de aplicar con mismo ID. Cinco mejoras confirmadas por seis envíos y recursos separados al cambiar personaje. Cero violaciones axe,sin overflow,14PNG revisados por muestra y CI ampliado. Baseline idéntico y CI09verde. Sin nuevas dependencias,migración ni activación de raíz.
+
+## Corrección de configuración durante ensayo de producción
+
+`6e9ee4f`: diagnóstico explícito de DATABASE_URL/tablas/conexión sin exponer secretos;202pruebas y CI46406553691verde. El usuario creó PostgreSQL Neon, conectó Production, ejecutó005 y redesplegó. La siguiente captura confirmó acceso al wizard; no se inspeccionaron credenciales ni datos de producción. La rama Base pendiente es una limitación documental prevista, no un fallo de persistencia.
+
+## Etapa11: combate básico y selector de Coliseo
+
+Vista privada conectada al servicio06, tres columnas y adaptación tablet/móvil, mapa19zonas, tracker real por grupos, menú/defensa/presentación/log compartidos, reanudación y resultado del snapshot final. Selector ordinal con cinco tarjetas, estados y bloqueo de niveles pendientes. Detalles en [playtest-v2-combat-ui.md](playtest-v2-combat-ui.md).
+
+Verificación30/11/2026:204/204pruebas; lint, formato, types, build y test:web correctos. UI1440/1280×720/900/390con mapa completo, centro dominante, selección token/tarjeta, movimiento, reinicio de menú, recarga sin otro POST, defensa manual con respuesta efectiva, victoria y Coliseo. Cero violaciones axe, sin overflow,24PNG revisados por muestra. Regresión compartida1/4PJ,15enemigos,replay y combate vigente162% correctos; Home/Avanzado y baseline exactos. Se corrigieron referencia de evento tras refetch, mensaje de inicio rechazado y Vigor ausente. CI ampliado para repetir esta verificación. Raíz aún sin activar; ninguna fórmula ni composición nueva.

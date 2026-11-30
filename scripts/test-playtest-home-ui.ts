@@ -134,7 +134,7 @@ try {
     ).toBeVisible();
     await expect(
       p.getByRole("button", { name: "Combate aleatorio", exact: true }),
-    ).toBeDisabled();
+    ).toBeEnabled();
     const before = structuredClone(profile.characters[0]);
     await p.screenshot({
       path: `${folder}/active-${width}.png`,

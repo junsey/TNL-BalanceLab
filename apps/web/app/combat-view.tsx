@@ -1,10 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+export { weaponControlLabels } from "../lib/combat-action-label";
 import {
   actionBlockReasons,
   attackSkill,
   bodyResistance,
+  totalBodyResistance,
+  tacticalDistance,
   combatSkill,
   describeDefense,
   armorProfile,
@@ -33,12 +36,6 @@ function initiativeAlert(state: TacticalState, id: string) {
     ? combatSkill(fighter, "alert", !!state.setup.rules.calculationVersion)
     : "—";
 }
-export const weaponControlLabels = {
-  powerOn: "Encender",
-  powerOff: "Apagar",
-  extend: "Extender mango",
-  retract: "Recoger mango",
-};
 export const actionCostLabels = {
   major: "Mayor",
   minor: "Menor",
@@ -154,6 +151,9 @@ export function TacticalBoard({
   selectedTarget,
   onTarget,
   onPickup,
+  fit = false,
+  onInspect,
+  acting,
 }: {
   state: TacticalState;
   name: Name;
@@ -164,7 +164,21 @@ export function TacticalBoard({
   selectedTarget?: string | null;
   onTarget?: (id: string) => void;
   onPickup?: (actor: string, slot: "weapon" | "reserve") => void;
+  fit?: boolean;
+  onInspect?: (id: string) => void;
+  acting?: string;
 }) {
+  const viewport = useRef<HTMLDivElement>(null),
+    [size, setSize] = useState({ width: 0, height: 0 });
+  useEffect(() => {
+    if (!fit || !viewport.current) return;
+    const observer = new ResizeObserver((entries) => {
+      const box = entries[0]?.contentRect;
+      if (box) setSize({ width: box.width, height: box.height });
+    });
+    observer.observe(viewport.current);
+    return () => observer.disconnect();
+  }, [fit]);
   const coordinates = state.setup.zones.map((cell) => ({
     ...cell,
     x: cell.q * 127 + cell.r * 63.5,
@@ -174,6 +188,13 @@ export function TacticalBoard({
     ymin = Math.min(...coordinates.map((cell) => cell.y));
   const width = Math.max(...coordinates.map((cell) => cell.x)) - xmin + 124;
   const height = Math.max(...coordinates.map((cell) => cell.y)) - ymin + 142;
+  const scale =
+    fit && size.width && size.height
+      ? Math.max(
+          0.15,
+          Math.min((size.width - 16) / width, (size.height - 16) / height, 1.3),
+        )
+      : 1;
   return (
     <section className="pane arena tactical-arena" aria-label="Mapa táctico">
       <header className="pane-head">
@@ -183,145 +204,195 @@ export function TacticalBoard({
         </div>
         <span>Ronda {state.round}</span>
       </header>
-      <div className="battlefield">
-        <div className="hex-map" style={{ width, height }}>
-          {coordinates.map((cell) => {
-            const occupants = state.actors
-              .filter((actor) => actor.zone === cell.id)
-              .sort(
-                (a, b) =>
-                  Number(isPlayerTeam(state.setup, b.fighter.id)) -
-                  Number(isPlayerTeam(state.setup, a.fighter.id)),
-              );
-            return (
-              <div
-                className="hex-slot"
-                key={cell.id}
-                style={{ left: cell.x - xmin, top: cell.y - ymin }}
-              >
-                <button
-                  type="button"
+      <div className="battlefield" ref={viewport}>
+        <div
+          className="hex-fit-stage"
+          style={
+            fit
+              ? { width: width * scale, height: height * scale }
+              : { display: "contents" }
+          }
+        >
+          <div
+            className="hex-map"
+            style={{
+              width,
+              height,
+              ...(fit
+                ? {
+                    transform: `scale(${scale})`,
+                    transformOrigin: "top left",
+                    margin: 0,
+                  }
+                : {}),
+            }}
+          >
+            {coordinates.map((cell) => {
+              const occupants = state.actors
+                .filter((actor) => actor.zone === cell.id)
+                .sort(
+                  (a, b) =>
+                    Number(isPlayerTeam(state.setup, b.fighter.id)) -
+                    Number(isPlayerTeam(state.setup, a.fighter.id)),
+                );
+              return (
+                <div
+                  className="hex-slot"
                   key={cell.id}
-                  aria-pressed={zone === cell.id}
-                  className={
-                    "hex " +
-                    (zone === cell.id ? "selected " : "") +
-                    (destinations.includes(cell.id) ? "reachable" : "")
-                  }
-                  aria-label={
-                    "Zona " +
-                    cell.id +
-                    (occupants.length
-                      ? " · " +
-                        occupants
-                          .map(({ fighter }) => name(fighter.id))
-                          .join(", ")
-                      : "")
-                  }
-                  title={[
-                    cell.terrain,
-                    ...(cell.overlays ?? []),
-                    ...occupants.map(({ fighter }) => name(fighter.id)),
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}
-                  onClick={() => onZone(cell.id)}
+                  style={{ left: cell.x - xmin, top: cell.y - ymin }}
                 >
-                  <span className="hex-inner" data-terrain={cell.terrain ?? ""}>
-                    {!!cell.overlays?.length && (
-                      <span className="zone-overlay" aria-hidden="true">
-                        ◆
-                      </span>
-                    )}
-                    <span className="zone-meta">
-                      {cell.terrain ?? "Zona"} <span>{cell.id}</span>
-                    </span>
-                    <span className="zone-occupants">
-                      {occupants.slice(0, 4).map(({ fighter, prepared }) => (
-                        <span
-                          key={fighter.id}
-                          className={fighter.health <= 0 ? "down" : ""}
-                        >
-                          <PixelSprite
-                            player={isPlayerTeam(state.setup, fighter.id)}
-                          />
-                          {prepared && "weaponId" in prepared && (
-                            <span
-                              className="prepared-marker"
-                              title={
-                                fighter.weapon.model.label +
-                                " / " +
-                                {
-                                  incomingAttack: "Cuando un enemigo me ataca",
-                                  enemyEnters:
-                                    "Cuando un enemigo entra en mi zona",
-                                  either:
-                                    "Cuando un enemigo entra en mi zona o me ataca",
-                                }[prepared.trigger]
-                              }
-                              aria-label="Ataque preparado"
-                            >
-                              !
-                            </span>
-                          )}
-                        </span>
-                      ))}
-                    </span>
-                    <span className="zone-names">
-                      {occupants.length
-                        ? occupants
-                            .slice(0, 2)
-                            .map(({ fighter }) => name(fighter.id))
-                            .join(" · ") +
-                          (occupants.length > 2
-                            ? " +" + (occupants.length - 2)
+                  <button
+                    type="button"
+                    key={cell.id}
+                    aria-pressed={zone === cell.id}
+                    className={
+                      "hex " +
+                      (zone === cell.id ? "selected " : "") +
+                      (destinations.includes(cell.id) ? "reachable" : "")
+                    }
+                    data-ring={
+                      fit
+                        ? Math.max(
+                            Math.abs(cell.q),
+                            Math.abs(cell.r),
+                            Math.abs(cell.q + cell.r),
+                          )
+                        : undefined
+                    }
+                    aria-label={
+                      fit
+                        ? undefined
+                        : "Zona " +
+                          cell.id +
+                          (occupants.length
+                            ? " · " +
+                              occupants
+                                .map(({ fighter }) => name(fighter.id))
+                                .join(", ")
                             : "")
-                        : cell.overlays?.join(" · ")}
+                    }
+                    title={[
+                      cell.terrain,
+                      ...(cell.overlays ?? []),
+                      ...occupants.map(({ fighter }) => name(fighter.id)),
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                    onClick={() => onZone(cell.id)}
+                  >
+                    <span
+                      className="hex-inner"
+                      data-terrain={cell.terrain ?? ""}
+                    >
+                      {!!cell.overlays?.length && (
+                        <span className="zone-overlay" aria-hidden="true">
+                          ◆
+                        </span>
+                      )}
+                      <span className="zone-meta">
+                        {cell.terrain ?? "Zona"} <span>{cell.id}</span>
+                      </span>
+                      <span className="zone-occupants">
+                        {occupants.slice(0, 4).map(({ fighter, prepared }) => (
+                          <span
+                            key={fighter.id}
+                            className={fighter.health <= 0 ? "down" : ""}
+                          >
+                            <PixelSprite
+                              player={isPlayerTeam(state.setup, fighter.id)}
+                            />
+                            {prepared && "weaponId" in prepared && (
+                              <span
+                                className="prepared-marker"
+                                title={
+                                  fighter.weapon.model.label +
+                                  " / " +
+                                  {
+                                    incomingAttack:
+                                      "Cuando un enemigo me ataca",
+                                    enemyEnters:
+                                      "Cuando un enemigo entra en mi zona",
+                                    either:
+                                      "Cuando un enemigo entra en mi zona o me ataca",
+                                  }[prepared.trigger]
+                                }
+                                aria-label="Ataque preparado"
+                              >
+                                !
+                              </span>
+                            )}
+                          </span>
+                        ))}
+                      </span>
+                      <span className="zone-names">
+                        {occupants.length
+                          ? occupants
+                              .slice(0, 2)
+                              .map(({ fighter }) => name(fighter.id))
+                              .join(" · ") +
+                            (occupants.length > 2
+                              ? " +" + (occupants.length - 2)
+                              : "")
+                          : cell.overlays?.join(" · ")}
+                      </span>
                     </span>
-                  </span>
-                </button>
-                {state.actors.flatMap(({ fighter }) =>
-                  (fighter.groundWeapons ?? [])
-                    .filter((entry) => entry.zone === cell.id)
-                    .map((entry) => (
-                      <button
-                        type="button"
-                        className="ground-weapon"
-                        key={fighter.id + entry.slot}
-                        onClick={() => onPickup?.(fighter.id, entry.slot)}
-                        title="Recoger arma (Acción Menor)"
-                      >
-                        {entry.slot === "weapon"
-                          ? fighter.weapon.model.label
-                          : reserveWeapon(fighter)?.model.label}
-                      </button>
-                    )),
-                )}
-                {occupants.some(({ fighter }) =>
-                  targets.includes(fighter.id),
-                ) && (
-                  <div className="hex-targets">
-                    {occupants
-                      .filter(({ fighter }) => targets.includes(fighter.id))
-                      .map(({ fighter }) => (
+                  </button>
+                  {state.actors.flatMap(({ fighter }) =>
+                    (fighter.groundWeapons ?? [])
+                      .filter((entry) => entry.zone === cell.id)
+                      .map((entry) => (
                         <button
                           type="button"
-                          key={fighter.id}
-                          title={name(fighter.id)}
-                          aria-label={"Apuntar a " + name(fighter.id)}
-                          aria-pressed={selectedTarget === fighter.id}
-                          onClick={() => onTarget?.(fighter.id)}
+                          className="ground-weapon"
+                          key={fighter.id + entry.slot}
+                          onClick={() => onPickup?.(fighter.id, entry.slot)}
+                          title="Recoger arma (Acción Menor)"
                         >
-                          <PixelSprite
-                            player={isPlayerTeam(state.setup, fighter.id)}
-                          />
+                          {entry.slot === "weapon"
+                            ? fighter.weapon.model.label
+                            : reserveWeapon(fighter)?.model.label}
                         </button>
-                      ))}
-                  </div>
-                )}
-              </div>
-            );
-          })}
+                      )),
+                  )}
+                  {occupants.some(
+                    ({ fighter }) =>
+                      targets.includes(fighter.id) || !!onInspect,
+                  ) && (
+                    <div className="hex-targets">
+                      {occupants
+                        .filter(
+                          ({ fighter }) =>
+                            targets.includes(fighter.id) || !!onInspect,
+                        )
+                        .map(({ fighter }) => (
+                          <button
+                            type="button"
+                            key={fighter.id}
+                            title={name(fighter.id)}
+                            aria-label={
+                              (targets.includes(fighter.id)
+                                ? "Apuntar a "
+                                : "Ver ") + name(fighter.id)
+                            }
+                            aria-pressed={selectedTarget === fighter.id}
+                            data-acting={acting === fighter.id || undefined}
+                            onClick={() => {
+                              onInspect?.(fighter.id);
+                              if (targets.includes(fighter.id))
+                                onTarget?.(fighter.id);
+                            }}
+                          >
+                            <PixelSprite
+                              player={isPlayerTeam(state.setup, fighter.id)}
+                            />
+                          </button>
+                        ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
       <footer className="arena-foot">
@@ -392,6 +463,8 @@ export function EnemyPanel({
   targets = [],
   selectedTarget,
   onTarget,
+  onInspect,
+  detailed = false,
 }: {
   state: TacticalState;
   name: Name;
@@ -401,6 +474,8 @@ export function EnemyPanel({
   targets?: string[];
   selectedTarget?: string | null;
   onTarget?: (id: string) => void;
+  onInspect?: (id: string) => void;
+  detailed?: boolean;
 }) {
   return (
     <aside className="pane enemy-panel" aria-label="Enemigos">
@@ -417,6 +492,13 @@ export function EnemyPanel({
             );
             return (
               <article
+                onClick={() => onInspect?.(fighter.id)}
+                data-incapacitated={
+                  (detailed && fighter.health <= 0) || undefined
+                }
+                data-inspected={
+                  (detailed && selectedTarget === fighter.id) || undefined
+                }
                 key={fighter.id}
                 className={
                   "combat-card " +
@@ -439,12 +521,53 @@ export function EnemyPanel({
                   max={fighter.healthMax}
                   kind="hp"
                 />
-                <Resource
-                  label="Vigor"
-                  value={fighter.vigor}
-                  max={fighter.vigorMax}
-                  kind="vp"
-                />
+                {!(detailed && fighter.vigorAbsent) && (
+                  <Resource
+                    label="Vigor"
+                    value={fighter.vigor}
+                    max={fighter.vigorMax}
+                    kind="vp"
+                  />
+                )}
+                {detailed && (
+                  <>
+                    {fighter.mentalHealth !== undefined &&
+                      fighter.mentalHealthMax !== undefined && (
+                        <Resource
+                          label="Salud Mental"
+                          value={fighter.mentalHealth}
+                          max={fighter.mentalHealthMax}
+                          kind="mp"
+                        />
+                      )}
+                    <p>Resistencia {totalBodyResistance(fighter)}</p>
+                    <p>
+                      {(() => {
+                        const player = state.actors.find(
+                          (a) => a.fighter.id === state.setup.player,
+                        )!;
+                        const distance = tacticalDistance(
+                          state,
+                          player.zone,
+                          zone,
+                        );
+                        return distance === 0
+                          ? "Cerca"
+                          : distance === 1
+                            ? "Lejos"
+                            : "Muy Lejos";
+                      })()}
+                    </p>
+                    {fighter.vigorAbsent && <p>Sin reserva de Vigor</p>}
+                    {fighter.health <= 0 && <p>Fuera de combate</p>}
+                    <button
+                      aria-pressed={selectedTarget === fighter.id}
+                      onClick={() => onInspect?.(fighter.id)}
+                    >
+                      Ver {name(fighter.id)}
+                    </button>
+                  </>
+                )}
                 <Conditions actor={actor} />
                 {targets.includes(fighter.id) && (
                   <button

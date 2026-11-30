@@ -1,0 +1,271 @@
+.playtest-shell:has(.pt-combat) {
+  max-width: 1600px;
+}
+.pt-combat {
+  min-width: 0;
+}
+.pt-battle-header {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.pt-battle-header > div {
+  margin-right: auto;
+}
+.pt-battle-header h1 {
+  font-size: 1.5rem;
+}
+.pt-battle-header p {
+  margin: 0;
+}
+.pt-tracker {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+.pt-tracker h2,
+.pt-tracker p {
+  margin: 0 0 6px;
+}
+.pt-tracker ol {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.pt-tracker li {
+  flex: 1;
+  min-width: 180px;
+  border-top: 3px solid transparent;
+  padding: 6px;
+}
+.pt-tracker li[data-current="true"] {
+  border-top-color: var(--cyan);
+}
+.pt-tracker li > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.pt-turn-token {
+  border: 1px solid var(--line);
+  padding: 6px 10px;
+  border-radius: 5px;
+  font-size: 0.8rem;
+}
+.pt-turn-token small {
+  display: block;
+}
+.pt-turn-token[data-current="true"] {
+  border-color: #e5c16b;
+  background: #332c1d;
+}
+.pt-initiative {
+  margin-bottom: 12px;
+}
+.pt-combat .combat-layout {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr) 220px;
+  gap: 14px;
+  align-items: start;
+}
+.pt-combat .combat-center {
+  min-width: 0;
+}
+.pt-combat .pt-player-panel {
+  display: flex;
+  flex-direction: column;
+  max-height: 760px;
+  min-width: 0;
+}
+.pt-player-stats {
+  padding: 12px;
+  overflow: auto;
+}
+.pt-combat .dock-commands {
+  margin-top: auto;
+  flex: none;
+}
+.pt-combat .dock-commands > .command-pane {
+  position: static;
+  width: 100%;
+  max-height: none;
+  height: 350px;
+  border-width: 1px 0 0;
+}
+.pt-combat .command-shortcuts {
+  gap: 3px;
+  padding: 5px;
+}
+.pt-combat .command-shortcuts button {
+  min-width: 0;
+  font-size: 0.64rem;
+  padding: 5px 2px;
+}
+.pt-combat .dock-commands > summary {
+  font-size: 0.85rem;
+}
+.pt-combat .command-resources {
+  font-size: 0.8rem;
+}
+.pt-combat .command-list button {
+  padding: 8px 5px;
+}
+.pt-combat .command-attack-meta {
+  flex-wrap: wrap;
+}
+.pt-player-stats .combat-identity {
+  flex-wrap: wrap;
+}
+.pt-player-stats p {
+  margin: 6px 0;
+}
+.pt-action-status {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.8rem;
+}
+.pt-combat .enemy-panel {
+  max-height: 760px;
+  overflow: auto;
+  min-width: 0;
+}
+.pt-combat .combat-card {
+  width: auto;
+  overflow-wrap: anywhere;
+}
+.pt-combat .combat-card[data-inspected="true"] {
+  border-color: var(--cyan);
+  box-shadow: inset 0 0 0 1px var(--cyan);
+}
+.pt-combat .combat-card[data-incapacitated="true"] {
+  border-style: dashed;
+  background: #101923;
+}
+.pt-combat .combat-card[data-incapacitated="true"] .pixel-sprite {
+  opacity: 0.55;
+}
+.pt-combat .tactical-arena .battlefield {
+  height: clamp(380px, 60dvh, 650px);
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.pt-combat .hex-fit-stage {
+  flex: none;
+  position: relative;
+}
+.pt-combat .hex-map {
+  min-width: 0;
+  min-height: 0;
+}
+.pt-combat .hex[data-ring="0"] .hex-inner {
+  background: #233e49;
+}
+.pt-combat .hex[data-ring="1"] .hex-inner {
+  background: #1c313d;
+}
+.pt-combat .hex[data-ring="2"] .hex-inner {
+  background: #162833;
+}
+.pt-combat [data-acting="true"] {
+  outline: 2px solid #e5c16b;
+}
+.pt-combat .pane-head {
+  padding: 10px;
+}
+.pt-combat .pane-head h2 {
+  font-size: 1rem;
+}
+.pt-presentation-controls {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin: 14px 0;
+}
+.pt-presentation-controls label {
+  max-width: 220px;
+}
+.pt-presentation-controls p {
+  font-size: 0.8rem;
+}
+.pt-full-log {
+  border: 1px solid var(--line);
+  padding: 12px;
+  margin-top: 12px;
+  max-height: 550px;
+  overflow: auto;
+}
+.pt-result {
+  margin: 16px 0;
+}
+.pt-result-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+.pt-result-metrics dd {
+  font-size: 1.4rem;
+  margin: 0;
+}
+@media (min-width: 768px) and (max-width: 1099px) {
+  .pt-combat .combat-layout {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+  .pt-combat .enemy-panel {
+    grid-column: 1/-1;
+    max-height: 420px;
+  }
+  .pt-combat .combat-enemies {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 767px) {
+  .playtest-shell:has(.pt-combat) {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .pt-combat .combat-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pt-combat .pt-player-panel {
+    display: contents;
+  }
+  .pt-player-stats {
+    grid-row: 1;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+  .pt-combat .combat-center {
+    grid-row: 2;
+  }
+  .pt-combat .pt-player-panel > :last-child {
+    grid-row: 3;
+    min-width: 0;
+  }
+  .pt-combat .enemy-panel {
+    grid-row: 4;
+    max-height: 500px;
+  }
+  .pt-combat .tactical-arena .battlefield {
+    height: 340px;
+  }
+  .pt-combat .pt-player-stats .combat-identity {
+    flex-wrap: nowrap;
+  }
+  .pt-presentation-controls {
+    flex-wrap: wrap;
+  }
+  .pt-result-metrics {
+    gap: 12px;
+  }
+}

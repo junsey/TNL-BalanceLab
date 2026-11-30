@@ -9,6 +9,7 @@ import {
   combatSkill,
   bodyResistance,
   usesCurrentRules,
+  totalBodyResistance,
   type TacticalState,
 } from "../../../packages/engine/src/index.ts";
 import { Conditions, PixelSprite, Resource } from "./combat-view";
@@ -23,6 +24,8 @@ export function PartyBar({
   onSelect,
   selected,
   children,
+  single = false,
+  roleLabel,
 }: {
   actors: readonly Actor[];
   state: TacticalState;
@@ -32,10 +35,92 @@ export function PartyBar({
   onSelect?: (id: string) => void;
   selected?: string;
   children: React.ReactNode;
+  single?: boolean;
+  roleLabel?: string;
 }) {
   const [toggle, setToggle] = useState<{ turn: string; open: boolean } | null>(
     null,
   );
+  if (single && actors[0]) {
+    const actor = actors[0],
+      f = actor.fighter,
+      hands = handLoadout(f);
+    const itemName = (slot: typeof hands.right) =>
+      slot === "weapon"
+        ? f.weapon.model.label
+        : slot === "reserve"
+          ? reserveWeapon(f)?.model.label
+          : slot === "shield"
+            ? f.shield?.model.label
+            : "Libre";
+    return (
+      <aside className="pt-player-panel pane" aria-label="Jugador">
+        <div className="pt-player-stats">
+          <div className="combat-identity">
+            <PixelSprite player />
+            <div>
+              <h2>{name(f.id)}</h2>
+              <p>{roleLabel ?? f.sheet?.role ?? "Personaje"}</p>
+            </div>
+          </div>
+          <Resource
+            label="Salud"
+            value={f.health}
+            max={f.healthMax}
+            kind="hp"
+          />
+          {f.mentalHealth !== undefined && f.mentalHealthMax !== undefined && (
+            <Resource
+              label="Salud Mental"
+              value={f.mentalHealth}
+              max={f.mentalHealthMax}
+              kind="mp"
+            />
+          )}
+          <Resource label="Vigor" value={f.vigor} max={f.vigorMax} kind="vp" />
+          <p>Resistencia {totalBodyResistance(f)}</p>
+          <Conditions actor={actor} />
+          <details>
+            <summary>Equipo y Resistencia</summary>
+            <p>Mano principal: {itemName(hands.right)}</p>
+            <p>Mano secundaria: {itemName(hands.left)}</p>
+            {f.armor && <p>Armadura: {f.armor.model.label}</p>}
+            <p>
+              Resistencia natural {bodyResistance(f).naturalResistance} +
+              armadura {bodyResistance(f).armorBonus}
+            </p>
+            <p>
+              Durabilidad del arma:{" "}
+              {f.weapon.remaining === null ? "Pendiente" : f.weapon.remaining}
+            </p>
+            {f.energy && (
+              <p>Energía: {f.energy.remaining ?? "Capacidad pendiente"}</p>
+            )}
+            {f.injections && (
+              <p>
+                Consumibles: {f.injections.medical} médicas ·{" "}
+                {f.injections.stamina} estamina
+              </p>
+            )}
+            <button onClick={() => onSheet(f.id)}>Ver ficha de combate</button>
+          </details>
+          <p className="pt-action-status">
+            <span>
+              {actor.major && !actor.ended
+                ? "◆ Mayor disponible"
+                : "◇ Mayor consumida"}
+            </span>
+            <span>
+              {actor.minor && !actor.ended
+                ? "◇ Menor disponible"
+                : "· Menor consumida"}
+            </span>
+          </p>
+        </div>
+        {children}
+      </aside>
+    );
+  }
   return (
     <aside className="party-bar" aria-label="Barra del grupo">
       {children}

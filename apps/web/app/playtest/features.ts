@@ -2,5 +2,5 @@
 export const playtestFeatures = {
   creation: true,
   progression: true,
-  combat: false,
+  combat: true,
 };

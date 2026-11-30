@@ -108,7 +108,11 @@ export function usePlaytestProfile() {
           ) {
             remember(null);
             setMessage(draft.label);
-            return;
+            return {
+              result: confirmed.profile.operations.find(
+                (o) => o.id === draft.operationId,
+              )!.result,
+            };
           }
         } catch {
           /* Keep exactly the same request/ID until its result can be recovered. */

@@ -21,6 +21,8 @@ export function CombatLayout({
   enemies,
   events,
   cursor,
+  basic = false,
+  roleLabel,
 }: {
   state: TacticalState;
   name: (id: string) => string;
@@ -36,6 +38,8 @@ export function CombatLayout({
   >;
   events: ComponentProps<typeof LatestResolution>["events"];
   cursor: number | null;
+  basic?: boolean;
+  roleLabel?: string;
 }) {
   const ids = state.setup.playerTeam ?? [state.setup.player];
   const actors = ids.flatMap((id) =>
@@ -44,6 +48,8 @@ export function CombatLayout({
   return (
     <div className="combat-layout">
       <PartyBar
+        single={basic}
+        roleLabel={roleLabel}
         actors={actors}
         state={state}
         name={name}
@@ -70,7 +76,9 @@ export function CombatLayout({
             </p>
           )}
         <TacticalBoard {...board} state={state} name={name} />
-        <LatestResolution events={events} cursor={cursor} name={name} />
+        {!basic && (
+          <LatestResolution events={events} cursor={cursor} name={name} />
+        )}
       </div>
       <EnemyPanel
         {...enemies}

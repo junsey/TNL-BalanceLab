@@ -1,0 +1,101 @@
+{
+  "checks": [
+    {
+      "width": 1440,
+      "posts": 2,
+      "outcome": "won_encounter",
+      "events": 79,
+      "axe": 0,
+      "columns": [
+        {
+          "x": 24,
+          "width": 220,
+          "y": 139.59375
+        },
+        {
+          "x": 258,
+          "width": 924,
+          "y": 139.59375
+        },
+        {
+          "x": 1196,
+          "width": 220,
+          "y": 139.59375
+        }
+      ]
+    },
+    {
+      "width": 1280,
+      "posts": 2,
+      "outcome": "won_encounter",
+      "events": 79,
+      "axe": 0,
+      "columns": [
+        {
+          "x": 24,
+          "width": 220,
+          "y": -0.21875
+        },
+        {
+          "x": 258,
+          "width": 764,
+          "y": -0.21875
+        },
+        {
+          "x": 1036,
+          "width": 220,
+          "y": -0.21875
+        }
+      ]
+    },
+    {
+      "width": 900,
+      "posts": 2,
+      "outcome": "won_encounter",
+      "events": 79,
+      "axe": 0,
+      "columns": [
+        {
+          "x": 24,
+          "width": 220,
+          "y": -0.21875
+        },
+        {
+          "x": 258,
+          "width": 618,
+          "y": -0.21875
+        },
+        {
+          "x": 24,
+          "width": 852,
+          "y": 753.140625
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "posts": 2,
+      "outcome": "won_encounter",
+      "events": 79,
+      "axe": 0,
+      "columns": [
+        {
+          "x": 0,
+          "width": 0,
+          "y": 0
+        },
+        {
+          "x": 12,
+          "width": 366,
+          "y": 291.15625
+        },
+        {
+          "x": 12,
+          "width": 366,
+          "y": 1309.546875
+        }
+      ]
+    }
+  ],
+  "errors": []
+}

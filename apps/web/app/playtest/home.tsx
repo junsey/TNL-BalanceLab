@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { usePlaytestProfile } from "./use-profile";
+import { usePlaytestStart } from "./use-start";
 import { ProfileFeedback } from "./common";
 import { playtestFeatures } from "./features";
 import { currentCreationCatalogData as catalog } from "../../../../packages/fixtures/src/current-creation-catalog.ts";
@@ -8,6 +9,7 @@ export function PlaytestHome() {
   const state = usePlaytestProfile(),
     [abandon, setAbandon] = useState(false),
     data = state.data;
+  const start = usePlaytestStart(state);
   const character = data?.characters.find(
     (c) => c.id === data.profile.activeCharacterId,
   );
@@ -196,14 +198,18 @@ export function PlaytestHome() {
               <p className="pt-eyebrow">Una incursión</p>
               <h2>Combate aleatorio</h2>
               <p>Un encuentro de ensayo con tu personaje y su equipo.</p>
-              <button disabled={true} aria-describedby="random-availability">
-                Combate aleatorio
+              <button
+                disabled={locked || !!encounter || !playtestFeatures.combat}
+                aria-describedby="random-availability"
+                onClick={() => void start("random", null).catch(() => {})}
+              >
+                {state.busy ? "Preparando encuentro…" : "Combate aleatorio"}
               </button>
               <p className="pt-muted" id="random-availability">
                 {encounter
                   ? "Concluí tu encuentro actual para comenzar otro."
                   : playtestFeatures.combat
-                    ? "Preparando la actividad…"
+                    ? "Encuentro de ensayo con modelos compatibles; sin recompensas. Si falta un arma, gestioná Equipamiento."
                     : "La presentación de combate se conecta en la etapa11. Tu ficha y equipo ya se conservan."}
               </p>
             </section>
