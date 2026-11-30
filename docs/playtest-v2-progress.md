@@ -27,8 +27,8 @@ Verificación local: lint, format:check, typecheck,155/155tests, build, test:web
 |06|Lifecycle, mapa y Coliseo cinco niveles|`52cb040`; remoto verificado, árbol limpio al entregar, CI46301529714 verde|
 |07|Equipamiento y tienda solo lectura|`33fa4b7`; remoto verificado, árbol limpio al entregar, CI46302619460 verde|
 |08|Home y acceso Avanzado|`c297f5e`; remoto verificado, árbol limpio al entregar, CI46331557995 verde|
-|09|Wizard básico|Verificación local completa; commit de esta entrega, CI remoto a verificar|
-|10|Mejoras y diálogo de resultados|Pendiente|
+|09|Wizard básico|`7d129ba`; remoto verificado, árbol limpio al entregar, CI46333589031 verde|
+|10|Mejoras y diálogo de resultados|Verificación local completa; commit de esta entrega, CI remoto a verificar|
 |11|Combate tres columnas y selector Coliseo|Pendiente|
 |12|QA integral, documentación y activación|Pendiente|
 
@@ -95,3 +95,9 @@ Verificación:195/195 pruebas, lint, formato, types, build y test:web correctos;
 Generador vigente compartido, tarjetas/etiquetas existentes y presentación básica sin controles técnicos/puntos libres. Borrador por perfil reproducible, decisiones parciales, cambios de dependencia confirmados, tiradas conservadas al navegar/recargar y confirmación idempotente con retorno a Home. Texto nativo, valores brutos/bonos actuales, explicación de Entrenada/Memoria, variantes y Fichas diferenciadas de negocios. Documento [playtest-v2-wizard.md](playtest-v2-wizard.md).
 
 Verificación:3 pruebas nuevas,198/198 totales,600rutas en los diez orígenes; lint, formato, types, build y test:web correctos. UI390/900/1280/1440con siete pasos, Scholar/Foreteller/Praetorian/ceguera, error de especialización duplicada corregible, back/reload, doble click y respuesta perdida con una ficha/10pequeños, previo intacto y sin combate automático. Mundial pendiente y cancelación conservan borrador/semilla. Cero violaciones axe y sin overflow;18PNG revisados por muestra y metadatos separados, sin sobrescribir referencias anteriores. Regresión Home/Avanzado correcta; baseline congelado exacto y CI08verde. No se activó la raíz ni hubo migración/dependencias nuevas.
+
+## Etapa10: selección y resultado de mejoras
+
+Pantalla de Level Up, objetivos y modal de dos vistas con guardado atómico05; elegibilidad/rangos/derivados y decodificación del resultado en motor. Trap/foco/escape/retorno, guardia de petición y recuperación por mismo ID tras recarga. No hay RNG cliente, gasto de Fichas ni niveles abstractos. Documento [playtest-v2-level-up.md](playtest-v2-level-up.md).
+
+Verificación30/11/2026:2 pruebas nuevas,200/200totales; lint, formato, types, build y test:web correctos. UI1440/390con límites,excedente,24→25→26/29→30,fallo consumido,pequeños bloqueados,Entrenada0,máximo,cristales cero,cancelación,foco/trap y respuesta perdida antes/después de aplicar con mismo ID. Cinco mejoras confirmadas por seis envíos y recursos separados al cambiar personaje. Cero violaciones axe,sin overflow,14PNG revisados por muestra y CI ampliado. Baseline idéntico y CI09verde. Sin nuevas dependencias,migración ni activación de raíz.

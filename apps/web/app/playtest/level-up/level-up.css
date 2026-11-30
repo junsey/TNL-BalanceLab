@@ -1,0 +1,168 @@
+.pt-crystal-balances {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 24px 0;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--bg);
+  padding: 12px 0;
+}
+.pt-crystal-balances > div {
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  display: grid;
+  gap: 6px;
+}
+.pt-crystal-balances span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.pt-crystal-balances strong {
+  font-size: 1.6rem;
+  color: var(--cyan);
+}
+.pt-upgrade-section {
+  margin: 20px 0;
+}
+.pt-upgrade-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+  min-width: 0;
+}
+.pt-upgrade-row h3 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.pt-upgrade-row p {
+  margin: 6px 0;
+  font-size: 14px;
+}
+.pt-last-upgrade {
+  margin: 24px 0;
+}
+.combat-dialog.pt-upgrade-dialog {
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+}
+.pt-upgrade-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.pt-upgrade-dialog .pane-head {
+  flex: none;
+  align-items: start;
+  gap: 12px;
+}
+.pt-upgrade-dialog h2 {
+  font-size: 1.2rem;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.pt-upgrade-dialog .dialog-body {
+  min-height: 0;
+  flex: 1;
+  padding: 20px;
+  max-height: calc(100dvh - 130px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.pt-upgrade-dialog button {
+  min-width: 44px;
+  min-height: 44px;
+}
+.pt-upgrade-dialog .pt-actions {
+  justify-content: space-between;
+}
+.pt-upgrade-dialog .pt-modal-primary {
+  background: var(--cyan);
+  color: #092324;
+  font-weight: 700;
+}
+.pt-crystal-picker {
+  display: grid;
+  gap: 10px;
+  margin: 20px 0;
+}
+.pt-crystal-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px 28px 44px;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.pt-crystal-row > div {
+  display: grid;
+  gap: 5px;
+}
+.pt-crystal-row span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.pt-crystal-row output {
+  text-align: center;
+  font-weight: 700;
+}
+.pt-dice-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+  gap: 10px;
+  margin: 20px 0;
+}
+.pt-dice-results > div {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid #477777;
+  border-radius: 8px;
+  text-align: center;
+  background: #13303b;
+}
+.pt-dice-results span,
+.pt-dice-results small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.pt-dice-results strong {
+  font-size: 2rem;
+  color: var(--cyan);
+}
+.pt-upgrade-dialog summary {
+  min-height: 44px;
+  padding: 10px 0;
+  cursor: pointer;
+}
+@media (max-width: 650px) {
+  .pt-crystal-balances {
+    gap: 6px;
+  }
+  .pt-crystal-balances > div {
+    padding: 10px;
+  }
+  .pt-crystal-balances span {
+    font-size: 12px;
+  }
+  .pt-upgrade-row {
+    gap: 12px;
+    align-items: start;
+  }
+  .pt-upgrade-row button {
+    padding: 10px 12px;
+  }
+  .pt-upgrade-dialog .dialog-body {
+    padding: 16px;
+  }
+  .pt-crystal-row {
+    gap: 6px;
+    grid-template-columns: minmax(0, 1fr) 44px 24px 44px;
+  }
+}

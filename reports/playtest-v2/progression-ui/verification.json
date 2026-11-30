@@ -1,0 +1,37 @@
+{
+  "checks": [
+    {
+      "width": 1440,
+      "improvePosts": 6,
+      "confirmedImprovements": 5,
+      "recoveryAttempts": 2,
+      "recoveryIdsUnique": 1,
+      "focusTrap": true,
+      "returnFocus": true,
+      "overflow": false,
+      "finalCrystalBalance": {
+        "small": 7,
+        "medium": 0,
+        "large": 2
+      },
+      "fixtureNote": "Medianos/grandes, Entrenada0 y valores cerca del tope solo en fixture aislado; ningún préstamo o recompensa de producción."
+    },
+    {
+      "width": 390,
+      "improvePosts": 6,
+      "confirmedImprovements": 5,
+      "recoveryAttempts": 2,
+      "recoveryIdsUnique": 1,
+      "focusTrap": true,
+      "returnFocus": true,
+      "overflow": false,
+      "finalCrystalBalance": {
+        "small": 7,
+        "medium": 0,
+        "large": 2
+      },
+      "fixtureNote": "Medianos/grandes, Entrenada0 y valores cerca del tope solo en fixture aislado; ningún préstamo o recompensa de producción."
+    }
+  ],
+  "errors": []
+}

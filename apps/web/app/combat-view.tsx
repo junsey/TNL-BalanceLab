@@ -1457,29 +1457,69 @@ export function CombatDialog({
   onClose,
   children,
   className = "",
+  canClose = true,
+  initialFocusTitle = false,
 }: {
   title: string;
   onClose: () => void;
   children: React.ReactNode;
   className?: string;
+  canClose?: boolean;
+  initialFocusTitle?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
-    ref.current?.showModal();
-  }, []);
+    const dialog = ref.current,
+      previous = document.activeElement as HTMLElement | null;
+    dialog?.showModal();
+    if (initialFocusTitle) dialog?.querySelector("h2")?.focus();
+    return () => {
+      if (initialFocusTitle) {
+        dialog?.close();
+        if (previous?.isConnected) previous.focus();
+      }
+    };
+  }, [initialFocusTitle]);
   return (
     <dialog
       ref={ref}
       className={"combat-dialog " + className}
       aria-label={title}
+      onKeyDown={(event) => {
+        if (!initialFocusTitle || event.key !== "Tab") return;
+        const controls = Array.from(
+          ref.current?.querySelectorAll<HTMLElement>(
+            'button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),textarea:not(:disabled),summary,[tabindex]:not([tabindex="-1"])',
+          ) ?? [],
+        ).filter((el) => el.getClientRects().length > 0);
+        const first = controls[0],
+          last = controls.at(-1),
+          active = document.activeElement;
+        if (!first) {
+          event.preventDefault();
+          ref.current?.querySelector("h2")?.focus();
+        } else if (
+          event.shiftKey &&
+          (active === first || !controls.includes(active as HTMLElement))
+        ) {
+          event.preventDefault();
+          last?.focus();
+        } else if (
+          !event.shiftKey &&
+          (active === last || !controls.includes(active as HTMLElement))
+        ) {
+          event.preventDefault();
+          first.focus();
+        }
+      }}
       onCancel={(event) => {
         event.preventDefault();
-        onClose();
+        if (canClose) onClose();
       }}
     >
       <header className="pane-head">
-        <h2>{title}</h2>
-        <button type="button" onClick={onClose}>
+        <h2 tabIndex={initialFocusTitle ? -1 : undefined}>{title}</h2>
+        <button type="button" disabled={!canClose} onClick={onClose}>
           Cerrar
         </button>
       </header>

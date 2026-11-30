@@ -4,6 +4,9 @@ import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import {
   improveCurrentCharacter,
+  currentImprovementTarget,
+  currentImprovementSelectionView,
+  currentImprovementResultView,
   type ProgressionCharacter,
   type ImprovementSelection,
 } from "../src/current-progression.ts";
@@ -17,6 +20,108 @@ import {
   playtestProfile,
 } from "../src/playtest-profile.ts";
 import { generateCurrentCharacter } from "../src/current-creation.ts";
+
+test("Level Up: vista previa valida saldo, rango efectivo, pequeños bloqueados y medianos útiles en25–29", () => {
+  const c = character();
+  c.skills[0]!.training = 98;
+  const p = currentImprovementSelectionView(c, "skill", "general", {
+    small: 2,
+    medium: 0,
+    large: 0,
+  });
+  assert.ok(p.canConfirm);
+  assert.equal(p.rawMaximum, 8);
+  assert.equal(p.effectiveMinimum, 2);
+  assert.equal(p.effectiveMaximum, 2);
+  assert.ok(p.overflowPossible);
+  const attr = currentImprovementSelectionView(c, "attribute", "strength", {
+    small: 0,
+    medium: 2,
+    large: 1,
+  });
+  assert.ok(attr.canConfirm);
+  assert.equal(attr.canAdd.small, false);
+  assert.ok(attr.mayCross25);
+  assert.equal(attr.target.threshold, 5);
+  c.attributes.strength = 29;
+  const last = currentImprovementSelectionView(c, "attribute", "strength", {
+    small: 0,
+    medium: 1,
+    large: 0,
+  });
+  assert.ok(last.canConfirm);
+  assert.equal(last.target.threshold, 8);
+  assert.equal(last.canAdd.medium, false);
+  assert.equal(last.canAdd.large, false);
+  c.attributes.strength = 30;
+  assert.ok(currentImprovementTarget(c, "attribute", "strength").reason);
+  assert.equal(
+    currentImprovementSelectionView(c, "skill", "general", {
+      small: 11,
+      medium: 0,
+      large: 0,
+    }).canConfirm,
+    false,
+  );
+  c.skills[0]!.training = 0;
+  c.skills[0]!.trained = true;
+  assert.match(
+    currentImprovementTarget(c, "skill", "general").reason,
+    /Aprendizaje pendiente/,
+  );
+});
+test("Level Up: resultado reconstruye antes/después, excedente y cambios de reservas sin otra tirada", () => {
+  const c = character();
+  c.skills[0]!.training = 98;
+  const r = currentImprovementResultView(
+    improveCurrentCharacter(
+      c,
+      {
+        kind: "skill",
+        targetId: "general",
+        crystals: { small: 2, medium: 0, large: 0 },
+      },
+      exactSeed([4, 4], [1, 4]),
+    ),
+  );
+  assert.equal(r.total, 5);
+  assert.equal(r.applied, 2);
+  assert.equal(r.excess, 3);
+  assert.equal(r.targetBefore.capacity, 148);
+  assert.equal(r.targetAfter.capacity, 150);
+  assert.deepEqual(r.reservesChanged, []);
+  const a = currentImprovementResultView(
+    improveCurrentCharacter(
+      c,
+      {
+        kind: "attribute",
+        targetId: "strength",
+        crystals: { small: 0, medium: 2, large: 1 },
+      },
+      exactSeed([8, 8, 12], [5, 7, 8]),
+    ),
+  );
+  assert.deepEqual(
+    a.rolls.map((d) => d.increment),
+    [1, 0, 1],
+  );
+  assert.equal(a.targetBefore.bonus, 50);
+  assert.equal(a.targetAfter.bonus, 54);
+  assert.deepEqual(a.reservesChanged, [
+    { key: "healthMax", before: 50, after: 52 },
+  ]);
+  assert.equal(a.skillsChanged[0]!.before, 148);
+  assert.equal(a.skillsChanged[0]!.after, 152);
+  assert.throws(() =>
+    currentImprovementResultView({ ...r, progressionVersion: "unknown" }),
+  );
+  assert.throws(() =>
+    currentImprovementResultView({
+      ...r,
+      rolls: [{ ...r.rolls[0], result: 12 }, r.rolls[1]],
+    }),
+  );
+});
 import { currentCreationCatalogData as catalog } from "../../fixtures/src/current-creation-catalog.ts";
 
 function character(): ProgressionCharacter {

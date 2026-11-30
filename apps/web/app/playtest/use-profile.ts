@@ -114,7 +114,11 @@ export function usePlaytestProfile() {
           /* Keep exactly the same request/ID until its result can be recovered. */
         }
         setError(
-          e instanceof Error ? e.message : "No se pudo confirmar el guardado",
+          e instanceof TypeError
+            ? "Se interrumpió la conexión. Consultá el guardado pendiente."
+            : e instanceof Error
+              ? e.message
+              : "No se pudo confirmar el guardado",
         );
       } finally {
         setBusy(false);
