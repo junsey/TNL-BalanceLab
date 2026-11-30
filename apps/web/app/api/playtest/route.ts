@@ -6,6 +6,10 @@ import {
   sameOrigin,
 } from "../../../lib/session";
 import { transactPlaytest } from "../../../lib/playtest-store";
+import {
+  playtestStorageFailure,
+  playtestStorageDiagnostic,
+} from "../../../lib/playtest-storage-failure";
 import { currentCreationCatalogData } from "../../../../../packages/fixtures/src/current-creation-catalog.ts";
 import { playtestEquipmentCatalog } from "../../../../../packages/fixtures/src/playtest-equipment.ts";
 import {
@@ -61,10 +65,10 @@ const command = z.discriminatedUnion("action", [
     expectedRevision: z.number().int().positive().safe(),
   }),
 ]);
-function failure(error: unknown) {
-  if (error instanceof PlaytestConflict)
+function failure(error: unknown, writing: boolean) {
+  if (writing && error instanceof PlaytestConflict)
     return Response.json({ error: error.message }, { status: 409 });
-  if (error instanceof z.ZodError || error instanceof RangeError)
+  if (writing && (error instanceof z.ZodError || error instanceof RangeError))
     return Response.json(
       {
         error:
@@ -74,15 +78,9 @@ function failure(error: unknown) {
     );
   console.error(
     "Playtest storage unavailable",
-    error instanceof Error ? error.name : "unknown",
+    playtestStorageDiagnostic(error),
   );
-  return Response.json(
-    {
-      error:
-        "No se pudo confirmar el guardado. Recargá el estado antes de reintentar.",
-    },
-    { status: 503 },
-  );
+  return Response.json(playtestStorageFailure(error, writing), { status: 503 });
 }
 export async function GET() {
   const session = await currentSession();
@@ -132,7 +130,7 @@ export async function GET() {
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch (error) {
-    return failure(error);
+    return failure(error, false);
   }
 }
 export async function POST(request: Request) {
@@ -219,6 +217,6 @@ export async function POST(request: Request) {
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch (error) {
-    return failure(error);
+    return failure(error, true);
   }
 }
