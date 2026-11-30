@@ -1,0 +1,28 @@
+{
+  "checks": [
+    {
+      "width": 1440,
+      "empty": true,
+      "active": true,
+      "retryWithoutFakeEmpty": true,
+      "persistentSelection": true,
+      "activeEncounterBlockAndAbandon": true,
+      "advancedModes": 6,
+      "axeViolations": 0,
+      "overflow": false
+    },
+    {
+      "width": 390,
+      "empty": true,
+      "active": true,
+      "retryWithoutFakeEmpty": true,
+      "persistentSelection": true,
+      "activeEncounterBlockAndAbandon": true,
+      "advancedModes": 6,
+      "axeViolations": 0,
+      "overflow": false
+    }
+  ],
+  "errors": [],
+  "scope": "UI aislada con fixtures/API interceptada. Propiedad y persistencia SQL se verifican en test:web. Portal público aún detrás de flag."
+}

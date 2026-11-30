@@ -47,6 +47,19 @@ export async function testPlaytestStorage(
     });
   }
   assert.equal((await fetch(url)).status, 401);
+  for (const path of [
+    "/playtest",
+    "/playtest/characters",
+    "/playtest/character",
+    "/playtest/equipment",
+    "/playtest/shop",
+    "/advanced",
+  ])
+    assert.equal(
+      (await fetch(origin + path, { redirect: "manual" })).status,
+      307,
+      "Private page must require a session: " + path,
+    );
   const first = await login(),
     second = await login();
   const a = await get(first),
@@ -196,12 +209,18 @@ export async function testPlaytestStorage(
     medium: 0,
     large: 0,
   });
-  const selected = await post(first, {
+  const selectRequest = {
     action: "select",
+    operationId: randomUUID(),
     characterId: char.id,
     expectedRevision: saved.revision,
-  });
-  assert.equal(selected.status, 200);
+  };
+  const selected = await Promise.all([
+    post(first, selectRequest),
+    post(first, selectRequest),
+  ]);
+  for (const response of selected) assert.equal(response.status, 200);
+  assert.deepEqual(await selected[0]!.json(), await selected[1]!.json());
   assert.equal((await get(first)).activeCharacterId, char.id);
   await testPlaytestEncountersHttp({ first, second, sql, get, post });
   const logout = await fetch(origin + "/api/session", {

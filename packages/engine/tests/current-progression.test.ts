@@ -13,6 +13,7 @@ import {
   confirmPlaytestCreation,
   improvePlaytestCharacter,
   selectPlaytestCharacter,
+  selectPlaytestCharacterOperation,
   playtestProfile,
 } from "../src/playtest-profile.ts";
 import { generateCurrentCharacter } from "../src/current-creation.ts";
@@ -296,6 +297,17 @@ test("Perfil privado: concesión inicial única, mejoras idempotentes, revisione
   assert.deepEqual(p.characters[1], untouched);
   selectPlaytestCharacter(p, context.characterId, p.revision);
   assert.equal(p.activeCharacterId, context.characterId);
+  const selection = {
+    operationId: randomUUID(),
+    characterId: secondId,
+    expectedRevision: p.revision,
+  };
+  const selected = selectPlaytestCharacterOperation(p, selection, now);
+  assert.deepEqual(
+    selectPlaytestCharacterOperation(p, selection, now),
+    selected,
+  );
+  assert.equal(p.activeCharacterId, secondId);
   const restored = playtestProfile.parse(JSON.parse(JSON.stringify(p)));
   assert.deepEqual(restored, p);
   p.activeEncounterId = randomUUID();

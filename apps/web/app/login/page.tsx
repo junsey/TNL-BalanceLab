@@ -6,7 +6,7 @@ export default async function Login({
 }: {
   searchParams: Promise<{ error?: string }>;
 }) {
-  if (await currentSession()) redirect("/");
+  if ((await currentSession())?.profileId) redirect("/");
   const { error } = await searchParams;
   const errorMessage =
     error === "SESSION_SECRET"

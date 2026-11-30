@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { testPlaytestStorage } from "./test-playtest-storage.ts";
 import { spawn } from "node:child_process";
-import { randomBytes, randomUUID, scryptSync } from "node:crypto";
+import { randomBytes, randomUUID, scryptSync, createHmac } from "node:crypto";
 import { readFile, readdir } from "node:fs/promises";
 import { createServer } from "node:net";
 import { setTimeout } from "node:timers/promises";
@@ -66,6 +66,7 @@ const sql = postgres(database, { max: 1 });
 const port = await openPort();
 const origin = "http://127.0.0.1:" + port;
 const password = randomBytes(24).toString("hex");
+const sessionSecret = randomBytes(32).toString("hex");
 const salt = randomBytes(16);
 let app: ReturnType<typeof spawn> | undefined;
 let serverLogs = "";
@@ -91,7 +92,7 @@ try {
         ...process.env,
         DATABASE_URL: database,
         APP_ORIGIN: origin,
-        SESSION_SECRET: randomBytes(32).toString("hex"),
+        SESSION_SECRET: sessionSecret,
         SHARED_PASSWORD_HASH:
           "scrypt$" +
           salt.toString("hex") +
@@ -116,6 +117,33 @@ try {
   }
   assert.ok(ready, "Servidor de pruebas no disponible");
   const route = origin + "/api/records";
+  const oldBody = Buffer.from(
+    JSON.stringify({
+      alias: "Sesión histórica",
+      expiry: Math.floor(Date.now() / 1000) + 3600,
+      nonce: randomBytes(16).toString("base64url"),
+    }),
+  ).toString("base64url");
+  const oldCookie =
+    "tnl_session=" +
+    oldBody +
+    "." +
+    createHmac("sha256", sessionSecret).update(oldBody).digest("base64url");
+  assert.equal(
+    (
+      await fetch(origin + "/login", {
+        redirect: "manual",
+        headers: { Cookie: oldCookie },
+      })
+    ).status,
+    200,
+    "Legacy session must be able to sign in again without a redirect loop",
+  );
+  assert.equal(
+    (await fetch(origin + "/api/playtest", { headers: { Cookie: oldCookie } }))
+      .status,
+    401,
+  );
   assert.equal((await fetch(route + "?kind=scenario")).status, 401);
   assert.equal((await fetch(route, { method: "POST" })).status, 401);
   assert.equal((await fetch(origin + "/", { redirect: "manual" })).status, 307);

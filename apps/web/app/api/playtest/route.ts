@@ -37,6 +37,7 @@ import {
   selectPlaytestCharacter,
   PlaytestConflict,
   playtestCharacterView,
+  selectPlaytestCharacterOperation,
 } from "../../../../../packages/engine/src/playtest-profile.ts";
 
 const command = z.discriminatedUnion("action", [
@@ -55,6 +56,7 @@ const command = z.discriminatedUnion("action", [
   }),
   z.strictObject({
     action: z.literal("select"),
+    operationId: z.uuid().optional(),
     characterId: z.uuid(),
     expectedRevision: z.number().int().positive().safe(),
   }),
@@ -192,6 +194,16 @@ export async function POST(request: Request) {
         return actPlaytestEncounter(profile, action.request, now);
       if (action.action === "abandon")
         return abandonPlaytestEncounter(profile, action.request, now);
+      if (action.operationId)
+        return selectPlaytestCharacterOperation(
+          profile,
+          {
+            operationId: action.operationId,
+            characterId: action.characterId,
+            expectedRevision: action.expectedRevision,
+          },
+          now,
+        );
       selectPlaytestCharacter(
         profile,
         action.characterId,

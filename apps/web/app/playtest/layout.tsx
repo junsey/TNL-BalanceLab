@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { currentSession } from "../../lib/session";
-import "./playtest.css";
+import { PlaytestShell } from "./shell";
 export default async function PlaytestLayout({
   children,
 }: {
@@ -9,20 +9,5 @@ export default async function PlaytestLayout({
 }) {
   const session = await currentSession();
   if (!session?.profileId) redirect("/login");
-  return (
-    <div className="playtest-shell">
-      <a className="pt-skip" href="#playtest-main">
-        Saltar al contenido
-      </a>
-      <header className="pt-top">
-        <a href="/" className="pt-brand">
-          THE NIGHT LAND <span>PLAYTEST</span>
-        </a>
-        <span>{session.alias}</span>
-      </header>
-      <main id="playtest-main" tabIndex={-1}>
-        {children}
-      </main>
-    </div>
-  );
+  return <PlaytestShell alias={session.alias}>{children}</PlaytestShell>;
 }

@@ -49,6 +49,7 @@ export function usePlaytestProfile() {
     }
     const next = (await response.json()) as PlaytestData;
     owner.current = next.profile.id;
+    setError("");
     setData(next);
     let draft = pendingRef.current;
     if (!draft)

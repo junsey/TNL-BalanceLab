@@ -19,7 +19,7 @@ export default function ShopPage() {
   const detail = state.data?.catalog.find((i) => i.id === selected);
   return (
     <>
-      <a className="pt-back" href="/">
+      <a className="pt-back" href="/playtest">
         ← Volver a Home
       </a>
       <div className="pt-page-heading">

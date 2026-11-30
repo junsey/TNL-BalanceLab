@@ -226,10 +226,12 @@ export function Lab({
   alias,
   shared,
   initialMode = "auto",
+  homeHref,
 }: {
   alias: string;
   shared: boolean;
   initialMode?: "auto" | "creation";
+  homeHref?: string;
 }) {
   const playerProfiles = usePlayerProfiles(shared);
   const createdEntry = playerProfiles.explicit
@@ -243,6 +245,7 @@ export function Lab({
   const [freshColiseum, setFreshColiseum] = useState(false);
   const [creationUnsaved, setCreationUnsaved] = useState(false),
     [leavingCreation, setLeavingCreation] = useState<Mode | null>(null);
+  const [leavingHome, setLeavingHome] = useState(false);
   const [session, setSession] = useState(() =>
     newSession("vigilia-01", maps[0].id),
   );
@@ -884,6 +887,24 @@ export function Lab({
       }
     >
       <header className="mast">
+        {homeHref && (
+          <a
+            href={homeHref}
+            onClick={(event) => {
+              if (
+                ((mode === "auto" || mode === "manual") &&
+                  !session.state.outcome &&
+                  session.events.length > 0) ||
+                mode === "coliseum"
+              ) {
+                event.preventDefault();
+                setLeavingHome(true);
+              }
+            }}
+          >
+            ← Volver a Home
+          </a>
+        )}
         <div className="brand-icon" aria-hidden="true">
           <span />
         </div>
@@ -1617,6 +1638,23 @@ export function Lab({
             ) : null}
           </section>
         </>
+      )}
+      {leavingHome && homeHref && (
+        <CombatDialog
+          title="Salir del ensayo avanzado"
+          onClose={() => setLeavingHome(false)}
+        >
+          <p>
+            El ensayo avanzado se conserva en este navegador. Volver a Home no
+            modifica tu personaje Playtest ni cierra su encuentro privado.
+          </p>
+          <button onClick={() => setLeavingHome(false)}>
+            Seguir en Avanzado
+          </button>
+          <button onClick={() => window.location.assign(homeHref)}>
+            Volver a Home
+          </button>
+        </CombatDialog>
       )}
       {leavingCreation && (
         <CombatDialog

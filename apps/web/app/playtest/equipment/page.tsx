@@ -54,7 +54,7 @@ export default function EquipmentPage() {
   );
   return (
     <>
-      <a className="pt-back" href="/">
+      <a className="pt-back" href="/playtest">
         ← Volver a Home
       </a>
       <div className="pt-page-heading">

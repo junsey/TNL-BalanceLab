@@ -9,6 +9,9 @@ import {
   currentCalculationVersion,
   currentEngineVersion,
   deriveHumanReserves,
+  attributeBonus,
+  skillCapacity,
+  capacityThresholds,
 } from "./current-rules.ts";
 import {
   exportCurrentCreation,
@@ -78,7 +81,13 @@ export const improvementRequest = improvementSelection.extend({
 export const playtestOperation = z.strictObject({
   id,
   characterId: id,
-  kind: z.enum(["creation", "improvement", "encounter", "equipment"]),
+  kind: z.enum([
+    "creation",
+    "improvement",
+    "encounter",
+    "equipment",
+    "selection",
+  ]),
   requestHash: z.string().length(64),
   seed: z.string().min(1),
   result: z.json(),
@@ -380,6 +389,21 @@ export function playtestCharacterView(character: OwnedPlaytestCharacter) {
   const max = deriveHumanReserves(character.progression.attributes);
   return {
     ...character,
+    bonuses: Object.fromEntries(
+      Object.entries(character.progression.attributes).map(([key, value]) => [
+        key,
+        attributeBonus(value),
+      ]),
+    ),
+    skills: character.progression.skills.map((skill) => ({
+      ...skill,
+      ...capacityThresholds(
+        skillCapacity(
+          character.progression.attributes[skill.attribute],
+          skill.training,
+        ),
+      ),
+    })),
     resources: {
       health: max.healthMax,
       mentalHealth: max.mentalHealthMax,
@@ -387,4 +411,39 @@ export function playtestCharacterView(character: OwnedPlaytestCharacter) {
       ...max,
     },
   };
+}
+export function selectPlaytestCharacterOperation(
+  profile: PlaytestProfile,
+  request: {
+    operationId: string;
+    characterId: string;
+    expectedRevision: number;
+  },
+  now: string,
+) {
+  const parsed = z
+      .strictObject({
+        operationId: id,
+        characterId: id,
+        expectedRevision: revision,
+      })
+      .parse(request),
+    hash = stateHash({ operationKind: "select", ...parsed });
+  const prior = retryPlaytestOperation(profile, parsed.operationId, hash);
+  if (prior) return prior;
+  selectPlaytestCharacter(profile, parsed.characterId, parsed.expectedRevision);
+  const operation = playtestOperation.parse({
+    id: parsed.operationId,
+    characterId: parsed.characterId,
+    kind: "selection",
+    requestHash: hash,
+    seed: "no-rng",
+    createdAt: now,
+    result: {
+      activeCharacterId: profile.activeCharacterId,
+      revision: profile.revision,
+    },
+  });
+  profile.operations.push(operation);
+  return operation;
 }

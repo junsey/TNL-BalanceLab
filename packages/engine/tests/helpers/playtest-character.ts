@@ -16,14 +16,14 @@ import {
 } from "../../src/playtest-equipment.ts";
 import { playtestEquipmentCatalog } from "../../../fixtures/src/playtest-equipment.ts";
 const now = "2026-11-29T14:00:00.000Z";
-export function watchmanPlaytestFixture() {
+export function watchmanPlaytestFixture(name = "Watchman de ensayo") {
   const origin = catalog.socialOrigins.find(
     (o) =>
       o.archetypeTableId === "augyre_siege_arquetipos_de_veteranos_de_la_tower",
   )!;
   let input = currentCreationInputSchema.parse({
     seed: "playtest-watchman-fixture",
-    name: "Watchman de ensayo",
+    name,
     mode: "manual",
     sex: "male",
     cityId: origin.cityId,

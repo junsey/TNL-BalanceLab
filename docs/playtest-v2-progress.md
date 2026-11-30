@@ -25,8 +25,8 @@ Verificación local: lint, format:check, typecheck,155/155tests, build, test:web
 |04|Catálogos, creación y cristales iniciales|`03df8e9`; remoto verificado, árbol limpio al entregar, CI46299895414 verde|
 |05|Persistencia y mejoras atómicas|`09d3d37`; remoto verificado, árbol limpio al entregar, CI46300801413 verde|
 |06|Lifecycle, mapa y Coliseo cinco niveles|`52cb040`; remoto verificado, árbol limpio al entregar, CI46301529714 verde|
-|07|Equipamiento y tienda solo lectura|Verificación local completa; commit de esta entrega, CI remoto a verificar|
-|08|Home y acceso Avanzado|Pendiente|
+|07|Equipamiento y tienda solo lectura|`33fa4b7`; remoto verificado, árbol limpio al entregar, CI46302619460 verde|
+|08|Home y acceso Avanzado|Verificación local completa; commit de esta entrega, CI remoto a verificar|
 |09|Wizard básico|Pendiente|
 |10|Mejoras y diálogo de resultados|Pendiente|
 |11|Combate tres columnas y selector Coliseo|Pendiente|
@@ -83,3 +83,9 @@ Verificación:4 pruebas específicas,191/191 totales; lint, formato, types y bui
 Catálogo único de modelos/posesiones con precio null; clasificación idempotente de Diskos ya poseído, equipo persistente por instancias/ranuras y sin concesiones automáticas. Rutas privadas de Equipamiento y Tienda, detalle de modelos/pendientes, filtros/búsqueda y gestión de manos validada por motor. Borrador de guardado conserva el mismo ID tras pérdida de respuesta/reload y consulta resultado autorizado antes de continuar. No habilita compras ni cambia la entrada pública. Detalles y fronteras en [playtest-v2-equipment.md](playtest-v2-equipment.md).
 
 Verificación:4 pruebas nuevas,195/195 totales; lint, formato, types, build y test:web correctos. HTTP incluye equipo concurrente/idempotente, propiedad, reload, bloqueo durante combate y rechazo de compra sin cambios. UI1440/390correcta con cero violaciones axe, sin overflow, filtros/detalle/equipar/desequipar, narrativa no equipable y pérdidas de respuesta antes/después de guardar, conservando ID a través de reload. Cuatro capturas revisadas, reporte separado y nuevo check en CI. Baseline exacto; CI06terminó verde. Sin migración nueva, dependencias ni cambios de cifras en catálogos anteriores.
+
+## Etapa08: Home centrada en personaje y Avanzado
+
+Home privada en `/playtest`; raíz detrás del flag hasta12. Estados vacío/activo/error, saldos reales y ficha derivada por motor; selección privada idempotente y navegación de gestión. Banner de encuentro activo, bloqueos y abandono confirmado. Avanzado monta el mismo Lab con seis modos y protección al volver. Sesiones anteriores pueden reingresar sin loop. Estado progresivo de las pantallas09–11 explícito, sin publicar Home incompleta como default. Detalles en [playtest-v2-home.md](playtest-v2-home.md).
+
+Verificación:195/195 pruebas, lint, formato, types, build y test:web correctos; HTTP incluye permisos de páginas, sesión histórica, selección concurrente e idempotente. UI1440/390con vacío/activo/error, ficha, cambio/reload, encuentro/abandono y seis modos avanzados; cero violaciones axe y sin overflow. Capturas nuevas revisadas y CI ampliado; regresión Equipamiento/Tienda correcta, PNG históricos conservados. Baseline exacto y CI07verde. No se activó la raíz ni se modificó producción.
