@@ -322,7 +322,6 @@ export function BasicCreateWizard() {
                       .map((c) => ({
                         id: c.id,
                         label: c.label,
-                        description: c.description,
                       }))}
                     value={draft.input.cityId}
                     onChange={(cityId) => route({ cityId })}
