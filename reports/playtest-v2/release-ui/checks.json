@@ -1,0 +1,41 @@
+{
+  "checks": [
+    {
+      "width": 1440,
+      "zoomEquivalent": 1,
+      "rootHome": true,
+      "startPosts": 2,
+      "doubleClickUnique": true,
+      "errorRetained": true,
+      "abandon": "abandoned",
+      "defeat": "incapacitated",
+      "unlockedLevels": [],
+      "axe": 0
+    },
+    {
+      "width": 390,
+      "zoomEquivalent": 1,
+      "rootHome": true,
+      "startPosts": 2,
+      "doubleClickUnique": true,
+      "errorRetained": true,
+      "abandon": "abandoned",
+      "defeat": "incapacitated",
+      "unlockedLevels": [],
+      "axe": 0
+    },
+    {
+      "width": 720,
+      "zoomEquivalent": 2,
+      "rootHome": true,
+      "startPosts": 2,
+      "doubleClickUnique": true,
+      "errorRetained": true,
+      "abandon": "abandoned",
+      "defeat": "incapacitated",
+      "unlockedLevels": [],
+      "axe": 0
+    }
+  ],
+  "errors": []
+}

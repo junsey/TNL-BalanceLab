@@ -1,6 +1,12 @@
 "use client";
 import { useState } from "react";
-export function PlaytestHeader({ alias }: { alias: string }) {
+export function PlaytestHeader({
+  alias,
+  homeHref = "/playtest",
+}: {
+  alias: string;
+  homeHref?: string;
+}) {
   const [error, setError] = useState("");
   async function logout() {
     try {
@@ -14,7 +20,7 @@ export function PlaytestHeader({ alias }: { alias: string }) {
   return (
     <>
       <header className="pt-top">
-        <a href="/playtest" className="pt-brand">
+        <a href={homeHref} className="pt-brand">
           THE NIGHT LAND RPG <span>PLAYTEST</span>
         </a>
         <nav aria-label="Cuenta y herramientas">

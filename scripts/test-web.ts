@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { testPlaytestStorage } from "./test-playtest-storage.ts";
 import { spawn } from "node:child_process";
 import { randomBytes, randomUUID, scryptSync, createHmac } from "node:crypto";
-import { readFile, readdir } from "node:fs/promises";
+import { applyDatabaseMigrations } from "./lib/database-migrations.ts";
 import { createServer } from "node:net";
 import { setTimeout } from "node:timers/promises";
 import { PGlite } from "@electric-sql/pglite";
@@ -71,10 +71,37 @@ const salt = randomBytes(16);
 let app: ReturnType<typeof spawn> | undefined;
 let serverLogs = "";
 try {
-  for (const filename of (await readdir("db/migrations")).sort()) {
-    if (filename.endsWith(".sql"))
-      await sql.unsafe(await readFile("db/migrations/" + filename, "utf8"));
-  }
+  await applyDatabaseMigrations(database);
+  await applyDatabaseMigrations(database);
+  const migration = spawn(process.execPath, ["../../scripts/migrate.ts"], {
+    cwd: "apps/web",
+    env: {
+      ...process.env,
+      DATABASE_URL: database,
+      DATABASE_URL_UNPOOLED: database,
+    },
+    windowsHide: true,
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  let migrationOutput = "";
+  for (const stream of [migration.stdout, migration.stderr])
+    stream.on("data", (data) => {
+      migrationOutput += String(data);
+    });
+  const migrationExit = await new Promise<number | null>((resolve, reject) => {
+    migration.once("error", reject);
+    migration.once("exit", resolve);
+  });
+  assert.equal(
+    migrationExit,
+    0,
+    "Deployment migrations must work from apps/web",
+  );
+  assert.ok(migrationOutput.includes("005_playtest_profiles.sql"));
+  assert.ok(
+    !migrationOutput.includes(database),
+    "Migration output must not contain credentials",
+  );
   await sql.end();
   app = spawn(
     process.execPath,
@@ -91,6 +118,7 @@ try {
       env: {
         ...process.env,
         DATABASE_URL: database,
+        PLAYTEST_PORTAL_ENABLED: "1",
         APP_ORIGIN: origin,
         SESSION_SECRET: sessionSecret,
         SHARED_PASSWORD_HASH:

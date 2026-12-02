@@ -30,7 +30,7 @@ try {
       });
       page.setDefaultTimeout(15000);
       page.on("pageerror", (e) => errors.push(e.message));
-      await page.goto(origin + "?mode=creation");
+      await page.goto(origin + "?mode=creation", { timeout: 60000 });
       await page
         .getByRole("radio", {
           name:

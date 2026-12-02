@@ -11,7 +11,7 @@
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json && npm run build:web",
-    "build:web": "next build apps/web --webpack",
+    "build:web": "npm run build --workspace @tnl/web",
     "dev": "next dev apps/web --webpack --hostname 127.0.0.1",
     "start": "next start apps/web",
     "typecheck": "tsc --noEmit && tsc -p apps/web/tsconfig.json --incremental false",
@@ -47,7 +47,8 @@
     "test:playtest-home-ui": "node scripts/test-playtest-home-ui.ts",
     "test:playtest-creation-ui": "node scripts/test-playtest-creation-ui.ts",
     "test:playtest-progression-ui": "node scripts/test-playtest-progression-ui.ts",
-    "test:playtest-combat-ui": "node scripts/test-playtest-combat-ui.ts"
+    "test:playtest-combat-ui": "node scripts/test-playtest-combat-ui.ts",
+    "test:playtest-release-ui": "node scripts/test-playtest-release-ui.ts"
   },
   "dependencies": {
     "@noble/hashes": "^2.4.0",

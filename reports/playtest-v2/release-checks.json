@@ -1,0 +1,70 @@
+{
+  "checkedOn": "2026-12-02",
+  "scope": "Playtest v2 priority plan stages 01-12; isolated local QA. Production authenticated release smoke not independently verified.",
+  "unitTests": { "passed": 205, "failed": 0 },
+  "checksPassed": [
+    "npm ci",
+    "npm run lint",
+    "npm run format:check",
+    "npm run typecheck",
+    "npm test",
+    "npm run audit:ai",
+    "npm run audit:integration",
+    "npm run build",
+    "npm run test:web",
+    "node scripts/capture-playtest-baseline.ts",
+    "test:ui",
+    "test:current-core-ui",
+    "test:secondary-ui",
+    "test:paired-ui",
+    "test:counter-ui",
+    "test:ai-ui",
+    "test:status-ui",
+    "test:creation-ui",
+    "test:wizard-shell-ui",
+    "test:creation-route-ui",
+    "test:creation-training-ui",
+    "test:creation-review-ui",
+    "test:creation-accessibility",
+    "test:profile-ui",
+    "test:playtest-home-ui",
+    "test:playtest-equipment-ui",
+    "test:playtest-creation-ui",
+    "test:playtest-progression-ui",
+    "test:playtest-combat-ui",
+    "test:playtest-release-ui"
+  ],
+  "database": {
+    "local": "isolated PGlite PostgreSQL protocol with production Next HTTP server",
+    "migrations": "001-005, transactional lock, repeated runs and CLI from apps/web verified",
+    "secretsPrinted": false,
+    "production": "Neon connected and migration005 applied by user; remaining migrations run through npm prebuild at deployment"
+  },
+  "baselineChanged": false,
+  "sources": "release-sources.json: eight modification timestamps match frozen baseline; checked 2026-11-30",
+  "ui": {
+    "viewportWidths": [1440, 1280, 900, 390],
+    "zoomEquivalent": "720x450 at device scale2 for 1440x900 at 200%",
+    "axeViolationsInCheckedStates": 0,
+    "releaseEvidence": "release-ui/checks.json",
+    "historicalArtifacts": "Older tracked screenshots retained; new release screenshots isolated"
+  },
+  "dependencies": {
+    "crossSpawn": "7.1.2; corrected Windows advisory",
+    "productionAuditVulnerabilities": 0,
+    "remainingDevAudit": "9 moderate findings in lint minimatch chain; maintenance outside runtime dependencies"
+  },
+  "activation": {
+    "home": "/",
+    "alias": "/playtest",
+    "lab": "/advanced",
+    "rollback": "PLAYTEST_PORTAL_ENABLED=0; no database deletion",
+    "remoteCI": "Check GitHub Actions for the release commit; local evidence does not assert a future result"
+  },
+  "designPending": [
+    "Coliseum levels4/5 composition and final balance",
+    "Canonical human Resistance; explicit bench4 used",
+    "Prices, purchases and rewards",
+    "Undefined source branches and missing consequence tables"
+  ]
+}

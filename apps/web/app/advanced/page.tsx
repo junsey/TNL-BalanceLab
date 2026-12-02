@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { currentSession, developmentAccess } from "../../lib/session";
 import { Lab } from "../lab";
+import { playtestPortalEnabled } from "../../lib/playtest-navigation";
 export default async function AdvancedPage({
   searchParams,
 }: {
@@ -14,7 +15,7 @@ export default async function AdvancedPage({
       alias={session.alias}
       shared={!developmentAccess()}
       initialMode={mode === "creation" ? "creation" : "auto"}
-      homeHref="/playtest"
+      homeHref={playtestPortalEnabled() ? "/" : "/playtest"}
     />
   );
 }

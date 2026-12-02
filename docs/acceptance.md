@@ -1,5 +1,9 @@
 # Aceptación v0
 
+## Entrega posterior de Playtest v2
+
+La matriz E01–E16vigente, evidencias, comandos, límites documentales y verificación real de despliegue están en [playtest-v2-release.md](playtest-v2-release.md). El portal agrega creación/progreso/equipo y encuentros privados sin cambiar los compromisos históricos siguientes. Home raíz y Avanzado tienen regresión separada; PostgreSQL se prepara en prebuild. Neon fue provisionado por el usuario y hubo ingreso al wizard; el smoke autenticado de la release final sigue a cargo del despliegue/QA, sin afirmar una prueba de producción inexistente.
+
 | Decisión | Estado | Evidencia o brecha |
 | --- | --- | --- |
 | D01 | Verificado en motor | T22 restaura Vigor y conserva Salud y equipo entre encuentros. |
@@ -9,7 +13,7 @@
 | D05 | Verificado localmente | Tablero manual, automático y lotes con el mismo motor. |
 | D06 | Verificado localmente | El perfil se edita y aplica desde Biblioteca. T24 conserva el resultado con y sin registro. |
 | D07 | Implementado | Formularios de equipo y criaturas, editor JSON, validación y resolución de referencias compartidas al aplicar a una copia. |
-| D08 | Pendiente en producción | Sesiones y PostgreSQL implementados. Falta provisionar y verificar Vercel y PostgreSQL gestionado. |
+| D08 | Infraestructura creada; QA final de producción pendiente | El usuario conectó Neon a Production y confirmó ingreso al wizard. Sesiones/SQL verificados localmente y en CI; falta el smoke autenticado del despliegue final. |
 | D09 | Verificado localmente | Revisiones, conflicto, restauración y alias en test:web. Concurrencia real configurada en CI. |
 | D10 | Verificado localmente | Tablero hexagonal, fichas y registro en el navegador. |
 | D11 | Verificado localmente | T11 y T39. El modo manual pausa antes del daño. |

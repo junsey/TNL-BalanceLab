@@ -17,7 +17,10 @@ export function PlaytestShell({
       <a className="pt-skip" href="#playtest-main">
         Saltar al contenido
       </a>
-      <PlaytestHeader alias={alias} />
+      <PlaytestHeader
+        alias={alias}
+        homeHref={playtestPortalEnabled() ? "/" : "/playtest"}
+      />
       <main id="playtest-main" tabIndex={-1}>
         {children}
       </main>

@@ -74,7 +74,9 @@ try {
     (data) => localStorage.setItem("tnl-tactical-session-v1", data),
     JSON.stringify(session),
   );
-  await p.goto(process.env.TNL_UI_URL ?? "http://127.0.0.1:3000");
+  await p.goto(
+    (process.env.TNL_UI_URL ?? "http://127.0.0.1:3000") + "/advanced",
+  );
   await p
     .getByRole("button", { name: "Comenzar combate", exact: true })
     .click();

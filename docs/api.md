@@ -1,5 +1,17 @@
 # API privada
 
+## Perfil Playtest
+
+`GET /api/playtest` exige sesión con `profileId` y devuelve exclusivamente el agregado propio, vistas derivadas de personajes, catálogo de equipo y cinco niveles. Respuesta `no-store`. Una sesión histórica sin ID debe reingresar. El servidor nunca determina propiedad por alias o ID enviado por el cliente.
+
+`POST /api/playtest` acepta JSON de hasta65536bytes, origen válido y los comandos cerrados `create`, `select`, `improve`, `equip`, `start`, `act` y `abandon`. Creación lleva receta nativa vigente; el servidor la regenera. Las mutaciones llevan `operationId` y revisión del agregado/personaje/encuentro correspondiente. Repetir la misma operación devuelve la confirmación original sin volver a tirar ni consumir. Cambiar su contenido con el mismo ID o usar revisión desactualizada devuelve409; entradas inválidas400. No existe endpoint de compra, recompensa, crédito de cristales ni carga de outcomes cliente.
+
+`start` valida tipo `random`/`coliseum`, nivel y desbloqueo, equipo y ausencia de otro encuentro. `act` acepta solo una acción legal del PJ propio. `abandon` exige `confirmed:true`; guardar/volver o leer no abandona. Crear/cambiar/mejorar/equipar durante combate se rechaza. La finalización y recuperación son del servidor.
+
+Los fallos de almacenamiento devuelven503con `STORAGE_NOT_CONFIGURED`, `STORAGE_SCHEMA_MISSING` o `STORAGE_UNAVAILABLE`, sin secretos. Una escritura no confirmada debe recuperarse leyendo el historial o reenviando exactamente el mismo ID y cuerpo. La cookie de perfil sobrevive al logout; perderla o cambiar SESSION_SECRET no permite recuperar propiedad por alias. Ver [persistencia](playtest-v2-persistence.md).
+
+## Laboratorio compartido
+
 El servidor exige cookie de sesión para recursos compartidos. Las escrituras requieren que el origen coincida con `APP_ORIGIN`. Las solicitudes JSON se limitan a 1 MiB.
 
 | Método | Ruta | Uso |

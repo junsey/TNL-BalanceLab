@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "prebuild": "node --env-file-if-exists=.env.local ../../scripts/migrate.ts --if-configured",
     "build": "next build --webpack"
   },
   "dependencies": {

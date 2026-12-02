@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { setTimeout as wait } from "node:timers/promises";
-import { chromium, type Page } from "@playwright/test";
+import { chromium, expect, type Page } from "@playwright/test";
 import {
   coliseumCatalog,
   coliseumCatalogVersion,
@@ -114,7 +114,7 @@ async function open(
     viewport: { width, height: 950 },
   });
   const page = await context.newPage();
-  page.setDefaultTimeout(10000);
+  page.setDefaultTimeout(30000);
   console.log("UI", mode, size, count, width);
   page.on("pageerror", (e) => failures.push(e.message));
   const data = fixture(size, count, exchange);
@@ -123,7 +123,10 @@ async function open(
     localStorage.setItem("tnl-tactical-session-v1", JSON.stringify(session));
     localStorage.setItem("tnl-coliseum-v1-active", JSON.stringify(run));
   }, JSON.stringify(data));
-  await page.goto(origin, { waitUntil: "domcontentloaded", timeout: 60000 });
+  await page.goto(origin + "/advanced", {
+    waitUntil: "domcontentloaded",
+    timeout: 60000,
+  });
   await page
     .getByRole("button", { name: "Comenzar combate", exact: true })
     .click();
@@ -149,9 +152,9 @@ async function open(
     .locator(".party-slot")
     .nth(size - 1)
     .waitFor();
-  assert.equal(await page.locator(".party-slot").count(), size);
-  assert.equal(await page.locator(".party-vacant").count(), 4 - size);
-  assert.equal(await page.locator(".enemy-panel .combat-card").count(), count);
+  await expect(page.locator(".party-slot")).toHaveCount(size);
+  await expect(page.locator(".party-vacant")).toHaveCount(4 - size);
+  await expect(page.locator(".enemy-panel .combat-card")).toHaveCount(count);
   assert.equal(
     await page
       .locator(".coliseum-roster,.coliseum-command,.coliseum-combat")

@@ -2,6 +2,21 @@
 
 # Trazabilidad de reglas
 
+## Entrega vigente Playtest v2 ·30/11/2026
+
+Las tablas históricas inferiores se conservan como evidencia de su versión. Para las correcciones actuales prevalecen la [auditoría de90contratos y23Arquetipos](playtest-v2-audit.md), los [commits01–12](playtest-v2-progress.md) y la [matriz E01–E16](playtest-v2-release.md). Los ocho manuales mantienen la modificación24/11/2026 al revalidar sus metadatos el30/11: [evidencia](../reports/playtest-v2/release-sources.json).
+
+| Contrato vigente | Implementación/evidencia |
+|---|---|
+| Atributos1–30, bono2A+2, Capacidad sin tope, grados/01/100 | `current-rules.ts`, `current-combat.test.ts`, etapa02–03 |
+| Reservas y combate con Resistencia vigente | `skills.ts`, `attack.ts`, `tactical.ts`, pruebas CORE y stage03 |
+| Creación sin20puntos,52habilidades,23Arquetipos, variantes/posesiones | `current-creation.ts`, `current-creation-source.ts`, vectores congelados/600rutas, etapa04/09 |
+| Cristales iniciales únicos y progresión CORE04 | `playtest-profile.ts`, `current-progression.ts`, SQL concurrente/rollback y UI de mejoras, etapa05/10 |
+| Inventario propio, equipo por instancia, catálogo sin compra | `playtest-equipment.ts`, API cerrada, etapa07 |
+| Un encuentro privado, IA enemiga, cinco niveles y restitución | `playtest-encounters.ts`, proveedor versionado, HTTP/fixtures de niveles1–5, etapa06/11 |
+| UI sin RNG autoritativo ni control de enemigos | componentes compartidos, replay con hashes, pruebas de combate/defensa, etapa11 |
+| Datos históricos y capacidades experimentales | baseline exacto y regresión Lab bajo `/advanced`; reglas pendientes explícitas |
+
 Fuentes consultadas el 11 de noviembre de 2026. Las referencias apuntan al documento y a la sección de la revisión consultada. La columna de pruebas distingue cobertura disponible de criterios pendientes.
 
 | ruleId | Referencia | Estado | Módulo | Pruebas |

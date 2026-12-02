@@ -29,8 +29,8 @@ Verificación local: lint, format:check, typecheck,155/155tests, build, test:web
 |08|Home y acceso Avanzado|`c297f5e`; remoto verificado, árbol limpio al entregar, CI46331557995 verde|
 |09|Wizard básico|`7d129ba`; remoto verificado, árbol limpio al entregar, CI46333589031 verde|
 |10|Mejoras y diálogo de resultados|`e893c7b`; remoto verificado, CI46404343639 verde|
-|11|Combate tres columnas y selector Coliseo|Implementado; verificación y commit de esta entrega|
-|12|QA integral, documentación y activación|Pendiente|
+|11|Combate tres columnas y selector Coliseo|`58ab86b`; remoto verificado, CI46521150322verde; navegación corregida en `9d38c25`, CI46522122056verde|
+|12|QA integral, documentación y activación|Verificación local completa; commit `release(playtest): validate and activate the new playtest portal` de esta entrega; CI remoto se comprueba después del push|
 
 ## Etapa01: evidencia y reproducción
 
@@ -111,3 +111,11 @@ Verificación30/11/2026:2 pruebas nuevas,200/200totales; lint, formato, types, b
 Vista privada conectada al servicio06, tres columnas y adaptación tablet/móvil, mapa19zonas, tracker real por grupos, menú/defensa/presentación/log compartidos, reanudación y resultado del snapshot final. Selector ordinal con cinco tarjetas, estados y bloqueo de niveles pendientes. Detalles en [playtest-v2-combat-ui.md](playtest-v2-combat-ui.md).
 
 Verificación30/11/2026:204/204pruebas; lint, formato, types, build y test:web correctos. UI1440/1280×720/900/390con mapa completo, centro dominante, selección token/tarjeta, movimiento, reinicio de menú, recarga sin otro POST, defensa manual con respuesta efectiva, victoria y Coliseo. Cero violaciones axe, sin overflow,24PNG revisados por muestra. Regresión compartida1/4PJ,15enemigos,replay y combate vigente162% correctos; Home/Avanzado y baseline exactos. Se corrigieron referencia de evento tras refetch, mensaje de inicio rechazado y Vigor ausente. CI ampliado para repetir esta verificación. Raíz aún sin activar; ninguna fórmula ni composición nueva.
+
+## Etapa12: integración, QA y activación
+
+Home predeterminada en raíz y alias `/playtest`; retorno de marca/Avanzado coherente y flag0de reversión sin tocar perfiles. Build npm prepara migraciones001–005con conexión directa o pooler, transacción única y bloqueo entre despliegues; prueba repetida y desde `apps/web`. El mecanismo no imprime credenciales. Los tests históricos abren explícitamente `/advanced`; la creación histórica sigue accesible por query. Documentación operativa, arquitectura, API, pendientes, trazabilidad y [aceptación E01–E16](playtest-v2-release.md) actualizadas.
+
+Verificación02/12/2026: instalación limpia,205/205pruebas, lint, formato, types, build y test:web correctos; auditorías IA/integración y baseline exactos. Pasaron los20scripts UI de CI, incluidos creación histórica/actual, mejoras, equipo, Home, combate/Coliseo, dagas, contraataques, estados, IA y replay. Release UI verifica raíz, mensaje de arma faltante, doble clic único, navegación confirmada, abandono/restauración y derrota real; también reflow equivalente a200%. Cero violaciones axe en estados comprobados. Nuevas9capturas separadas; artefactos históricos conservados. [Recibo de QA](../reports/playtest-v2/release-checks.json).
+
+El lockfile actualiza solo `cross-spawn` a7.1.2por aviso nuevo de Windows. Auditoría de producción:0vulnerabilidades;9moderadas en herramientas de lint documentadas para mantenimiento. No se agregaron paquetes ni se alteraron reglas/catálogos. Fuentes revalidadas30/11sin cambios sobre baseline24/11. CI11y corrección de navegación verdes. El usuario confirmó Neon e ingreso al wizard; no se afirma verificación autenticada independiente del despliegue final de Vercel. Niveles4/5y restantes vacíos de diseño siguen explícitamente pendientes según el plan.

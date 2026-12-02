@@ -2,6 +2,8 @@
 
 # PLAN.md | The Night Land Combat Simulator v0
 
+> Actualización30/11/2026: el plan prioritario posterior de Playtest v2 se documenta en [seguimiento](docs/playtest-v2-progress.md) y [entrega/aceptación](docs/playtest-v2-release.md). Home, creación vigente, cristales y encuentros privados corresponden a esa entrega; este documento conserva las decisiones históricas del laboratorio, disponible en `/advanced`. Los apartados antiguos que excluían creación o progresión no describen el alcance nuevo.
+
 **Estado:** alcance funcional cerrado y aprobado (40 decisiones).  
 **Fecha:** 11 de noviembre de 2026.  
 **Destino:** Codex, implementación por fases de una aplicación web privada, colaborativa y orientada a simulación de balance.  

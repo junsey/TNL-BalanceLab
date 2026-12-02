@@ -28,7 +28,9 @@ try {
       versions: simulationVersions(initial.setup, initial.engineVersion),
     }),
   );
-  await p.goto(process.env.TNL_UI_URL ?? "http://127.0.0.1:3000");
+  await p.goto(
+    (process.env.TNL_UI_URL ?? "http://127.0.0.1:3000") + "/advanced",
+  );
   await p
     .getByRole("button", { name: "Comenzar combate", exact: true })
     .click();

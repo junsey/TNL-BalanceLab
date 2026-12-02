@@ -62,6 +62,16 @@ export async function testPlaytestStorage(
     );
   const first = await login(),
     second = await login();
+  const home = await fetch(origin + "/", {
+    headers: { Cookie: first },
+    redirect: "manual",
+  });
+  assert.equal(home.status, 200);
+  assert.match(await home.text(), /data-home-href="\/"/);
+  const advanced = await fetch(origin + "/advanced", {
+    headers: { Cookie: first },
+  });
+  assert.equal(advanced.status, 200);
   const a = await get(first),
     b = await get(second);
   assert.notEqual(a.id, b.id);

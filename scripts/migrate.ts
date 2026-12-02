@@ -1,18 +1,33 @@
-import { readdir, readFile } from "node:fs/promises";
-import postgres from "postgres";
+import { applyDatabaseMigrations } from "./lib/database-migrations.ts";
 
-const url = process.env.DATABASE_URL;
-if (!url)
-  throw new Error("Configurar DATABASE_URL antes de aplicar migraciones");
-const sql = postgres(url, { max: 1, prepare: false });
-try {
-  const files = (await readdir("db/migrations"))
-    .filter((name) => /^\d{3}_[a-z_]+\.sql$/.test(name))
-    .sort();
-  for (const name of files) {
-    await sql.unsafe(await readFile("db/migrations/" + name, "utf8"));
-    console.log("Migración aplicada", name);
+const url = process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
+if (!url) {
+  if (process.argv.includes("--if-configured"))
+    console.log(
+      "Sin DATABASE_URL: se omiten las migraciones. El perfil publicado requiere PostgreSQL.",
+    );
+  else {
+    console.error("Configurar DATABASE_URL antes de aplicar migraciones");
+    process.exitCode = 1;
   }
-} finally {
-  await sql.end({ timeout: 5 });
+} else {
+  try {
+    await applyDatabaseMigrations(url, (file) =>
+      console.log("Migración aplicada", file),
+    );
+  } catch (error) {
+    const code =
+      typeof error === "object" &&
+      error !== null &&
+      "code" in error &&
+      typeof error.code === "string" &&
+      /^[0-9A-Z]{5}$/.test(error.code)
+        ? error.code
+        : "CONNECTION_OR_MIGRATION_FAILURE";
+    console.error(
+      "No se pudieron aplicar las migraciones. Revisá DATABASE_URL y permisos de PostgreSQL. Código:",
+      code,
+    );
+    process.exitCode = 1;
+  }
 }

@@ -1,6 +1,6 @@
 # TNL-BalanceLab
 
-Simulador privado de balance para The Night Land RPG. Incluye tablero táctico, ejecución automática, lotes en un worker y biblioteca versionada.
+Portal privado de Playtest para The Night Land RPG, con personajes persistentes, creación, mejoras con cristales, equipamiento, combate y Coliseo. El laboratorio de balance, sus lotes y la biblioteca versionada siguen disponibles en **Avanzado**.
 
 ## Instalación y comprobación
 
@@ -11,9 +11,11 @@ npm ci
 npm run dev
 ```
 
-Abrí `http://127.0.0.1:3000`. El modo de desarrollo permite usar los datos de ensayo. Para la biblioteca compartida, configurá sesión y PostgreSQL según la guía de despliegue.
+Abrí `http://127.0.0.1:3000`. El inicio es Home; `/playtest` conserva el mismo portal como alias. Sin credenciales, desarrollo usa perfiles en memoria que se pierden al reiniciar. Producción requiere sesión y PostgreSQL según la [guía de despliegue](docs/deployment.md).
 
-En **Automático**, manejás al personaje y la IA decide por los enemigos, incluidas sus defensas. En **Control total**, manejás a todos los combatientes. En **Lotes**, la IA simula ambos bandos.
+Creá un personaje con una localidad desarrollada, consultá su ficha y equipá un arma poseída antes de iniciar combate. La selección activa se usa en toda la experiencia básica. Las mejoras consumen cristales por operación confirmada; la tienda solo permite consultar. En combate controlás únicamente tu personaje y sus defensas; los enemigos actúan solos. Podés volver a Home y continuar el encuentro guardado, o abandonarlo con confirmación. Al finalizar se restituyen los recursos de ensayo, sin recompensas. El Coliseo tiene cinco niveles y conserva el progreso por personaje;4/5esperan composiciones aprobadas.
+
+En `/advanced`, **Automático** mantiene control del personaje e IA enemiga, **Control total** permite manejar a todos y **Lotes** simula ambos bandos. La creación histórica sigue accesible mediante `/?mode=creation`; los archivos históricos conservan sus versiones y no se convierten silenciosamente.
 
 ```sh
 npm run lint
@@ -37,6 +39,8 @@ La prueba enfrenta a un atacante con daga a un blanco pasivo con armadura media 
 El motor táctico incluye oportunidades, dos disparadores de ataques preparados, Primeros Auxilios, tablas experimentales, Energía y visibilidad. El tablero permite guardar y reanudar una defensa antes de tirar daño. Los lotes separan resultados de modelo reducido, censuras y fallos. Los checkpoints compartidos se confirman en PostgreSQL.
 
 La liberación v0 sigue abierta. La matriz de aceptación identifica el alcance verificado, las brechas funcionales y las pruebas pendientes en producción.
+
+El plan prioritario Playtest v2 se entrega según [seguimiento](docs/playtest-v2-progress.md) y [aceptación E01–E16](docs/playtest-v2-release.md). No equivale a una certificación de balance ni a completar reglas pendientes de diseño. Cada encuentro conserva versión, semilla, estado inicial y eventos; la vista básica permite consultar el detalle y reproducir el último intercambio.
 
 - [Plan completo](PLAN.md)
 - [Trazabilidad del CORE](docs/rules-traceability.md)

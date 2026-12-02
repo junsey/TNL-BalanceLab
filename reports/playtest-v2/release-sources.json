@@ -1,0 +1,47 @@
+{
+  "checkedOn": "2026-11-30",
+  "method": "Read-only Google Drive metadata; compare modified_time against frozen sources.json. Native contents and hashes remain those recorded at baseline.",
+  "sources": [
+    {
+      "id": "1VStCBzbHJWPHsW_VRNJdnbKklWAmD8bzZrSTDDeskHY",
+      "title": "01 - Resolución de acciones",
+      "modifiedTime": "2026-11-24T15:24:57.343Z"
+    },
+    {
+      "id": "15D3CWXjoYmwbRMJFsUhT0F7Le5_idJLIfMG-GFGoSdo",
+      "title": "02 - Creación de personajes",
+      "modifiedTime": "2026-11-24T15:37:25.807Z"
+    },
+    {
+      "id": "1sXRXLuB6rFQ8XTGH0BesdaFhgWm0mcIBm4Rtb8Y_ZsI",
+      "title": "03 - Combate",
+      "modifiedTime": "2026-11-24T15:25:01.972Z"
+    },
+    {
+      "id": "16ix5U6S3a8j1KlezqWSZY-o3fuS9CnyLWBgXAtRlqiY",
+      "title": "04 - Resistencia y armaduras",
+      "modifiedTime": "2026-11-24T15:33:53.789Z"
+    },
+    {
+      "id": "1qbFScgrel13i95FEDC7V3SV6URLmPWLBrE35DEdJ5mw",
+      "title": "05 - Salud y consecuencias",
+      "modifiedTime": "2026-11-24T15:25:06.140Z"
+    },
+    {
+      "id": "1q3YK3hURoJ3SZoIwnBBDUfWTD8pEoJeRsSUzKVPxMZ8",
+      "title": "06 - Progresión",
+      "modifiedTime": "2026-11-24T15:25:07.994Z"
+    },
+    {
+      "id": "1MADQVhqkQG7G-IEky58MYu-04b_HW1MtijLxDOIC3W0",
+      "title": "1. Atributos y habilidades",
+      "modifiedTime": "2026-11-24T15:25:10.726Z"
+    },
+    {
+      "id": "155OKRQ0wxXLh55RTZHDPq9fF_prjEnZ381QCQHEWjtU",
+      "title": "2. Nacionalidades y Arquetipos",
+      "modifiedTime": "2026-11-24T15:36:10.626Z"
+    }
+  ],
+  "changedSinceBaseline": false
+}
