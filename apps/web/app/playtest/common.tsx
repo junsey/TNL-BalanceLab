@@ -153,7 +153,10 @@ export function CatalogDetail({ item }: { item: PlaytestCatalogItem }) {
               {w.twoHanded ? "Ambas manos, una misma instancia" : "Una mano"}
             </dd>
             <dt>Requisito</dt>
-            <dd>Entrenamiento en el Dominio del arma para atacar.</dd>
+            <dd>
+              Dominio 0 permitido. La Capacidad suma Bonificación del Atributo y
+              Dominio, sin penalización adicional.
+            </dd>
             <dt>Durabilidad</dt>
             <dd>{w.durability ?? "Sin valor definido"}</dd>
             {w.energyPerAttack > 0 && (

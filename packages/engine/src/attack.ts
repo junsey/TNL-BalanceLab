@@ -369,7 +369,9 @@ export const fighterState = z
     }
   });
 
+export const untrainedWeaponPolicyVersion = "bonus-plus-domain-v1";
 export const attackRules = z.strictObject({
+  weaponDomainPolicy: z.literal(untrainedWeaponPolicyVersion).optional(),
   gradeEffectsVersion: z.literal(gradeEffectsVersion).optional(),
   statusEffectsVersion: z.literal("approved-status-effects-v1").optional(),
   combatVersion: z.enum(["core03-combat-v1", "core03-combat-v2"]).optional(),
@@ -604,6 +606,9 @@ export function isAttackTrained(
   return (
     !rules?.combatVersion ||
     fighter.actorType === "creature" ||
+    (rules?.weaponDomainPolicy === untrainedWeaponPolicyVersion &&
+      usesCurrentRules(fighter) &&
+      !!model) ||
     (!!model && attackSkill(fighter, model, thrown).mastery > 0)
   );
 }

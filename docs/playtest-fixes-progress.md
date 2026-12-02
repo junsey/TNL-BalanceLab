@@ -7,14 +7,20 @@ Se conserva la aprobación directa del usuario: dinero de cada origen, escudos d
 | Etapa | Entrega | Estado |
 |---|---|---|
 | Previa | Localidades sin descripción duplicada | `3e69815`; cuatro resoluciones del wizard correctas, remoto verificado |
-| 1 | Entrenadas/Dominios elegibles en creación | Implementado y verificado; commit de esta etapa |
-| 2 | Uso de armas con Dominio0 | Pendiente |
+| 1 | Entrenadas/Dominios elegibles en creación | `00ec920`; publicado y remoto verificado |
+| 2 | Uso de armas con Dominio0 | Implementado y verificado; commit de esta etapa |
 | 3 | Aprendizaje con riesgo de cristales | Pendiente |
-| 4 | Catálogo comercial, compras y ventas | Pendiente de implementación y decisión de precios |
+| 4 | Catálogo comercial, compras y ventas | Pendiente; tabla nueva confirmada |
 | 5 | Lotes de recompensa por victoria | Pendiente |
 | 6 | QA real de ciclo jugable y publicación | Pendiente |
 
 Cada etapa se publica en `main` con verificación y SHA remoto. Los snapshots históricos y los saldos existentes se conservan; no se actualizan reglas de encuentros guardados silenciosamente.
+
+## Etapa2
+
+Los encuentros nuevos habilitan `bonus-plus-domain-v1`: el Dominio ausente equivale a0 para armas, Arrojar y Parar, manteniendo modelos, manos, Vigor, energía, condición y durabilidad. La UI distingue Dominio de Capacidad. Provider de encuentrosv2 y rulesVersion con política explícita; snapshots sin la política conservan su legalidad y hashes históricos. No cambia la elegibilidad de otras Entrenadas.
+
+Verificación02/12:213 pruebas, lint/formato/typecheck/build correctos. Tests focales comprueban34,54, Parar26, Percepción,24/25/01/100, los modelos de armas y bloqueo por durabilidad/Vigor; restauración histórica sin política. UI actual1440/390 y API con PostgreSQL aislado correctas. La primera ejecución de test:web coincidió con el build incompleto; se repitió tras finalizarlo y pasó. No requiere migración SQL.
 
 ## Etapa1
 

@@ -1093,7 +1093,9 @@ export function getLegalActions(state: TacticalState, id: string): Action[] {
     actions.push({ kind: "flee", actor: id });
   if (
     (state.setup.rules.calculationVersion
-      ? fighter.sheet && (fighter.sheet.mastery.throwing ?? 0) > 0
+      ? fighter.sheet &&
+        (state.setup.rules.weaponDomainPolicy === "bonus-plus-domain-v1" ||
+          (fighter.sheet.mastery.throwing ?? 0) > 0)
       : fighter.throwing) &&
     (state.setup.rules.calculationVersion || state.setup.rules.resistance) &&
     fighter.recovery === "none"

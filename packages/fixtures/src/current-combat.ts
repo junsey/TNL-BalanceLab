@@ -46,6 +46,7 @@ export function currentCombatFixture(
     ...setup.rules,
     calculationVersion: currentCalculationVersion,
     combatVersion: "core03-combat-v2",
+    weaponDomainPolicy: "bonus-plus-domain-v1",
   };
   delete setup.rules.gradeEffectsVersion;
   delete setup.rules.statusEffectsVersion;

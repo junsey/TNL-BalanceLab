@@ -48,7 +48,7 @@ export function simulationVersions(
   if (setup.rules.calculationVersion === currentCalculationVersion) {
     if (engineVersion !== undefined && engineVersion !== currentEngineVersion)
       throw new RangeError("El motor del informe no corresponde a sus reglas");
-    return currentSimulationVersions(
+    const versions = currentSimulationVersions(
       [
         ...new Set(
           setup.participants.map(
@@ -61,6 +61,14 @@ export function simulationVersions(
       "tactical",
       currentModelOmissions(setup.rules).map((module) => module.id),
     );
+    return {
+      ...versions,
+      rulesVersion:
+        versions.rulesVersion +
+        (setup.rules.weaponDomainPolicy
+          ? "/weapons:" + setup.rules.weaponDomainPolicy
+          : ""),
+    };
   }
   return {
     schemaVersion: 2,

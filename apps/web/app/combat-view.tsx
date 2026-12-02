@@ -780,7 +780,9 @@ export function CommandMenu({
     )
       return "Ya hay una acción preparada";
     if (id === "throwWeapon")
-      return "Requiere Arrojadiza, habilidad y Resistencia configuradas, Vigor y un blanco Cerca o Lejos";
+      return state.setup.rules.weaponDomainPolicy
+        ? "Requiere arma arrojadiza compatible, Resistencia configurada, Vigor y un blanco Cerca o Lejos"
+        : "Requiere Arrojadiza, habilidad y Resistencia configuradas, Vigor y un blanco Cerca o Lejos";
     if (id === "sweep")
       return "Requiere un arma a dos manos, Vigor y un enemigo en la zona";
     if (id === "stabilize")
@@ -973,7 +975,15 @@ export function CommandMenu({
                                         </small>
                                       </span>
                                       <small className="command-attack-stats">
-                                        <span>Habilidad {skill}%</span>
+                                        <span>
+                                          {state.setup.rules.weaponDomainPolicy
+                                            ? "Dominio " +
+                                              attackSkill(fighter, model)
+                                                .mastery +
+                                              " · Capacidad "
+                                            : "Habilidad "}
+                                          {skill}%
+                                        </span>
                                         <span aria-label="Daño base, adicional a mitad y adicional a cuarto">
                                           {model.damage.toUpperCase()} | +
                                           {model.halfExtra.toUpperCase()} | +

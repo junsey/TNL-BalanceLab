@@ -11,7 +11,7 @@ import { seedRng, rollDie } from "../../engine/src/rng.ts";
 import { currentCreatureCatalog } from "./coliseum.ts";
 import { weapons, armors } from "./index.ts";
 
-export const playtestEncounterProviderVersion = "playtest-presets-v1";
+export const playtestEncounterProviderVersion = "playtest-presets-v2";
 // Only the first three existing one-character minor-fauna presets are compatible.
 // Do not invent levels4/5 or call this sequence balanced difficulty.
 export const playtestLevelCatalog = Array.from({ length: 5 }, (_, i) =>
@@ -86,6 +86,7 @@ export const playtestEncounterProvider: PlaytestEncounterProvider = {
       rules: {
         calculationVersion: currentCalculationVersion,
         combatVersion: "core03-combat-v2",
+        weaponDomainPolicy: "bonus-plus-domain-v1",
         fumbleConsequences: false,
         criticalInjuries: false,
         dodgeDisplacement: false,
