@@ -1,0 +1,19 @@
+{
+  "checks": [
+    {
+      "width": 1440,
+      "physicalWeapons": 7,
+      "diskosInstancesInCatalog": 1,
+      "modes": 2,
+      "axe": 0
+    },
+    {
+      "width": 390,
+      "physicalWeapons": 7,
+      "diskosInstancesInCatalog": 1,
+      "modes": 2,
+      "axe": 0
+    }
+  ],
+  "errors": []
+}

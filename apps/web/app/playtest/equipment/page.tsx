@@ -3,6 +3,7 @@ import { useState } from "react";
 import { attackVigorCost } from "../../../../../packages/engine/src/attack.ts";
 import { usePlaytestProfile } from "../use-profile";
 import { CatalogDetail, ProfileFeedback, itemKinds } from "../common";
+import { WeaponSprite } from "../weapon-sprite";
 export default function EquipmentPage() {
   const state = usePlaytestProfile(),
     [filter, setFilter] = useState("all"),
@@ -174,7 +175,12 @@ export default function EquipmentPage() {
                   key={i.id}
                   onClick={() => setSelected(i.id)}
                 >
-                  <strong>{i.label}</strong>
+                  <strong>
+                    {i.kind === "weapon" && i.catalogId && (
+                      <WeaponSprite catalogId={i.catalogId} size={40} />
+                    )}{" "}
+                    {i.label}
+                  </strong>
                   <span>
                     {itemKinds[i.kind]} · ×{i.quantity}
                     {equipped(i.id) ? " · Equipado" : ""}

@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { usePlaytestProfile } from "../use-profile";
 import { CatalogDetail, ProfileFeedback, itemKinds } from "../common";
+import { WeaponSprite } from "../weapon-sprite";
 export default function ShopPage() {
   const state = usePlaytestProfile(),
     [filter, setFilter] = useState("all"),
@@ -84,13 +85,13 @@ export default function ShopPage() {
       <div className="pt-shop-grid">
         {items.map((item) => (
           <article className="pt-card" key={item.id}>
-            <span className="pt-item-symbol" aria-hidden="true">
-              {item.kind === "weapon"
-                ? "⚔"
-                : item.kind === "armor" || item.kind === "shield"
-                  ? "◇"
-                  : "□"}
-            </span>
+            {item.kind === "weapon" ? (
+              <WeaponSprite catalogId={item.id} />
+            ) : (
+              <span className="pt-item-symbol" aria-hidden="true">
+                {item.kind === "armor" || item.kind === "shield" ? "◇" : "□"}
+              </span>
+            )}
             <p className="pt-eyebrow">
               {itemKinds[item.kind]} ·{" "}
               {item.status === "pending"

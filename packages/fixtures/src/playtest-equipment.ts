@@ -5,7 +5,7 @@ import {
 } from "../../engine/src/playtest-equipment.ts";
 import { currentCreationCatalogData } from "./current-creation-catalog.ts";
 import { stateHash } from "../../engine/src/state.ts";
-export const playtestEquipmentCatalogVersion = "playtest-equipment-v1";
+export const playtestEquipmentCatalogVersion = "playtest-equipment-v2";
 const base = {
   version: playtestEquipmentCatalogVersion,
   source: "CORE03 · catálogo existente de equipo de ensayo",
@@ -21,30 +21,40 @@ const base = {
   pending: [],
 };
 export const playtestEquipmentCatalog: PlaytestCatalogItem[] = [
-  ...weapons.map((w) =>
-    playtestCatalogItem.parse({
-      ...base,
-      id: w.id,
-      label: w.label,
-      kind: "weapon",
-      description:
-        "Modelo de arma del banco de pruebas. Sus cifras no constituyen balance definitivo.",
-      weapon: w,
-      possessionTexts:
-        w.id === "diskos-off"
-          ? [
-              "Un Diskos de servicio.",
-              "Un Diskos de servicio. (Propiedad de la Watch)",
-            ]
-          : [],
-      pending: [
-        "Desgaste, reparación y capacidad estructural de Parada",
-        ...(w.id.startsWith("diskos-")
-          ? ["Activación, capacidad y recarga de Energía del Diskos"]
-          : []),
-      ],
-    }),
-  ),
+  ...weapons
+    .filter((w) => w.id !== "diskos-on")
+    .map((w) =>
+      playtestCatalogItem.parse({
+        ...base,
+        id: w.id,
+        label: w.id === "diskos-off" ? "Diskos" : w.label,
+        kind: "weapon",
+        description:
+          w.id === "diskos-off"
+            ? "Un disco cortante montado en un mango. Apagado y encendido son modos de esta misma arma. Reserva de ensayo: 10 Energía; encender, apagar y extender/retraer cuestan una Menor, sin Vigor."
+            : "Modelo de arma del banco de pruebas. Sus cifras no constituyen balance definitivo.",
+        weapon: w,
+        weaponModes:
+          w.id === "diskos-off"
+            ? weapons.filter((model) => model.id.startsWith("diskos-"))
+            : [],
+        possessionTexts:
+          w.id === "diskos-off"
+            ? [
+                "Un Diskos de servicio.",
+                "Un Diskos de servicio. (Propiedad de la Watch)",
+              ]
+            : [],
+        pending: [
+          "Desgaste, reparación y capacidad estructural de Parada",
+          ...(w.id.startsWith("diskos-")
+            ? [
+                "Configuración provisional aprobada: 10 Energía; sin recarga durante el encuentro",
+              ]
+            : []),
+        ],
+      }),
+    ),
   ...armors.map((a) =>
     playtestCatalogItem.parse({
       ...base,

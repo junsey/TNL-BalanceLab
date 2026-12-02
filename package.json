@@ -48,7 +48,8 @@
     "test:playtest-creation-ui": "node scripts/test-playtest-creation-ui.ts",
     "test:playtest-progression-ui": "node scripts/test-playtest-progression-ui.ts",
     "test:playtest-combat-ui": "node scripts/test-playtest-combat-ui.ts",
-    "test:playtest-release-ui": "node scripts/test-playtest-release-ui.ts"
+    "test:playtest-release-ui": "node scripts/test-playtest-release-ui.ts",
+    "test:weapon-sprites-ui": "node scripts/test-weapon-sprites-ui.ts"
   },
   "dependencies": {
     "@noble/hashes": "^2.4.0",

@@ -23,6 +23,7 @@ export const playtestCatalogItem = z.strictObject({
   currency: z.literal("goldTokens"),
   availability: z.enum(["reference", "pending"]),
   weapon: weapon.nullable(),
+  weaponModes: z.array(weapon).default([]),
   armor: armor.nullable(),
   shield: shield.nullable(),
   consumable: z
@@ -74,6 +75,22 @@ export function recognizePlaytestPossessions(
   for (const c of profile.characters) {
     let updated = false;
     for (const i of c.inventory) {
+      // Old mode IDs describe the same physical weapon. Preserve each owned
+      // instance and all snapshots; normalize only future catalogue lookup.
+      if (i.kind === "weapon" && i.catalogId === "diskos-on") {
+        i.catalogId = "diskos-off";
+        if (i.label === "Diskos encendido") i.label = "Diskos";
+        updated = true;
+      }
+      if (
+        i.kind === "weapon" &&
+        i.catalogId === "diskos-off" &&
+        i.energyMax !== 10
+      ) {
+        i.energyMax = 10;
+        i.energy = Math.min(i.energy ?? 10, 10);
+        updated = true;
+      }
       if (
         i.kind !== "possession" ||
         i.catalogId !== null ||
@@ -89,6 +106,7 @@ export function recognizePlaytestPossessions(
       i.catalogId = definition.id;
       const model = definition.weapon ?? definition.armor ?? definition.shield;
       i.durability = i.durabilityMax = model?.durability ?? null;
+      if (definition.id === "diskos-off") i.energy = i.energyMax = 10;
       // Undefined energy capacity remains unknown, never infinity or a fabricated refill.
       updated = true;
     }

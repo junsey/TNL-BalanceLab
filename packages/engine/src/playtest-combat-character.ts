@@ -45,6 +45,10 @@ export function playtestCombatCharacter(
   const model = models.weapons.find((w) => w.id === primary.catalogId);
   if (!model) throw new RangeError("Arma sin modelo compatible");
   const secondary = held.find((i) => i?.id !== primary.id);
+  const powered =
+    model.id === "diskos-off"
+      ? models.weapons.find((w) => w.id === "diskos-on")
+      : undefined;
   const secondaryModel =
     secondary && models.weapons.find((w) => w.id === secondary.catalogId);
   const armor = item(c.equipment.armor),
@@ -107,7 +111,24 @@ export function playtestCombatCharacter(
     alert: 0,
     endurance: 0,
     recovery: "none",
-    weapon: { model, remaining: primary.durability },
+    weapon: { model: powered ?? model, remaining: primary.durability },
+    ...(powered && {
+      energy: {
+        capacity: 10,
+        remaining: Math.min(primary.energy ?? 10, 10),
+        perRound: 0,
+        betweenEncounters: 0,
+        mode: "off",
+        fallback: model,
+        extended: false,
+        controls: {
+          powerOn: { action: "minor", vigor: 0, energy: 0 },
+          powerOff: { action: "minor", vigor: 0, energy: 0 },
+          extend: { action: "minor", vigor: 0, energy: 0 },
+          retract: { action: "minor", vigor: 0, energy: 0 },
+        },
+      },
+    }),
     ...(secondaryModel &&
       secondary && {
         reserveWeapon: {

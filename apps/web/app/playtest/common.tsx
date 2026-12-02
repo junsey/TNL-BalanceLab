@@ -5,6 +5,7 @@ import {
   shieldVigorCost,
 } from "../../../../packages/engine/src/attack.ts";
 import type { usePlaytestProfile } from "./use-profile";
+import { WeaponSprite } from "./weapon-sprite";
 export const itemKinds = {
   weapon: "Armas",
   armor: "Armaduras",
@@ -92,6 +93,27 @@ export function CatalogDetail({ item }: { item: PlaytestCatalogItem }) {
         {item.label}
       </h2>
       <p>{item.description}</p>
+      {w && <WeaponSprite catalogId={item.id} />}
+      {item.weaponModes?.length > 0 && (
+        <section className="pt-weapon-modes" aria-label="Modos de uso">
+          <h3>Una sola arma · Modos de uso</h3>
+          {item.weaponModes.map((mode) => (
+            <div key={mode.id}>
+              <WeaponSprite catalogId={mode.id} size={40} />
+              <strong>{mode.energyPerAttack ? "Encendido" : "Apagado"}</strong>
+              <p>
+                {mode.damage.toUpperCase()} | +{mode.halfExtra.toUpperCase()} |
+                +{mode.quarterExtra.toUpperCase()}
+              </p>
+              <p>
+                {mode.energyPerAttack
+                  ? mode.energyPerAttack + " Energía por ataque"
+                  : "Sin gasto de Energía"}
+              </p>
+            </div>
+          ))}
+        </section>
+      )}
       <dl className="pt-properties">
         {w && (
           <>

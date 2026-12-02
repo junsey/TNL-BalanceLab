@@ -12,6 +12,7 @@ import {
 import { playtestCombatCharacter } from "../src/playtest-combat-character.ts";
 import { playtestProfile } from "../src/playtest-profile.ts";
 import { weapons, armors } from "../../fixtures/src/index.ts";
+import { attackWeapon, operateWeapon } from "../src/attack.ts";
 
 const now = "2026-11-29T15:00:00.000Z";
 test("Equipo: reconoce posesión existente una vez; conserva nightsuit narrativa, Fichas y catálogo", () => {
@@ -32,9 +33,9 @@ test("Equipo: reconoce posesión existente una vez; conserva nightsuit narrativa
     { weapons, armors, shields: [] },
     4,
   );
-  assert.equal(fighter.weapon.model.id, diskos.catalogId);
+  assert.equal(attackWeapon(fighter)!.id, diskos.catalogId);
   assert.equal(
-    fighter.weapon.model.damage,
+    attackWeapon(fighter)!.damage,
     catalog.find((i) => i.id === diskos.catalogId)!.weapon!.damage,
   );
   assert.equal(
@@ -183,8 +184,17 @@ test("Tienda: precios null, modelos únicos compartidos y futuro contrato sin ha
   assert.ok(
     catalog.every((i) => i.price === null && i.currency === "goldTokens"),
   );
-  for (const w of weapons)
+  for (const w of weapons.filter((w) => w.id !== "diskos-on"))
     assert.deepEqual(catalog.find((i) => i.id === w.id)!.weapon, w);
+  assert.equal(catalog.filter((i) => i.label === "Diskos").length, 1);
+  assert.equal(
+    catalog.find((i) => i.id === "diskos-on"),
+    undefined,
+  );
+  assert.deepEqual(
+    catalog.find((i) => i.id === "diskos-off")!.weaponModes.map((w) => w.id),
+    ["diskos-off", "diskos-on"],
+  );
   for (const a of armors)
     assert.deepEqual(catalog.find((i) => i.id === a.id)!.armor, a);
   assert.ok(
@@ -209,4 +219,37 @@ test("Tienda: precios null, modelos únicos compartidos y futuro contrato sin ha
     futurePurchaseContract.safeParse({ ...quote, total: 0 }).success,
     false,
   );
+});
+
+test("Diskos: una instancia, diez Energía y controles de la misma arma; normalización histórica idempotente", () => {
+  const p = watchmanPlaytestFixture(),
+    c = p.characters[0]!,
+    diskos = c.inventory.find((i) => i.catalogId === "diskos-off")!;
+  assert.equal(diskos.energyMax, 10);
+  assert.equal(diskos.energy, 10);
+  const f = playtestCombatCharacter(c, { weapons, armors, shields: [] }, 4);
+  assert.equal(attackWeapon(f)!.id, "diskos-off");
+  const on = operateWeapon(f, "powerOn").fighter;
+  assert.equal(attackWeapon(on)!.id, "diskos-on");
+  assert.equal(on.energy!.remaining, 10);
+  const extended = operateWeapon(on, "extend").fighter;
+  assert.equal(attackWeapon(extended)!.reach, "long");
+  const off = operateWeapon(extended, "powerOff").fighter;
+  assert.equal(attackWeapon(off)!.id, "diskos-off");
+  diskos.catalogId = "diskos-on";
+  diskos.label = "Diskos encendido";
+  diskos.energyMax = 20;
+  diskos.energy = 4;
+  const id = diskos.id,
+    quantity = diskos.quantity;
+  recognizePlaytestPossessions(p, catalog, now);
+  assert.equal(diskos.catalogId, "diskos-off");
+  assert.equal(diskos.label, "Diskos");
+  assert.equal(diskos.id, id);
+  assert.equal(diskos.quantity, quantity);
+  assert.equal(diskos.energy, 4);
+  assert.equal(diskos.energyMax, 10);
+  const saved = structuredClone(p);
+  recognizePlaytestPossessions(p, catalog, now);
+  assert.deepEqual(p, saved);
 });

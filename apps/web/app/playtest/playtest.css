@@ -4,6 +4,36 @@
   padding: 0 24px 64px;
   line-height: 1.5;
 }
+.pt-weapon-sprite {
+  display: block;
+  flex: none;
+  image-rendering: pixelated;
+}
+.pt-inventory-row strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pt-weapon-modes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+.pt-weapon-modes h3 {
+  grid-column: 1/-1;
+  margin: 0;
+}
+.pt-weapon-modes > div {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.pt-weapon-modes p {
+  font-size: 0.85rem;
+  margin: 6px 0;
+  overflow-wrap: anywhere;
+}
 .playtest-shell main {
   padding: 28px 0;
 }
