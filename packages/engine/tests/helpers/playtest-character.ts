@@ -57,7 +57,10 @@ export function watchmanPlaytestFixture(name = "Watchman de ensayo") {
               ].includes(id),
           )
           .slice(0, request.count);
-      else if (request.key.startsWith("archetype:"))
+      else if (
+        request.key.startsWith("archetype:") ||
+        request.key.startsWith("additional:")
+      )
         choices.specializations[request.key] = "Disciplina de ensayo";
       else throw new Error(request.key);
     }

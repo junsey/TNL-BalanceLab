@@ -4,6 +4,11 @@ import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import type postgres from "postgres";
 import type { PlaytestProfile } from "../packages/engine/src/playtest-profile.ts";
+import {
+  generateCurrentCharacter,
+  currentCreationInputSchema,
+} from "../packages/engine/src/current-creation.ts";
+import { currentCreationCatalogData as creationCatalog } from "../packages/fixtures/src/current-creation-catalog.ts";
 
 /** Invoked by test:web against its isolated database, never an application's DATABASE_URL. */
 export async function testPlaytestStorage(
@@ -101,6 +106,64 @@ export async function testPlaytestStorage(
     operationId: randomUUID(),
     input: fixtures.vectors[0].input,
   };
+  const trainedOwner = await login();
+  let trainedInput = currentCreationInputSchema.parse({
+    mode: "manual",
+    cityId: "ficino_city_982",
+    socialOriginId: "ficino_city_982_poblacion_comun",
+    archetypeId: "scholar",
+    seed: "http-trained-domain",
+    name: "Scholar de ensayo HTTP",
+  });
+  for (let i = 0; i < 12; i++) {
+    const view = generateCurrentCharacter(trainedInput, creationCatalog);
+    if (view.status === "complete") break;
+    const choices = structuredClone(trainedInput.choices);
+    for (const request of view.requests) {
+      if (request.key.startsWith("archetype:"))
+        choices.specializations[request.key] =
+          "Disciplina HTTP " + Object.keys(choices.specializations).length;
+      else if (request.key === "additionalSkills")
+        choices.additionalSkills = [
+          "dominio_de_dagas",
+          ...request.options.filter(
+            (id) =>
+              id !== "dominio_de_dagas" &&
+              !creationCatalog.skills.find((s) => s.id === id)!.specialized,
+          ),
+        ].slice(0, request.count);
+      else if (
+        request.key === "originFaculties" ||
+        request.key === "archetypeFaculties"
+      )
+        choices[request.key] = request.options.slice(0, request.count);
+    }
+    trainedInput = { ...trainedInput, choices };
+  }
+  const trainedCreate = {
+    action: "create",
+    operationId: randomUUID(),
+    input: trainedInput,
+  };
+  assert.equal((await post(trainedOwner, trainedCreate)).status, 200);
+  const trainedProfile = await get(trainedOwner),
+    daggers = trainedProfile.characters[0]!.progression.skills.find(
+      (s) => s.catalogId === "dominio_de_dagas",
+    )!;
+  assert.ok(daggers.training > 0 && daggers.training < 20);
+  const duplicatedInput = structuredClone(trainedInput);
+  duplicatedInput.choices.additionalSkills[1] = "dominio_de_dagas";
+  assert.equal(
+    (
+      await post(trainedOwner, {
+        ...trainedCreate,
+        operationId: randomUUID(),
+        input: duplicatedInput,
+      })
+    ).status,
+    400,
+  );
+  assert.deepEqual(await get(trainedOwner), trainedProfile);
   const duplicates = await Promise.all([
     post(first, create),
     post(first, create),

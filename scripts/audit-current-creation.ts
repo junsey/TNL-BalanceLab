@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { currentCreationCatalogData as catalog } from "../packages/fixtures/src/current-creation-catalog.ts";
 import {
   generateCurrentCharacter,
@@ -7,22 +7,29 @@ import {
   exportCurrentCreation,
   stateHash,
   currentCreationVersion,
+  playtestCreationVersion,
   rngVersion,
   type CurrentCreationInput,
 } from "../packages/engine/src/index.ts";
 
 const samples = Number(process.argv.find((arg) => /^\d+$/.test(arg)) ?? 1000);
+const auditVersion = process.argv.includes("--legacy-v3")
+  ? currentCreationVersion
+  : playtestCreationVersion;
 assert.ok(Number.isSafeInteger(samples) && samples >= 3 && samples <= 10000);
 const counts: Record<string, number> = {},
   traits: Record<string, number> = {};
 function complete(raw: CurrentCreationInput) {
   let input = currentCreationInputSchema.parse(raw);
   for (let step = 0; step < 12; step++) {
-    const result = generateCurrentCharacter(input, catalog);
+    const result = generateCurrentCharacter(input, catalog, auditVersion);
     if (result.status !== "needs_decisions") return result;
     const choices = structuredClone(input.choices);
     for (const request of result.requests) {
-      if (request.key.startsWith("archetype:"))
+      if (
+        request.key.startsWith("archetype:") ||
+        request.key.startsWith("additional:")
+      )
         choices.specializations[request.key] =
           "Disciplina de ensayo " +
           (Object.keys(choices.specializations).length + 1);
@@ -62,7 +69,7 @@ for (let index = 0; index < samples; index++) {
   });
   assert.equal(result.status, "complete");
   assert.equal(
-    stateHash(generateCurrentCharacter(result.input, catalog)),
+    stateHash(generateCurrentCharacter(result.input, catalog, auditVersion)),
     stateHash(result),
   );
   assert.deepEqual(result.startingCrystals, { small: 10, medium: 0, large: 0 });
@@ -100,27 +107,33 @@ for (let index = 0; index < samples; index++) {
     implementedWorld++;
   }
 }
-const frozen = "packages/engine/tests/fixtures/current-creation-v3.json";
+const suffix = auditVersion === currentCreationVersion ? "v3" : "v4";
+const frozen =
+  "packages/engine/tests/fixtures/current-creation-" + suffix + ".json";
 const fixture = {
-  creationVersion: currentCreationVersion,
+  creationVersion: auditVersion,
   catalogVersion: catalog.catalogVersion,
   catalogHash: stateHash(catalog),
   vectors,
 };
-if (process.argv.includes("--freeze"))
+if (process.argv.includes("--freeze")) {
+  assert.ok(
+    !existsSync(frozen),
+    "La referencia ya existe; no se sobrescribe una versión congelada",
+  );
   writeFileSync(frozen, JSON.stringify(fixture, null, 2) + "\n");
-else
+} else
   assert.deepEqual(
     fixture,
     JSON.parse(readFileSync(frozen, "utf8")),
     "Cambió la referencia vigente; no sobrescribir sin nueva versión y justificación",
   );
 writeFileSync(
-  "reports/current-creation-audit-v3.json",
+  "reports/current-creation-audit-" + suffix + ".json",
   JSON.stringify(
     {
       schemaVersion: 3,
-      creationVersion: currentCreationVersion,
+      creationVersion: auditVersion,
       rulesVersion: catalog.rulesVersion,
       catalogVersion: catalog.catalogVersion,
       catalogHash: stateHash(catalog),

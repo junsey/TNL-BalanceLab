@@ -212,7 +212,10 @@ try {
       if (preview.result.status === "complete") break;
       let changes = 0;
       for (const group of preview.groups) {
-        if (group.key.startsWith("archetype:")) {
+        if (
+          group.key.startsWith("archetype:") ||
+          group.key.startsWith("additional:")
+        ) {
           if (d.decisions.specializations[group.key]) continue;
           const input = p.getByRole("textbox", {
             name: group.label,

@@ -558,6 +558,11 @@ export function CharacterCreator({
         <div>
           <p className="series">CREAR PERSONAJE</p>
           <h2>Tu historia comienza aquí</h2>
+          <p>
+            Este asistente conserva la creación histórica. Para crear con las
+            reglas vigentes, cristales y Dominios elegibles,{" "}
+            <a href="/playtest/create">abrí el creador de Playtest</a>.
+          </p>
           <p aria-live="polite">
             Paso {step + 1} de 8 · {wizardSteps[step]}
           </p>

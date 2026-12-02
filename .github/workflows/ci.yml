@@ -45,6 +45,7 @@ jobs:
           npm run test:weapon-sprites-ui
           npm run test:playtest-home-ui
           npm run test:playtest-creation-ui
+          npm run test:trained-creation-ui
           npm run test:playtest-progression-ui
           npm run test:playtest-combat-ui
           npm run test:playtest-release-ui
@@ -74,6 +75,7 @@ jobs:
             reports/playtest-v2/combat-ui/
             reports/playtest-v2/release-ui/
             reports/shop-v1/
+            reports/playtest-fixes/
             reports/creation-ui/
             reports/creation-wizard/
             reports/secondary-dagger-ui/

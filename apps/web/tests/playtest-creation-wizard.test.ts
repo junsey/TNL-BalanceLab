@@ -74,7 +74,10 @@ test("Wizard Playtest:600 rutas, decisiones parciales, especializaciones y Facul
     ) {
       const decision = structuredClone(d.decisions);
       for (const group of p.groups) {
-        if (group.key.startsWith("archetype:")) {
+        if (
+          group.key.startsWith("archetype:") ||
+          group.key.startsWith("additional:")
+        ) {
           decision.specializations[group.key] =
             "Disciplina " +
             Object.keys(decision.specializations).indexOf(group.key) +
@@ -165,4 +168,28 @@ test("Wizard Playtest: cambio de ruta invalida dependencias con la misma tirada;
   assert.equal(d.step, 1);
   d = changeBasicCreationRoute(d, { sex: "female" });
   assert.equal(stateHash(basicCreationPreview(d).result), stateHash(before));
+});
+
+test("Wizard: actualiza borrador v3 sin repetir atributos ni decisiones de origen", () => {
+  const current = newBasicCreationDraft(
+      randomUUID(),
+      randomUUID(),
+      "legacy-draft",
+    ),
+    legacy = updateBasicCreationDraft(
+      { ...current, creationVersion: "core02-creation-v3" },
+      { revealed: [0, 1, 2, 3], step: 4 },
+    );
+  const before = basicCreationPreview(legacy).result;
+  const restored = restoreBasicCreationDraft(
+    JSON.stringify(legacy),
+    legacy.ownerId,
+  );
+  assert.equal(restored.creationVersion, "core02-creation-v4");
+  assert.deepEqual(restored.decisions, legacy.decisions);
+  assert.deepEqual(
+    basicCreationPreview(restored).result.attributes,
+    before.attributes,
+  );
+  assert.equal(restored.input.seed, legacy.input.seed);
 });

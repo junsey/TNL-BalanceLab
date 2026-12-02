@@ -24,7 +24,10 @@ function complete(raw: CurrentCreationInput) {
     if (result.status !== "needs_decisions") return result;
     const choices = structuredClone(input.choices);
     for (const request of result.requests) {
-      if (request.key.startsWith("archetype:"))
+      if (
+        request.key.startsWith("archetype:") ||
+        request.key.startsWith("additional:")
+      )
         choices.specializations[request.key] =
           "Disciplina de ensayo " +
           (Object.keys(choices.specializations).length + 1);
@@ -257,8 +260,7 @@ test("Creación vigente:600 rutas reproducibles, reservas con Bonificación y si
     );
     assert.ok(
       additional.every(
-        (skill) =>
-          !catalog.skills.find((s) => s.id === skill.catalogId)!.trained,
+        (skill) => !catalog.skills.find((s) => s.id === skill.catalogId)!.seer,
       ),
     );
     origins.add(result.route.socialOriginId!);
@@ -309,7 +311,7 @@ test("Creación vigente: Foreteller reserva Facultades, veterano solo maximiza c
   }
 });
 
-test("Creación vigente: Ficino no duplica Lectura táctil ni habilidades Entrenadas adicionales", () => {
+test("Creación vigente: Ficino no duplica Lectura táctil y permite Dominios adicionales", () => {
   const result = complete({
     mode: "manual",
     cityId: "ficino_city_982",
@@ -329,7 +331,14 @@ test("Creación vigente: Ficino no duplica Lectura táctil ni habilidades Entren
   assert.throws(() => generateCurrentCharacter(duplicate, catalog));
   const trained = structuredClone(result.input);
   trained.choices.additionalSkills[0] = "dominio_de_dagas";
-  assert.throws(() => generateCurrentCharacter(trained, catalog));
+  assert.ok(
+    generateCurrentCharacter(trained, catalog).skills.some(
+      (s) => s.catalogId === "dominio_de_dagas",
+    ),
+  );
+  assert.throws(() =>
+    generateCurrentCharacter(trained, catalog, "core02-creation-v3"),
+  );
   assert.throws(() =>
     currentCreationInputSchema.parse({
       ...result.input,
@@ -457,6 +466,90 @@ test("Creación vigente: tres referencias congeladas conservan resultado y archi
     }[];
   };
   assert.equal(fixture.catalogHash, stateHash(catalog));
+  for (const vector of fixture.vectors) {
+    const result = generateCurrentCharacter(
+      vector.input,
+      catalog,
+      "core02-creation-v3",
+    );
+    assert.equal(stateHash(result), vector.resultHash);
+    assert.equal(
+      stateHash(JSON.parse(exportCurrentCreation(result, catalog))),
+      vector.nativeHash,
+    );
+  }
+});
+
+test("Creación v4: Scholar/Medic eligen Dominios y Entrenadas inferiores a20; duplicados y Facultades no genéricas", () => {
+  for (const [archetypeId, domain] of [
+    ["scholar", "dominio_de_dagas"],
+    ["medic", "dominio_de_espadas"],
+  ]) {
+    const initial = complete({
+      mode: "manual",
+      cityId: "ficino_city_982",
+      socialOriginId: "ficino_city_982_poblacion_comun",
+      archetypeId,
+      seed: "trained-" + archetypeId,
+      name: archetypeId,
+    });
+    const input = structuredClone(initial.input);
+    assert.ok(input.choices.additionalSkills.length);
+    input.choices.additionalSkills[0] = domain!;
+    const result = generateCurrentCharacter(input, catalog),
+      skill = result.skills.find((s) => s.catalogId === domain)!;
+    assert.ok(skill && skill.training > 0 && skill.training < 20);
+    assert.equal(result.creationVersion, "core02-creation-v4");
+    assert.equal(result.startingCrystals!.small, 10);
+    const duplicate = structuredClone(input);
+    duplicate.choices.additionalSkills[1] = domain!;
+    assert.throws(() => generateCurrentCharacter(duplicate, catalog));
+    const faculty = structuredClone(input);
+    faculty.choices.additionalSkills[0] = catalog.skills.find(
+      (s) => s.seer,
+    )!.id;
+    assert.throws(() => generateCurrentCharacter(faculty, catalog));
+    assert.deepEqual(
+      importCurrentCreation(exportCurrentCreation(result, catalog), catalog),
+      result,
+    );
+  }
+});
+
+test("Creación v4: especialización explícita, normalización y duplicado de origen rechazado", () => {
+  const initial = complete({
+    mode: "manual",
+    cityId: "ficino_city_982",
+    socialOriginId: "ficino_city_982_poblacion_comun",
+    archetypeId: "scholar",
+    seed: "new-specialization",
+    name: "Scholar",
+  });
+  const input = structuredClone(initial.input);
+  input.choices.additionalSkills[0] = "sapiencia";
+  input.choices.specializations["additional:sapiencia"] =
+    "  Historia   Militar  ";
+  const result = generateCurrentCharacter(input, catalog);
+  assert.ok(
+    result.skills.some(
+      (s) =>
+        s.id === "sapiencia:historia_militar" &&
+        s.label === "Sapiencia (Historia Militar)",
+    ),
+  );
+  input.choices.specializations["additional:sapiencia"] = " lectura   TÁCTIL ";
+  assert.throws(() => generateCurrentCharacter(input, catalog), /duplicada/);
+  input.choices.specializations["additional:sapiencia"] = "...";
+  assert.throws(() => generateCurrentCharacter(input, catalog), /inválida/);
+});
+
+test("Creación v4: referencias nuevas reproducibles sin modificar el archivo v3", () => {
+  const fixture = JSON.parse(
+    readFileSync(
+      new URL("./fixtures/current-creation-v4.json", import.meta.url),
+      "utf8",
+    ),
+  );
   for (const vector of fixture.vectors) {
     const result = generateCurrentCharacter(vector.input, catalog);
     assert.equal(stateHash(result), vector.resultHash);

@@ -1,0 +1,35 @@
+{
+  "checks": [
+    {
+      "width": 1440,
+      "city": "ficino_city_982",
+      "archetype": "scholar",
+      "domain": "dominio_de_dagas",
+      "training": 13,
+      "version": "core02-creation-v4",
+      "reload": true,
+      "axe": 0
+    },
+    {
+      "width": 900,
+      "city": "augyre_siege",
+      "archetype": "medic",
+      "domain": "dominio_de_espadas",
+      "training": 11,
+      "version": "core02-creation-v4",
+      "reload": true,
+      "axe": 0
+    },
+    {
+      "width": 390,
+      "city": "high_aerie",
+      "archetype": "scholar",
+      "domain": "dominio_de_dagas",
+      "training": 11,
+      "version": "core02-creation-v4",
+      "reload": true,
+      "axe": 0
+    }
+  ],
+  "errors": []
+}

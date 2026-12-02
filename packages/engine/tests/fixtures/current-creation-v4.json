@@ -1,0 +1,61 @@
+{
+  "creationVersion": "core02-creation-v4",
+  "catalogVersion": "creation-catalog-2026-11-24-v3",
+  "catalogHash": "a04833c649047e55a49e5a0459f85b929f275da93ef1921f7c8be017c1323789",
+  "vectors": [
+    {
+      "input": {
+        "seed": "current-creation-audit-0",
+        "name": "Ensayo",
+        "mode": "assisted",
+        "sex": "male",
+        "cityId": "augyre_siege",
+        "attributes": {},
+        "choices": {
+          "specializations": {},
+          "originFaculties": [],
+          "archetypeFaculties": [],
+          "additionalSkills": ["aguante", "atletismo"]
+        }
+      },
+      "resultHash": "6b395c06ec48d939419a7fdf684d78e12f200b21fe111a0902a00bfceeaee6c0",
+      "nativeHash": "e6a9a63dd9b8c2e9e3634a64eada05f664cec074b758cef99a6deb73354fc3fd"
+    },
+    {
+      "input": {
+        "seed": "current-creation-audit-1",
+        "name": "Ensayo",
+        "mode": "assisted",
+        "sex": "female",
+        "cityId": "ficino_city_982",
+        "attributes": {},
+        "choices": {
+          "specializations": {},
+          "originFaculties": [],
+          "archetypeFaculties": [],
+          "additionalSkills": ["aguante", "atletismo"]
+        }
+      },
+      "resultHash": "f170e29d2a5d66607674d09652a17885cf9e0d01d90c08647395384fcf4df650",
+      "nativeHash": "e7bf18c67047917b574e7d1e3d89e669b919ebc52b9797c41798bec7474b91aa"
+    },
+    {
+      "input": {
+        "seed": "current-creation-audit-2",
+        "name": "Ensayo",
+        "mode": "assisted",
+        "sex": "male",
+        "cityId": "high_aerie",
+        "attributes": {},
+        "choices": {
+          "specializations": {},
+          "originFaculties": [],
+          "archetypeFaculties": [],
+          "additionalSkills": ["aguante", "atletismo", "lucha"]
+        }
+      },
+      "resultHash": "e50677a85d43ece05ff5186aff4a502ded9a4423c16251ccf4de5d2c74a83a9e",
+      "nativeHash": "7cf421cfa97cb4dab52df8179dcdc6bcef3d7b79af201841d2e2bf047e80ccb3"
+    }
+  ]
+}

@@ -13,6 +13,9 @@ import {
 } from "./current-rules.ts";
 import { startingExperienceCrystals } from "../../schemas/src/current-rules.ts";
 import { stateHash, canonicalJson } from "./state.ts";
+export const playtestCreationVersion = "core02-creation-v4";
+export type CurrentCreationVersion =
+  typeof currentCreationVersion | typeof playtestCreationVersion;
 /** A commercial valuation is presentation of source dice, never liquid money. */
 export function currentCreationPossessionView(
   result: Pick<CurrentCreationResult, "possessions">,
@@ -46,7 +49,7 @@ export type CurrentCreationResult = Omit<
   "schemaVersion" | "input" | "creationVersion"
 > & {
   schemaVersion: 3;
-  creationVersion: typeof currentCreationVersion;
+  creationVersion: CurrentCreationVersion;
   input: z.infer<typeof currentCreationInputSchema>;
   startingCrystals: z.infer<typeof startingExperienceCrystals> | null;
   initialGoldTokens: number | null;
@@ -56,6 +59,7 @@ export type CurrentCreationResult = Omit<
 export function generateCurrentCharacter(
   raw: CurrentCreationInput,
   catalogInput: unknown,
+  version: CurrentCreationVersion = playtestCreationVersion,
 ): CurrentCreationResult {
   const catalog = parseCreationCatalog(catalogInput),
     input = currentCreationInputSchema.parse(raw);
@@ -65,6 +69,7 @@ export function generateCurrentCharacter(
     { ...input, choices: { ...input.choices, freePoints: {} } },
     catalog,
     true,
+    version === playtestCreationVersion,
   );
   const skills = [...result.skills];
   if (result.reserves)
@@ -101,7 +106,7 @@ export function generateCurrentCharacter(
   return {
     ...result,
     schemaVersion: 3,
-    creationVersion: currentCreationVersion,
+    creationVersion: version,
     input: currentCreationInputSchema.parse({
       ...result.input,
       choices: {
@@ -133,8 +138,9 @@ export function exportCurrentCreation(
   if (result.status !== "complete" || !result.input.name)
     throw new RangeError("Completá y nombrá el personaje antes de guardarlo");
   if (
-    stateHash(generateCurrentCharacter(result.input, catalog)) !==
-    stateHash(result)
+    stateHash(
+      generateCurrentCharacter(result.input, catalog, result.creationVersion),
+    ) !== stateHash(result)
   )
     throw new RangeError("Ficha no reproducible desde sus decisiones");
   const payload = {
@@ -157,12 +163,19 @@ export function importCurrentCreation(text: string, catalogInput: unknown) {
   const stored = z
     .object({
       schemaVersion: z.literal(3),
-      creationVersion: z.literal(currentCreationVersion),
+      creationVersion: z.enum([
+        currentCreationVersion,
+        playtestCreationVersion,
+      ]),
       rulesVersion: z.literal(currentRulesVersion),
       input: currentCreationInputSchema,
     })
     .parse(record.creation);
-  const result = generateCurrentCharacter(stored.input, catalog);
+  const result = generateCurrentCharacter(
+    stored.input,
+    catalog,
+    stored.creationVersion,
+  );
   if (
     result.status !== "complete" ||
     !result.input.name ||

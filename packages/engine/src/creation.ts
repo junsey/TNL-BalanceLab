@@ -132,6 +132,7 @@ export function generateCreationWithRules(
   raw: CreationInput,
   catalogInput: unknown,
   current: boolean,
+  trainedAdditional = false,
 ): CreationResult {
   const c = parseCreationCatalog(catalogInput),
     input = creationInputSchema.parse(raw);
@@ -341,6 +342,12 @@ export function generateCreationWithRules(
     specialization?: string,
     maximum = false,
   ) => {
+    if (trainedAdditional && specialization) {
+      specialization = specialization.trim().replace(/\s+/g, " ");
+      if (!normalize(specialization))
+        throw new RangeError("Especialización inválida");
+      label = skill.label + " (" + specialization + ")";
+    }
     const skillId =
       skill.id + (specialization ? ":" + normalize(specialization) : "");
     if (result.skills.some((s) => s.id === skillId))
@@ -512,10 +519,11 @@ export function generateCreationWithRules(
   const extraCount = extra?.count ?? 0;
   const eligible = c.skills.filter(
     (s) =>
-      !s.specialized &&
-      (!current || !s.trained) &&
+      (!s.specialized || trainedAdditional) &&
+      (!current || trainedAdditional || !s.trained) &&
       !s.seer &&
-      !result.skills.some((x) => x.catalogId === s.id),
+      ((s.specialized && trainedAdditional) ||
+        !result.skills.some((x) => x.catalogId === s.id)),
   );
   if (extraCount && !input.choices.additionalSkills.length)
     request(
@@ -534,7 +542,15 @@ export function generateCreationWithRules(
       throw new RangeError("Habilidades adicionales inválidas o duplicadas");
     for (const id of selected) {
       const s = c.skills.find((s) => s.id === id)!;
-      add(s, s.label, extra!.formula, "additional", undefined, veteran);
+      const key = "additional:" + s.id;
+      const specialization = s.specialized
+        ? input.choices.specializations[key]
+        : undefined;
+      if (s.specialized && !specialization) {
+        request(key, "Elegí especialización adicional: " + s.label, 1, []);
+        continue;
+      }
+      add(s, s.label, extra!.formula, "additional", specialization, veteran);
     }
   }
   if (!current) {

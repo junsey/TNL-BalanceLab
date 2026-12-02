@@ -3,6 +3,7 @@ import {
   currentCreationInputSchema,
   generateCurrentCharacter,
   type CurrentCreationResult,
+  playtestCreationVersion,
 } from "../../../packages/engine/src/current-creation.ts";
 import {
   currentCreationCatalogData as catalog,
@@ -43,7 +44,7 @@ export const basicCreationDraftSchema = z
   .strictObject({
     version: z.literal(1),
     catalogVersion: z.literal(currentCreationCatalogVersion),
-    creationVersion: z.literal(currentCreationVersion),
+    creationVersion: z.enum([currentCreationVersion, playtestCreationVersion]),
     ownerId: z.uuid(),
     operationId: z.uuid(),
     step: z.number().int().min(0).max(6),
@@ -78,19 +79,48 @@ export function basicCreationPreview(draft: DraftContent) {
     archetypeFaculties: [] as string[],
     additionalSkills: [] as string[],
   };
-  let result = generateCurrentCharacter({ ...draft.input, choices }, catalog);
+  let result = generateCurrentCharacter(
+    { ...draft.input, choices },
+    catalog,
+    draft.creationVersion,
+  );
   for (const r of result.requests)
     if (r.key.startsWith("archetype:")) groups.set(r.key, r);
+  for (const id of draft.decisions.additionalSkills) {
+    const skill = catalog.skills.find((s) => s.id === id);
+    if (skill?.specialized && !skill.seer)
+      groups.set("additional:" + id, {
+        key: "additional:" + id,
+        label: "Elegí especialización adicional: " + skill.label,
+        count: 1,
+        options: [],
+      });
+  }
   for (const [key, value] of Object.entries(draft.decisions.specializations))
     if (value.trim()) {
-      if (!groups.has(key)) {
+      const extra =
+        key.startsWith("additional:") &&
+        draft.decisions.additionalSkills.includes(
+          key.slice("additional:".length),
+        ) &&
+        catalog.skills.some(
+          (s) =>
+            s.id === key.slice("additional:".length) &&
+            s.specialized &&
+            !s.seer,
+        );
+      if (!groups.has(key) && !extra) {
         problems.push("Especialización ajena al Arquetipo");
         continue;
       }
       choices.specializations[key] = value.trim();
     }
   try {
-    result = generateCurrentCharacter({ ...draft.input, choices }, catalog);
+    result = generateCurrentCharacter(
+      { ...draft.input, choices },
+      catalog,
+      draft.creationVersion,
+    );
   } catch (e) {
     problems.push(e instanceof Error ? e.message : "Especialización inválida");
     return {
@@ -124,7 +154,18 @@ export function basicCreationPreview(draft: DraftContent) {
       break;
     }
     if (!applied) break;
-    result = generateCurrentCharacter({ ...draft.input, choices }, catalog);
+    try {
+      result = generateCurrentCharacter(
+        { ...draft.input, choices },
+        catalog,
+        draft.creationVersion,
+      );
+    } catch (e) {
+      problems.push(
+        e instanceof Error ? e.message : "Especialización inválida",
+      );
+      break;
+    }
   }
   for (const key of [
     "originFaculties",
@@ -154,7 +195,7 @@ export function newBasicCreationDraft(
   return seal({
     version: 1,
     catalogVersion: currentCreationCatalogVersion,
-    creationVersion: currentCreationVersion,
+    creationVersion: playtestCreationVersion,
     ownerId,
     operationId,
     step: 0,
@@ -177,7 +218,9 @@ export function restoreBasicCreationDraft(raw: string, ownerId: string) {
     throw new RangeError(
       "El borrador no coincide con su perfil, catálogo o decisiones",
     );
-  return d;
+  return d.creationVersion === playtestCreationVersion
+    ? d
+    : seal({ ...d, creationVersion: playtestCreationVersion });
 }
 export function updateBasicCreationDraft(
   draft: BasicCreationDraft,
