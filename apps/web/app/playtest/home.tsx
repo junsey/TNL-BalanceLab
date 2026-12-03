@@ -209,7 +209,7 @@ export function PlaytestHome() {
                 {encounter
                   ? "Concluí tu encuentro actual para comenzar otro."
                   : playtestFeatures.combat
-                    ? "Encuentro de ensayo con modelos compatibles; sin recompensas. Si falta un arma, gestioná Equipamiento."
+                    ? "Encuentro de ensayo con modelos compatibles y recompensa por victoria. Si falta un arma, gestioná Equipamiento."
                     : "La presentación de combate se conecta en la etapa11. Tu ficha y equipo ya se conservan."}
               </p>
             </section>

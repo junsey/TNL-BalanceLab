@@ -133,10 +133,14 @@ test("Playtest: pausa en acciones/defensas del PJ, IA enemiga, replay y reanudac
   assert.equal(stateHash(replay), stateHash(e.state));
   assert.equal(stateHash(e.finalSnapshot), stateHash(e.state));
   assert.deepEqual(p.characters[0]!.progression.crystals, {
-    small: 10,
-    medium: 0,
-    large: 0,
+    small: 10 + (e.reward?.crystals.small ?? 0),
+    medium: e.reward?.crystals.medium ?? 0,
+    large: e.reward?.crystals.large ?? 0,
   });
+  assert.equal(
+    e.reward?.status,
+    e.outcome === "won_encounter" ? "awarded" : "none",
+  );
 });
 test("Playtest: niveles independientes, bloqueados y pendientes; solo victoria desbloquea, máximo5", () => {
   const p = watchmanPlaytestFixture(),

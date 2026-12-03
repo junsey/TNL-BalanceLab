@@ -10,8 +10,8 @@ Se conserva la aprobación directa del usuario: dinero de cada origen, escudos d
 | 1 | Entrenadas/Dominios elegibles en creación | `00ec920`; publicado y remoto verificado |
 | 2 | Uso de armas con Dominio0 | `87eb7fa`; publicado y remoto verificado |
 | 3 | Aprendizaje con riesgo de cristales | `e7cdf58`; publicado, remoto y despliegue Vercel verificados |
-| 4 | Catálogo comercial, compras y ventas | Implementado y verificado; commit de esta etapa |
-| 5 | Lotes de recompensa por victoria | Pendiente |
+| 4 | Catálogo comercial, compras y ventas | `e6289e4`; publicado y remoto verificado |
+| 5 | Lotes de recompensa por victoria | Implementado; verificando entrega |
 | 6 | QA real de ciclo jugable y publicación | Pendiente |
 
 Cada etapa se publica en `main` con verificación y SHA remoto. Los snapshots históricos y los saldos existentes se conservan; no se actualizan reglas de encuentros guardados silenciosamente.
@@ -41,3 +41,15 @@ Verificación02/12:215 pruebas, lint/formato/typecheck/build y API PostgreSQL ai
 Catálogo comercialv3 con tabla nueva aprobada, Comprar/Vender, búsqueda/filtros, detalle/sprites, cantidades e importes, confirmación accesible y recuperación tras red/recarga. Precio y saldo calculados en servidor, ventas floor(precio/2) por unidad, equipo puesto bloqueado, sin autoequipar ni entrenar. Narrativa preservada en inventario y excluida de comercio. Escudos aprobados integrados al proveedorv3 de encuentros nuevos; snapshots previos intactos. Correspondencias y única referencia sin equivalencia (Espada larga) en docs/shop-v1.md.
 
 Verificación02/12:218pruebas, lint/formato/types/build/test:web correctos. Transacciones HTTP reales aisladas verifican propiedad, precio falso, concurrencia, idempotencia y saldos. UI1440/900/390 con axe0, sin overflow, saldo insuficiente, compra repetida recuperada, venta/equipado. Regresión equipo y sprites1440/390 correcta. La actualización del catálogo reduce a seis las armas comerciales; el séptimo sprite/modelo sigue disponible en inventario y Avanzado. Sin migración SQL destructiva.
+
+## Etapa5
+
+Recompensas experimentales playtest-rewards-v1: seis tablas de diez lotes equiprobables, una tirada d10 independiente de los dados de combate. Se registra tabla/versión/lote/cantidades/encuentro/personaje/evento de victoria. Cierre, premio y desbloqueo comparten transacción; solo primera victoria de cada nivel de Coliseo, aleatorio premia cada victoria nueva. Derrota, huida, abandono e históricos no cobran. Encuentros previos sin política no migran ni ganan premios retroactivos. Niveles4/5 conservan sus composiciones pendientes.
+
+Se conserva finalSnapshot antes de restituir el baseline autorizado, sin modificar cristales/oro salvo el premio ni crear objetos comprados extra. Resultado muestra solo recursos positivos y motivo si no cobra; Home consulta el saldo persistido. JSON agrega campos opcionales sin alterar históricos ni requerir DDL.
+
+Verificación02/12:220pruebas, las60filas extraídas del documento como fixture independiente y comparación exacta; techos, caras1–10, idempotencia/primera victoria, derrota/huida/abandono e históricos. Reporte de60000victorias elegibles con distribución y medias, sin reajuste automático. API real PostgreSQL aislado completa tres victorias con IA, comprueba rollback SQL al cerrar, doble petición final, premio único, desbloqueo y repetición sin premio. Lint/formato/typecheck/build correctos; UI de combate y resultado/reload1440/1280/900/390 con axe0 y baseline anterior preservado. CI47011929169 de etapa3 y despliegue Vercel correctos.
+
+## Mejora adicional solicitada durante la etapa5
+
+Después del cierre integral: iconos para todos los artículos de Tienda y navegación en tres pestañas Armas/Armaduras (incluye escudos)/Consumibles. No se borran posesiones narrativas del inventario; permanecen fuera de la tienda comercial.

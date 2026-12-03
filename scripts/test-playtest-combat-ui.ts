@@ -25,7 +25,9 @@ import {
 } from "../packages/engine/src/automation.ts";
 
 const origin = process.env.TNL_UI_URL ?? "http://127.0.0.1:3000",
-  folder = "reports/playtest-v2/combat-ui",
+  folder = process.argv.includes("--rewards")
+    ? "reports/playtest-fixes/rewards/ui"
+    : "reports/playtest-v2/combat-ui",
   now = "2026-11-30T17:00:00.000Z";
 mkdirSync(folder, { recursive: true });
 const browser = await chromium.launch({ channel: "chrome", headless: true }),
@@ -249,6 +251,39 @@ try {
     await expect(
       p.getByRole("region", { name: "Resultado del encuentro" }),
     ).toBeVisible();
+    if (e.reward?.status === "awarded") {
+      const reward = p.getByRole("region", {
+        name: "Recompensas recibidas",
+        exact: true,
+      });
+      await expect(reward).toContainText(
+        `+${e.reward.goldTokens} Fichas doradas`,
+      );
+      await expect(reward).toBeVisible();
+      await expect(reward.getByRole("listitem")).toHaveCount(
+        1 + Object.values(e.reward.crystals).filter((n) => n > 0).length,
+      );
+    } else
+      await expect(
+        p.getByRole("region", { name: "Resultado del encuentro" }),
+      ).toContainText(
+        e.reward?.reason ?? "Encuentro histórico sin recompensas",
+      );
+    const rewardBalance = JSON.stringify(
+        profile.characters[0]!.progression.crystals,
+      ),
+      rewardGold = profile.characters[0]!.goldTokens,
+      postsBeforeReload = posts;
+    await p.reload();
+    await expect(
+      p.getByRole("region", { name: "Resultado del encuentro" }),
+    ).toBeVisible();
+    assert.equal(posts, postsBeforeReload);
+    assert.equal(profile.characters[0]!.goldTokens, rewardGold);
+    assert.equal(
+      JSON.stringify(profile.characters[0]!.progression.crystals),
+      rewardBalance,
+    );
     await capture(p, "result", width);
     await p.goto(origin + "/playtest/coliseum");
     await expect(p.locator(".pt-levels article")).toHaveCount(5);
@@ -264,6 +299,7 @@ try {
       posts,
       outcome: e.outcome,
       events: e.events.length,
+      reward: e.reward,
       axe: 0,
       columns: rects,
     });

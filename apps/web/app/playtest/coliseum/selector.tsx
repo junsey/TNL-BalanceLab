@@ -28,7 +28,8 @@ export function ColiseumSelector() {
           />
           <p className="pt-notice">
             Composiciones de ensayo. Los niveles sin configuración aprobada
-            permanecen pendientes; no hay recompensas.
+            permanecen pendientes. Cada nivel premia solo su primera victoria
+            por personaje; podés repetirlo para practicar.
           </p>
           {data.profile.activeEncounterId && (
             <a

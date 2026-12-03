@@ -1,5 +1,9 @@
 import { z } from "zod";
 import {
+  playtestRewardReceipt,
+  playtestRewardVersion,
+} from "./playtest-rewards.ts";
+import {
   progressionCharacter,
   improvementSelection,
   improveCurrentCharacter,
@@ -98,6 +102,8 @@ export const playtestOperation = z.strictObject({
   createdAt: z.iso.datetime(),
 });
 export const playtestEncounter = z.strictObject({
+  rewardPolicy: z.literal(playtestRewardVersion).optional(),
+  reward: playtestRewardReceipt.optional(),
   id,
   ownerId: id,
   characterId: id,

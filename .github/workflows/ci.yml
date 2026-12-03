@@ -31,6 +31,7 @@ jobs:
       - run: npm run audit:ai
       - run: npm run audit:integration
       - run: npm run build
+      - run: npm run audit:rewards
       - run: npm run test:web
         env:
           TNL_TEST_DATABASE_URL: postgresql://tnl:test@127.0.0.1:5432/tnl

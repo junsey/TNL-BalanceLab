@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { encounterReward, playtestRewardVersion } from "./playtest-rewards.ts";
+import { experienceCrystals } from "../../schemas/src/current-rules.ts";
 import { action } from "../../schemas/src/index.ts";
 import {
   startTacticalEncounter,
@@ -154,6 +156,33 @@ export function finalizePlaytestEncounter(
   if (!state.outcome && !abandoned)
     throw new PlaytestConflict("El encuentro todavía está activo");
   const c = findOwnedCharacter(profile, e.characterId);
+  const reward = e.rewardPolicy
+    ? encounterReward({
+        policy: e.rewardPolicy,
+        encounterId: e.id,
+        characterId: c.id,
+        seed: e.seed,
+        kind: e.kind,
+        level: e.level,
+        outcome: abandoned ? "abandoned" : state.outcome,
+        completedLevels: c.completedLevels,
+        eventSequence: e.events.length,
+        victoryEventHash: stateHash(e.events.at(-1) ?? state),
+      })
+    : undefined;
+  if (reward?.status === "awarded") {
+    const gold = c.goldTokens + reward.goldTokens;
+    if (!Number.isSafeInteger(gold))
+      throw new RangeError("Saldo fuera de rango");
+    const crystals = experienceCrystals.parse({
+      small: c.progression.crystals.small + reward.crystals.small,
+      medium: c.progression.crystals.medium + reward.crystals.medium,
+      large: c.progression.crystals.large + reward.crystals.large,
+    });
+    c.goldTokens = gold;
+    c.progression.crystals = crystals;
+  }
+  if (reward) e.reward = reward;
   e.finalSnapshot = json(state);
   e.outcome = abandoned ? "abandoned" : state.outcome;
   e.finalizedAt = now;
@@ -262,6 +291,7 @@ export function startPlaytestEncounter(
     );
   const initial = startTacticalEncounter(setup).state;
   const e: Encounter = {
+    rewardPolicy: playtestRewardVersion,
     id: context.id,
     ownerId: profile.id,
     characterId: c.id,
@@ -272,6 +302,7 @@ export function startPlaytestEncounter(
       ...simulationVersions(setup, initial.engineVersion),
       provider: provider.version,
       encounter: playtestEncounterVersion,
+      rewards: playtestRewardVersion,
     }),
     seed: context.seed,
     state: json(initial),

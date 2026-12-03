@@ -335,7 +335,30 @@ function CombatSession({
             Resultado del estado final del combate. Los recursos y el equipo
             inicial ya fueron restituidos para continuar las pruebas en Home.
           </p>
-          <p>Las recompensas aún no están habilitadas.</p>
+          {e.reward?.status === "awarded" ? (
+            <section aria-label="Recompensas recibidas">
+              <h3>Lote de victoria {e.reward.row}</h3>
+              <ul>
+                {e.reward.goldTokens > 0 && (
+                  <li>+{e.reward.goldTokens} Fichas doradas</li>
+                )}
+                {(["small", "medium", "large"] as const)
+                  .filter((size) => e.reward!.crystals[size] > 0)
+                  .map((size) => (
+                    <li key={size}>
+                      +{e.reward!.crystals[size]} Cristales{" "}
+                      {size === "small"
+                        ? "pequeños"
+                        : size === "medium"
+                          ? "medianos"
+                          : "grandes"}
+                    </li>
+                  ))}
+              </ul>
+            </section>
+          ) : (
+            <p>{e.reward?.reason ?? "Encuentro histórico sin recompensas."}</p>
+          )}
           <a className="pt-primary" href="/playtest">
             Volver a Home
           </a>
