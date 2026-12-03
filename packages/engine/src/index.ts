@@ -36,3 +36,4 @@ export * from "./playtest-profile.ts";
 export * from "./playtest-encounters.ts";
 export * from "./playtest-combat-character.ts";
 export * from "./playtest-equipment.ts";
+export * from "./attack-profiles.ts";

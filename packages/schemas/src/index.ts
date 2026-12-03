@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { weaponAttackProfiles } from "./attack-profiles.ts";
+export * from "./attack-profiles.ts";
 export * from "./capabilities.ts";
 export * from "./current-rules.ts";
 
@@ -48,6 +50,7 @@ export const creature = z.strictObject({
 });
 export const weapon = z.strictObject({
   ...equipment,
+  attackProfiles: weaponAttackProfiles.optional(),
   category,
   skill: z
     .strictObject({
