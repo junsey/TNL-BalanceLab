@@ -1,0 +1,302 @@
+{
+  "scope": "Sesión real, build producción y SQL aislado; ningún response.fulfill. Fixture solo elige semillas de combate válidas y persiste resultados de aprendizaje controlados para comprobar recuperación idempotente. No cambia estadísticas, inventario o dinero ni fuerza resultados en producción.",
+  "checks": [
+    {
+      "name": "created-home",
+      "width": 390,
+      "axe": 0,
+      "overflow": false
+    },
+    {
+      "name": "created-home",
+      "width": 900,
+      "axe": 0,
+      "overflow": false
+    },
+    {
+      "name": "created-home",
+      "width": 1440,
+      "axe": 0,
+      "overflow": false
+    },
+    {
+      "name": "equipped",
+      "width": 390,
+      "axe": 0,
+      "overflow": false
+    },
+    {
+      "name": "equipped",
+      "width": 900,
+      "axe": 0,
+      "overflow": false
+    },
+    {
+      "name": "equipped",
+      "width": 1440,
+      "axe": 0,
+      "overflow": false
+    },
+    {
+      "name": "domain-zero-combat",
+      "width": 390,
+      "axe": 0,
+      "overflow": false
+    },
+    {
+      "name": "domain-zero-combat",
+      "width": 900,
+      "axe": 0,
+      "overflow": false
+    },
+    {
+      "name": "domain-zero-combat",
+      "width": 1440,
+      "axe": 0,
+      "overflow": false
+    },
+    {
+      "fight": "random",
+      "seed": "playable-loop-random-2",
+      "outcome": "won_encounter",
+      "reward": {
+        "version": "playtest-rewards-v1",
+        "rngVersion": "mulberry32-utf8-v1",
+        "status": "awarded",
+        "reason": null,
+        "tableId": "random",
+        "row": 4,
+        "goldTokens": 5,
+        "crystals": {
+          "small": 1,
+          "medium": 0,
+          "large": 0
+        },
+        "encounterId": "137a4e61-eaa3-46ec-929b-f30a9b2f0a38",
+        "characterId": "81ff9b68-1862-4bcb-aaae-501d9e6738c1",
+        "eventSequence": 30,
+        "victoryEventHash": "b1726dd3c5aa2a26c7c44099e62235417fa2c438468b295984a5608238c8298d"
+      }
+    },
+    {
+      "name": "victory",
+      "width": 390,
+      "axe": 0,
+      "overflow": false
+    },
+    {
+      "name": "victory",
+      "width": 900,
+      "axe": 0,
+      "overflow": false
+    },
+    {
+      "name": "victory",
+      "width": 1440,
+      "axe": 0,
+      "overflow": false
+    },
+    {
+      "name": "learn-failed",
+      "width": 390,
+      "axe": 0,
+      "overflow": false
+    },
+    {
+      "name": "learn-failed",
+      "width": 900,
+      "axe": 0,
+      "overflow": false
+    },
+    {
+      "name": "learn-failed",
+      "width": 1440,
+      "axe": 0,
+      "overflow": false
+    },
+    {
+      "name": "learn-success",
+      "width": 390,
+      "axe": 0,
+      "overflow": false
+    },
+    {
+      "name": "learn-success",
+      "width": 900,
+      "axe": 0,
+      "overflow": false
+    },
+    {
+      "name": "learn-success",
+      "width": 1440,
+      "axe": 0,
+      "overflow": false
+    },
+    {
+      "fight": "coliseum",
+      "seed": "playable-loop-coliseum-0",
+      "outcome": "won_encounter",
+      "reward": {
+        "version": "playtest-rewards-v1",
+        "rngVersion": "mulberry32-utf8-v1",
+        "status": "awarded",
+        "reason": null,
+        "tableId": "coliseum-1",
+        "row": 7,
+        "goldTokens": 10,
+        "crystals": {
+          "small": 2,
+          "medium": 0,
+          "large": 0
+        },
+        "encounterId": "d25b21bc-f5a0-4ac3-a77b-2516ead7945b",
+        "characterId": "81ff9b68-1862-4bcb-aaae-501d9e6738c1",
+        "eventSequence": 9,
+        "victoryEventHash": "e6bf6d428c8f4843677ba53aea14b6de8106d958c4ce8da6f0a6a24ea974979a"
+      }
+    },
+    {
+      "fight": "coliseum",
+      "seed": "playable-loop-coliseum-0",
+      "outcome": "won_encounter",
+      "reward": {
+        "version": "playtest-rewards-v1",
+        "rngVersion": "mulberry32-utf8-v1",
+        "status": "none",
+        "reason": "El premio de este nivel ya fue cobrado por este personaje",
+        "tableId": null,
+        "row": null,
+        "goldTokens": 0,
+        "crystals": {
+          "small": 0,
+          "medium": 0,
+          "large": 0
+        },
+        "encounterId": "27231b31-9f8c-4bc9-b075-0668591b8d45",
+        "characterId": "81ff9b68-1862-4bcb-aaae-501d9e6738c1",
+        "eventSequence": 9,
+        "victoryEventHash": "e6bf6d428c8f4843677ba53aea14b6de8106d958c4ce8da6f0a6a24ea974979a"
+      }
+    },
+    {
+      "name": "repeat-no-reward",
+      "width": 390,
+      "axe": 0,
+      "overflow": false
+    },
+    {
+      "name": "repeat-no-reward",
+      "width": 900,
+      "axe": 0,
+      "overflow": false
+    },
+    {
+      "name": "repeat-no-reward",
+      "width": 1440,
+      "axe": 0,
+      "overflow": false
+    },
+    {
+      "name": "coliseum-unlocked",
+      "width": 390,
+      "axe": 0,
+      "overflow": false
+    },
+    {
+      "name": "coliseum-unlocked",
+      "width": 900,
+      "axe": 0,
+      "overflow": false
+    },
+    {
+      "name": "coliseum-unlocked",
+      "width": 1440,
+      "axe": 0,
+      "overflow": false
+    },
+    {
+      "fight": "random",
+      "seed": "playable-loop-random-4",
+      "outcome": "escaped_encounter",
+      "reward": {
+        "version": "playtest-rewards-v1",
+        "rngVersion": "mulberry32-utf8-v1",
+        "status": "none",
+        "reason": "Solo las victorias conceden recompensas",
+        "tableId": null,
+        "row": null,
+        "goldTokens": 0,
+        "crystals": {
+          "small": 0,
+          "medium": 0,
+          "large": 0
+        },
+        "encounterId": "b55d0032-fb20-4614-9f3a-3f9517fd7933",
+        "characterId": "81ff9b68-1862-4bcb-aaae-501d9e6738c1",
+        "eventSequence": 1,
+        "victoryEventHash": null
+      }
+    },
+    {
+      "name": "escaped-no-reward",
+      "width": 390,
+      "axe": 0,
+      "overflow": false
+    },
+    {
+      "name": "escaped-no-reward",
+      "width": 900,
+      "axe": 0,
+      "overflow": false
+    },
+    {
+      "name": "escaped-no-reward",
+      "width": 1440,
+      "axe": 0,
+      "overflow": false
+    },
+    {
+      "fight": "random",
+      "seed": "playable-loop-random-0",
+      "outcome": "incapacitated",
+      "reward": {
+        "version": "playtest-rewards-v1",
+        "rngVersion": "mulberry32-utf8-v1",
+        "status": "none",
+        "reason": "Solo las victorias conceden recompensas",
+        "tableId": null,
+        "row": null,
+        "goldTokens": 0,
+        "crystals": {
+          "small": 0,
+          "medium": 0,
+          "large": 0
+        },
+        "encounterId": "75c84de5-2d51-4ea5-98e1-454e06186c9a",
+        "characterId": "81ff9b68-1862-4bcb-aaae-501d9e6738c1",
+        "eventSequence": 114,
+        "victoryEventHash": null
+      }
+    },
+    {
+      "name": "defeat-no-reward",
+      "width": 390,
+      "axe": 0,
+      "overflow": false
+    },
+    {
+      "name": "defeat-no-reward",
+      "width": 900,
+      "axe": 0,
+      "overflow": false
+    },
+    {
+      "name": "defeat-no-reward",
+      "width": 1440,
+      "axe": 0,
+      "overflow": false
+    }
+  ],
+  "errors": [],
+  "profileId": "57aab2dc-2b6f-47be-9c3c-420af5bbdda1"
+}

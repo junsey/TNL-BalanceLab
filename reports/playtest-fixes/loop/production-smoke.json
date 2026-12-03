@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-02",
+  "checks": [
+    {
+      "url": "https://tnlbt.vercel.app/playtest/level-up",
+      "status": 307,
+      "location": "/login",
+      "authenticated": false
+    },
+    {
+      "url": "https://tnlbt.vercel.app/login",
+      "status": 200,
+      "location": null,
+      "authenticated": false
+    }
+  ],
+  "scope": "Solo acceso público; sin credenciales para validar sesión privada de producción. QA autenticado verificado en build local con SQL aislado."
+}

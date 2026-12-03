@@ -11,8 +11,9 @@ Se conserva la aprobación directa del usuario: dinero de cada origen, escudos d
 | 2 | Uso de armas con Dominio0 | `87eb7fa`; publicado y remoto verificado |
 | 3 | Aprendizaje con riesgo de cristales | `e7cdf58`; publicado, remoto y despliegue Vercel verificados |
 | 4 | Catálogo comercial, compras y ventas | `e6289e4`; publicado y remoto verificado |
-| 5 | Lotes de recompensa por victoria | Implementado; verificando entrega |
-| 6 | QA real de ciclo jugable y publicación | Pendiente |
+| 5 | Lotes de recompensa por victoria | `8e4d00d`; publicado; corrección de prueba de rollback incluida en etapa6 |
+| 6 | QA real de ciclo jugable y publicación | Verificado localmente con build/SQL/navegador reales; commit de esta etapa |
+| Extra | Iconos y tres pestañas comerciales | Siguiente entrega solicitada por el usuario |
 
 Cada etapa se publica en `main` con verificación y SHA remoto. Los snapshots históricos y los saldos existentes se conservan; no se actualizan reglas de encuentros guardados silenciosamente.
 
@@ -53,3 +54,13 @@ Verificación02/12:220pruebas, las60filas extraídas del documento como fixture 
 ## Mejora adicional solicitada durante la etapa5
 
 Después del cierre integral: iconos para todos los artículos de Tienda y navegación en tres pestañas Armas/Armaduras (incluye escudos)/Consumibles. No se borran posesiones narrativas del inventario; permanecen fuera de la tienda comercial.
+
+## Etapa6: QA integral
+
+`test:web` ahora incluye el ciclo real de navegador, sesión firmada y base aislada: Scholar con Dominio de Dagas y10cristales/150Fichas de origen, compra Hacha45+Media60+Escudo25, equipo manual, combate con Hachas0/Capacidad32, victoria y lote, Home, intento19fallido y20aprendido consumiendo5pequeños cada vez, mejora de Dagas, compra/venta, primera victoria Coliseo1/desbloqueo2, repetición sin premio, reload, huida y derrota sin premio. Los resultados salen del motor y se guardan por HTTP, sin response.fulfill ni cambios a estadísticas/dinero/equipo para ganar. Solo se eligen semillas legales en el fixture SQL y se persisten dos tiradas controladas de aprendizaje para verificar recuperación idempotente. El resto de las peticiones recorre el servidor real. Transporte de cookies adaptado solo al HTTP de loopback del build aislado; producción conserva Secure.
+
+HTTP adicional crea un Foreteller real, verifica condición Seer/aprendizaje de Facultad y rechaza no Seer; aprende especialización y rechaza su duplicado por mayúsculas, acentos y espacios. Sus cristales extra son fixture exclusivo de QA, después de comprobar concesión inicial10. Las pruebas previas mantienen personajes/históricos/narrativa y Avanzado. Capturas390/900/1440del ciclo con axe0, sin overflow ni errores de página; reporte en reports/playtest-fixes/loop.
+
+Verificación:220pruebas, lint/formato/types/build/test:web correctos. Se corrigió el constraint temporal de rollback de recompensa: ahora se limita al perfil de prueba; antes podía chocar con revisiones mayores de otros perfiles, causa del fallo de CI47013825464. No era un fallo del cierre ni de la transacción del producto. CI47012831476 de etapa4 quedó verde.
+
+Producción: GET de https://tnlbt.vercel.app/playtest/level-up devuelve307a/login; login devuelve200. **No se verificó el flujo privado en producción**, porque esta sesión no dispone de sus credenciales. No se inventa un QA autenticado ni se usa la base real. El ciclo privado está verificado con build de producción y SQL aislado; corresponde QA del usuario en el despliegue final.

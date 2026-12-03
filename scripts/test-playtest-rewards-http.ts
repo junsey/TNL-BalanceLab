@@ -65,7 +65,7 @@ export async function testPlaytestRewardsHttp(ctx: {
         !testedRollback
       ) {
         await ctx.sql.unsafe(
-          `ALTER TABLE playtest_profiles ADD CONSTRAINT test_reward_rollback CHECK (revision <= ${p.revision})`,
+          `ALTER TABLE playtest_profiles ADD CONSTRAINT test_reward_rollback CHECK (id <> '${p.id}'::uuid OR revision <= ${p.revision})`,
         );
         try {
           assert.equal((await ctx.post(ctx.cookie, body)).status, 503);
