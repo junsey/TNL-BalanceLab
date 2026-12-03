@@ -67,7 +67,7 @@ test("Level Up: vista previa valida saldo, rango efectivo, pequeños bloqueados 
   c.skills[0]!.trained = true;
   assert.match(
     currentImprovementTarget(c, "skill", "general").reason,
-    /Aprendizaje pendiente/,
+    /Requiere Aprender/,
   );
 });
 test("Level Up: resultado reconstruye antes/después, excedente y cambios de reservas sin otra tirada", () => {
@@ -279,7 +279,7 @@ test("Cristales: rechaza saldo, aprendizaje, Facultad, máximos y cantidades sin
         },
         seedRng("f"),
       ),
-    /Aprendizaje pendiente/,
+    /Requiere Aprender/,
   );
   c.skills[0]!.trained = false;
   c.skills[0]!.seer = true;

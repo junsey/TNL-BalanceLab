@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { testPlaytestLearningHttp } from "./test-playtest-learning-http.ts";
 import { testPlaytestEncountersHttp } from "./test-playtest-encounters-http.ts";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -296,6 +297,7 @@ export async function testPlaytestStorage(
   assert.deepEqual(await selected[0]!.json(), await selected[1]!.json());
   assert.equal((await get(first)).activeCharacterId, char.id);
   await testPlaytestEncountersHttp({ first, second, sql, get, post });
+  await testPlaytestLearningHttp({ cookie: await login(), sql, get, post });
   const logout = await fetch(origin + "/api/session", {
     method: "DELETE",
     headers: { Origin: origin, Cookie: first },

@@ -18,6 +18,7 @@ import {
   type CurrentCreationResult,
 } from "./current-creation.ts";
 import type { CreationCatalog } from "./creation-catalog.ts";
+import { catalogProgression } from "./current-learning.ts";
 import { seedRng } from "./rng.ts";
 import { stateHash } from "./state.ts";
 
@@ -87,6 +88,7 @@ export const playtestOperation = z.strictObject({
     "encounter",
     "equipment",
     "selection",
+    "learning",
   ]),
   requestHash: z.string().length(64),
   seed: z.string().min(1),
@@ -333,6 +335,7 @@ export function improvePlaytestCharacter(
   profile: PlaytestProfile,
   raw: z.input<typeof improvementRequest>,
   context: { seed: string; now: string },
+  catalog?: CreationCatalog,
 ) {
   const request = improvementRequest.parse(raw),
     requestHash = stateHash({ operationKind: "improvement", ...request });
@@ -347,7 +350,9 @@ export function improvePlaytestCharacter(
   if (character.revision !== request.expectedRevision)
     throw new PlaytestConflict("El personaje cambió; recargá su ficha");
   const result = improveCurrentCharacter(
-    character.progression,
+    catalog
+      ? catalogProgression(character.progression, catalog)
+      : character.progression,
     {
       kind: request.kind,
       targetId: request.targetId,
@@ -384,6 +389,15 @@ export function selectPlaytestCharacter(
     throw new PlaytestConflict("El perfil cambió; recargalo");
   profile.activeCharacterId = characterId;
   profile.revision++;
+}
+export function playtestCatalogCharacterView(
+  raw: OwnedPlaytestCharacter,
+  catalog: CreationCatalog,
+) {
+  return playtestCharacterView({
+    ...raw,
+    progression: catalogProgression(raw.progression, catalog),
+  });
 }
 export function playtestCharacterView(character: OwnedPlaytestCharacter) {
   const max = deriveHumanReserves(character.progression.attributes);

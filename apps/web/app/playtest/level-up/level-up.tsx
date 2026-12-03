@@ -16,6 +16,7 @@ import {
 import { experienceCrystals } from "../../../../../packages/schemas/src/current-rules.ts";
 import { improvementRequest } from "../../../../../packages/engine/src/playtest-profile.ts";
 import "./level-up.css";
+import { Learning } from "./learning";
 const markerSchema = z.strictObject({
   version: z.literal(1),
   operationId: z.uuid(),
@@ -386,9 +387,13 @@ export function LevelUp() {
             </section>
           ) : (
             <>
+              <Learning state={state} />
               {Object.entries(creationAttributeNames).map(([key, name]) => {
                 const skills = active.skills.filter(
-                  (s) => s.attribute === key && !s.seer,
+                  (s) =>
+                    s.attribute === key &&
+                    !s.seer &&
+                    (!s.trained || s.training > 0),
                 );
                 return skills.length ? (
                   <section className="pt-card pt-upgrade-section" key={key}>
@@ -398,10 +403,12 @@ export function LevelUp() {
                 ) : null;
               })}
               {active.progression.isSeer &&
-                active.skills.some((s) => s.seer) && (
+                active.skills.some((s) => s.seer && s.training > 0) && (
                   <section className="pt-card pt-upgrade-section">
                     <h2>Facultades</h2>
-                    {active.skills.filter((s) => s.seer).map(renderSkill)}
+                    {active.skills
+                      .filter((s) => s.seer && s.training > 0)
+                      .map(renderSkill)}
                   </section>
                 )}
             </>

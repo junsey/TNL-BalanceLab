@@ -131,11 +131,14 @@ try {
       p.getByRole("button", { name: "Mejorar Alerta", exact: true }),
     ).toBeVisible();
     await expect(
+      p.getByRole("button", { name: "Entrenar nueva habilidad", exact: true }),
+    ).toBeVisible();
+    await expect(
       p.getByRole("button", {
         name: "Mejorar Sapiencia (Ensayo pendiente)",
         exact: true,
       }),
-    ).toBeDisabled();
+    ).toHaveCount(0);
     await p
       .getByRole("button", { name: "Mejorar Alerta", exact: true })
       .click();

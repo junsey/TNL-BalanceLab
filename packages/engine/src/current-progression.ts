@@ -185,7 +185,7 @@ export function currentImprovementTarget(
       skill.seer && !character.isSeer
         ? "Habilidad no elegible: requiere condición Seer"
         : skill.trained && skill.training === 0
-          ? "Aprendizaje pendiente de reglas"
+          ? "Requiere Aprender con cristales (mínimo20)"
           : skill.training === 100
             ? "Entrenamiento máximo alcanzado"
             : "",

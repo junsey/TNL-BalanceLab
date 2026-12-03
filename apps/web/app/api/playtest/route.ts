@@ -1,4 +1,8 @@
 import { randomBytes, randomUUID } from "node:crypto";
+import {
+  learningRequest,
+  learnPlaytestSkill,
+} from "../../../../../packages/engine/src/playtest-learning.ts";
 import { z } from "zod";
 import {
   currentSession,
@@ -40,7 +44,7 @@ import {
   improvementRequest,
   selectPlaytestCharacter,
   PlaytestConflict,
-  playtestCharacterView,
+  playtestCatalogCharacterView,
   selectPlaytestCharacterOperation,
 } from "../../../../../packages/engine/src/playtest-profile.ts";
 
@@ -51,6 +55,7 @@ const command = z.discriminatedUnion("action", [
     input: currentCreationInputSchema,
   }),
   z.strictObject({ action: z.literal("improve"), request: improvementRequest }),
+  z.strictObject({ action: z.literal("learn"), request: learningRequest }),
   z.strictObject({ action: z.literal("equip"), request: equipPlaytestRequest }),
   z.strictObject({ action: z.literal("start"), request: startPlaytestRequest }),
   z.strictObject({ action: z.literal("act"), request: playtestActionRequest }),
@@ -102,7 +107,10 @@ export async function GET() {
       {
         profile,
         characters: profile.characters.map((c) => {
-          const view = playtestCharacterView(c);
+          const view = playtestCatalogCharacterView(
+            c,
+            currentCreationCatalogData,
+          );
           const active = profile.encounters.find(
             (e) => e.id === profile.activeEncounterId && e.characterId === c.id,
           );
@@ -173,7 +181,19 @@ export async function POST(request: Request) {
         return confirmation;
       }
       if (action.action === "improve")
-        return improvePlaytestCharacter(profile, action.request, { now, seed });
+        return improvePlaytestCharacter(
+          profile,
+          action.request,
+          { now, seed },
+          currentCreationCatalogData,
+        );
+      if (action.action === "learn")
+        return learnPlaytestSkill(
+          profile,
+          action.request,
+          currentCreationCatalogData,
+          { now, seed },
+        );
       if (action.action === "equip")
         return equipPlaytestCharacter(
           profile,

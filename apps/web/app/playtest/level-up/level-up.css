@@ -48,6 +48,16 @@
 .pt-last-upgrade {
   margin: 24px 0;
 }
+.pt-learning-counts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+.pt-learning-counts output {
+  min-width: 1.5em;
+  text-align: center;
+}
 .combat-dialog.pt-upgrade-dialog {
   width: min(560px, calc(100vw - 32px));
   max-height: calc(100dvh - 32px);

@@ -8,8 +8,8 @@ Se conserva la aprobación directa del usuario: dinero de cada origen, escudos d
 |---|---|---|
 | Previa | Localidades sin descripción duplicada | `3e69815`; cuatro resoluciones del wizard correctas, remoto verificado |
 | 1 | Entrenadas/Dominios elegibles en creación | `00ec920`; publicado y remoto verificado |
-| 2 | Uso de armas con Dominio0 | Implementado y verificado; commit de esta etapa |
-| 3 | Aprendizaje con riesgo de cristales | Pendiente |
+| 2 | Uso de armas con Dominio0 | `87eb7fa`; publicado y remoto verificado |
+| 3 | Aprendizaje con riesgo de cristales | Implementado y verificado; commit de esta etapa |
 | 4 | Catálogo comercial, compras y ventas | Pendiente; tabla nueva confirmada |
 | 5 | Lotes de recompensa por victoria | Pendiente |
 | 6 | QA real de ciclo jugable y publicación | Pendiente |
@@ -27,3 +27,11 @@ Verificación02/12:213 pruebas, lint/formato/typecheck/build correctos. Tests fo
 Creaciónv4con Entrenadas/Dominios y especializaciones adicionales, búsqueda/filtros, agrupación por Atributo, fórmula y contador; Foreteller/Seers conservan su vía. V3sigue reproducible y los borradores migran tras verificar su hash, sin repetir Atributos. Avanzado conserva su histórico y enlaza el creador actual. Detalle en [playtest-fixes-creation.md](playtest-fixes-creation.md).
 
 Verificación02/12:210pruebas, lint/formato/types/build correctos; test:web con Scholar que aprende Dagas en creación y rechazo de duplicado por API, aislamiento/SQL/concurrencia intactos. Auditoría100rutas asistidas+100mundiales por versión, vectoresv3exactos y nuevosv4separados. UI1440/1280/900/390del wizard y UI focal1440/900/390en las tres ciudades, Dominios y corrección de especialización; reload conserva elecciones, axe0/sin overflow. Baseline histórico sin cambios. No requiere migración SQL ni altera personajes ya confirmados.
+
+## Etapa3
+
+Aprender es una operación independiente, con catálogo autoritativo, especialización normalizada, condición Seer, revisión e idempotencia. Consume todos los cristales en éxito y fallo; total20 aprende, máximo100, no acumula fallos. Si el máximo posible es inferior a20, UI y servidor rechazan sin consumir. Generales ausentes se materializan a0 y mejoran normalmente. Las filas no aprendidas aparecen en ficha, con excepción explícita para armas. Atributos conservan su procedimiento.
+
+La nueva entrada de Level Up permite buscar, filtrar y seleccionar Dominios/especializaciones/Facultades/otras, elegir cristales, ver riesgo y resultados por dado. Recupera operación persistida tras respuesta perdida y recarga; foco retorna al botón. No se alteran tiradas de creación ni encuentros históricos.
+
+Verificación02/12:215 pruebas, lint/formato/typecheck/build y API PostgreSQL aislado correctos. HTTP verifica intento imposible sin consumo, aprendizaje concurrente idempotente y materialización de general. UI1440/900/390 verifica19falla,24aprende, dos intentos/dos cobros, recarga tras respuesta perdida, teclado/foco, axe0 y ausencia de overflow. Regresión completa de Level Up previa también correcta. Capturas en reports/playtest-fixes/learning. Sin migración SQL; ampliación compatible del discriminante de operaciones JSON.

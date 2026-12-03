@@ -47,6 +47,7 @@ jobs:
           npm run test:playtest-creation-ui
           npm run test:trained-creation-ui
           npm run test:playtest-progression-ui
+          npm run test:learning-ui
           npm run test:playtest-combat-ui
           npm run test:playtest-release-ui
           npm run test:creation-ui

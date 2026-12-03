@@ -81,7 +81,9 @@ export default function CharacterPage() {
                         )}
                         {s.trained && s.training === 0 && (
                           <p className="pt-muted">
-                            Aprendizaje pendiente de reglas
+                            {s.catalogId.startsWith("dominio")
+                              ? "Sin aprender · arma utilizable con Dominio0"
+                              : "Sin aprender · requiere Aprender antes de usar"}
                           </p>
                         )}
                       </div>
