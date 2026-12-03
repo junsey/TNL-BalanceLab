@@ -6,6 +6,7 @@ import {
   learnCurrentSkill,
   learningPreview,
   catalogProgression,
+  learningResultMinimum,
 } from "../src/current-learning.ts";
 import { learnPlaytestSkill } from "../src/playtest-learning.ts";
 import { improvePlaytestCharacter } from "../src/playtest-profile.ts";
@@ -33,19 +34,21 @@ function seedFor(total: number, sides: number[]) {
   }
   throw new Error("seed");
 }
-test("Aprendizaje:19 consume sin acumular;20/24 aprenden; mezcla y tope100", () => {
+test("Aprendizaje v2:9 consume sin acumular;10/11/12 aprenden; mezcla y tope100", () => {
   const { c } = fixture(),
     d = catalog.skills.find((s) => s.trained && !s.specialized && !s.seer)!;
-  for (const total of [19, 20, 24]) {
+  for (const total of [9, 10, 11, 12]) {
     const r = learnCurrentSkill(
       c.progression,
-      { catalogId: d.id, crystals: { small: 0, medium: 0, large: 2 } },
+      { catalogId: d.id, crystals: { small: 3, medium: 0, large: 0 } },
       catalog,
-      seedRng(seedFor(total, [12, 12])),
+      seedRng(seedFor(total, [4, 4, 4])),
     );
     assert.equal(r.total, total);
-    assert.equal(r.after, total < 20 ? 0 : total);
-    assert.equal(r.character.crystals.large, 98);
+    assert.equal(r.after, total < 10 ? 0 : total);
+    assert.equal(r.character.crystals.small, 97);
+    assert.equal(r.minimumTraining, 10);
+    assert.equal(r.learningVersion, "playtest-learning-v2");
     assert.equal(r.character.skills[0]!.training, r.after);
     assert.equal(c.progression.skills.length, 0);
   }
@@ -61,10 +64,28 @@ test("Aprendizaje:19 consume sin acumular;20/24 aprenden; mezcla y tope100", () 
   assert.equal(
     learningPreview(
       c.progression,
-      { catalogId: d.id, crystals: { small: 4, medium: 0, large: 0 } },
+      { catalogId: d.id, crystals: { small: 2, medium: 0, large: 0 } },
       catalog,
     ).canConfirm,
     false,
+  );
+});
+test("Aprendizaje: resultados guardados v1 mantienen mínimo20; v2 usa10", () => {
+  assert.equal(
+    learningResultMinimum({ learningVersion: "playtest-learning-v1" }),
+    20,
+  );
+  assert.equal(learningResultMinimum({}), 20);
+  assert.equal(
+    learningResultMinimum({ learningVersion: "playtest-learning-v2" }),
+    10,
+  );
+  assert.equal(
+    learningResultMinimum({
+      learningVersion: "playtest-learning-v1",
+      minimumTraining: 20,
+    }),
+    20,
   );
 });
 test("Aprendizaje: catálogo, Seer, especializaciones normalizadas, saldo e idempotencia", () => {

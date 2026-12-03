@@ -11,7 +11,18 @@ import { experienceCrystals } from "../../schemas/src/current-rules.ts";
 import { skillCapacity } from "./current-rules.ts";
 import { rollDie, type Rng } from "./rng.ts";
 
-export const learningVersion = "playtest-learning-v1";
+export const learningVersion = "playtest-learning-v2";
+export const minimumLearningTotal = 10;
+/** Completed attempts keep their original threshold when reopened. */
+export function learningResultMinimum(result: {
+  learningVersion?: string;
+  minimumTraining?: number;
+}) {
+  return (
+    result.minimumTraining ??
+    (result.learningVersion === learningVersion ? minimumLearningTotal : 20)
+  );
+}
 export const learningSelection = z.strictObject({
   catalogId: z.string().min(1).max(160),
   specialization: z.string().max(80).optional(),
@@ -108,8 +119,8 @@ export function learningPreview(
             (s) => selection.crystals[s] > character.crystals[s],
           )
         ? "Cristales insuficientes"
-        : maximum < 20
-          ? "La suma máxima debe alcanzar20"
+        : maximum < minimumLearningTotal
+          ? `La suma máxima debe alcanzar ${minimumLearningTotal}`
           : "";
   return {
     character,
@@ -143,7 +154,7 @@ export function learnCurrentSkill(
     }
   }
   const total = rolls.reduce((n, d) => n + d.result, 0),
-    success = total >= 20,
+    success = total >= minimumLearningTotal,
     after = success ? Math.min(100, total) : 0;
   p.skill.training = after;
   const index = p.character.skills.findIndex((s) => s.id === p.skill.id);
@@ -151,6 +162,7 @@ export function learnCurrentSkill(
   else p.character.skills[index] = p.skill;
   return {
     learningVersion,
+    minimumTraining: minimumLearningTotal,
     selection: p.selection,
     character: p.character,
     skill: p.skill,

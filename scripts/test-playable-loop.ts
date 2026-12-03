@@ -450,7 +450,7 @@ export async function testPlayableLoop(ctx: {
         const saved = await get();
         learnCount++;
         learnPlaytestSkill(saved, body.request, catalog, {
-          seed: learningSeed(learnCount === 1 ? 19 : 20),
+          seed: learningSeed(learnCount === 1 ? 9 : 10),
           now: new Date().toISOString(),
         });
         await saveFixture(saved);
@@ -464,8 +464,10 @@ export async function testPlayableLoop(ctx: {
         .click();
       let dialog = page.getByRole("dialog");
       await dialog
-        .getByLabel("Habilidad", { exact: true })
-        .selectOption("dominio_de_hachas");
+        .getByRole("button", {
+          name: /^Aprender Dominio de Hachas/,
+        })
+        .click();
       for (let i = 0; i < 5; i++)
         await dialog
           .getByRole("button", { name: "Agregar small", exact: true })
@@ -492,7 +494,7 @@ export async function testPlayableLoop(ctx: {
     assert.equal(
       c.progression.skills.find((s) => s.catalogId === "dominio_de_hachas")!
         .training,
-      20,
+      10,
     );
     const daggers = c.progression.skills.find(
         (s) => s.catalogId === "dominio_de_dagas",
@@ -592,7 +594,7 @@ export async function testPlayableLoop(ctx: {
       ) + "\n",
     );
     console.log(
-      "Ciclo E2E real: login/Scholar/Dominio/compras/equipo/arma0/victoria/lote/19falla20aprende/mejora/venta/Coliseo/repetición/reload; capturas390/900/1440 correctas.",
+      "Ciclo E2E real: login/Scholar/Dominio/compras/equipo/arma0/victoria/lote/9falla10aprende/mejora/venta/Coliseo/repetición/reload; capturas390/900/1440 correctas.",
     );
   } finally {
     await context.close();

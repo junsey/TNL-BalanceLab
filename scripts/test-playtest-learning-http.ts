@@ -35,6 +35,29 @@ export async function testPlaytestLearningHttp(ctx: {
   };
   assert.equal((await ctx.post(ctx.cookie, body)).status, 400);
   assert.deepEqual(await ctx.get(ctx.cookie), profile);
+  const boundarySkill = catalog.skills.find(
+    (s) => s.trained && !s.specialized && !s.seer && s.id !== d.id,
+  )!;
+  const boundary = await ctx.post(ctx.cookie, {
+    action: "learn",
+    request: {
+      ...body.request,
+      operationId: randomUUID(),
+      catalogId: boundarySkill.id,
+      crystals: { small: 3, medium: 0, large: 0 },
+    },
+  });
+  assert.equal(boundary.status, 200, await boundary.clone().text());
+  const boundaryResult = (await boundary.json()).result.result;
+  assert.equal(boundaryResult.minimumTraining, 10);
+  assert.equal(boundaryResult.success, boundaryResult.total >= 10);
+  assert.equal(
+    boundaryResult.after,
+    boundaryResult.total >= 10 ? boundaryResult.total : 0,
+  );
+  const afterBoundary = await ctx.get(ctx.cookie);
+  assert.equal(afterBoundary.characters[0]!.progression.crystals.small, 17);
+  body.request.expectedRevision = afterBoundary.characters[0]!.revision;
   body.request.crystals = { small: 0, medium: 0, large: 100 };
   const results = await Promise.all([
     ctx.post(ctx.cookie, body),

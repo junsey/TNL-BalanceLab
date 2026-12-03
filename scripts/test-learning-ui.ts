@@ -12,13 +12,14 @@ import { seedRng, rollDie } from "../packages/engine/src/rng.ts";
 function seedFor(total: number) {
   for (let i = 0; i < 10000; i++) {
     const seed = "learn-ui-" + i,
-      [a, r] = rollDie(seedRng(seed), 12),
-      [b] = rollDie(r, 12);
-    if (a + b === total) return seed;
+      [a, r] = rollDie(seedRng(seed), 4),
+      [b, next] = rollDie(r, 4),
+      [c] = rollDie(next, 4);
+    if (a + b + c === total) return seed;
   }
   throw new Error("seed");
 }
-const folder = "reports/playtest-fixes/learning";
+const folder = "reports/playtest-fixes/learning-v2";
 mkdirSync(folder, { recursive: true });
 const browser = await chromium.launch({ channel: "chrome", headless: true }),
   errors: string[] = [],
@@ -52,7 +53,7 @@ try {
       assert.equal(body.action, "learn");
       posts++;
       const result = learnPlaytestSkill(profile, body.request, catalog, {
-        seed: seedFor(posts === 1 ? 19 : 24),
+        seed: seedFor(posts === 1 ? 9 : 10),
         now: "2026-12-02T12:00:00.000Z",
       });
       if (posts === 2) return route.abort("failed");
@@ -71,21 +72,70 @@ try {
         .getByRole("button", { name: "Entrenar nueva habilidad", exact: true })
         .click();
       const dialog = page.getByRole("dialog");
-      await dialog.getByLabel("Tipo", { exact: true }).selectOption("domains");
+      await expect(dialog.getByRole("combobox")).toHaveCount(0);
+      await expect(dialog.getByRole("tab")).toHaveCount(4);
+      await expect(dialog.locator(".pt-learning-choice")).toHaveCount(
+        catalog.skills.filter(
+          (d) => d.trained && d.id.startsWith("dominio") && !d.seer,
+        ).length,
+      );
+      await page.screenshot({
+        path: `${folder}/catalog-${width}-${round}.png`,
+      });
+      const catalogAxe = await new AxeBuilder({ page })
+        .include(".pt-upgrade-dialog")
+        .analyze();
+      assert.deepEqual(catalogAxe.violations, []);
+      await dialog.getByRole("tab", { name: "Dominios", exact: true }).focus();
+      await page.keyboard.press("ArrowRight");
+      await expect(
+        dialog.getByRole("tab", { name: "Especializaciones", exact: true }),
+      ).toHaveAttribute("aria-selected", "true");
       await dialog
-        .getByLabel("Habilidad", { exact: true })
-        .selectOption(domain.id);
+        .getByRole("tab", { name: "Facultades", exact: true })
+        .click();
+      await expect(dialog.getByRole("tabpanel")).toContainText(
+        "requieren condición Seer",
+      );
+      await dialog.getByRole("tab", { name: "Otras", exact: true }).click();
+      await page.keyboard.press("Home");
+      await expect(
+        dialog.getByRole("tab", { name: "Dominios", exact: true }),
+      ).toBeFocused();
+      await dialog
+        .getByLabel("Buscar habilidad", { exact: true })
+        .fill(domain.label);
+      await expect(dialog.locator(".pt-learning-choice")).toHaveCount(1);
+      await dialog
+        .getByRole("button", { name: new RegExp("^Aprender " + domain.label) })
+        .click();
+      await expect(dialog.getByRole("heading", { level: 3 })).toBeFocused();
+      await dialog
+        .getByRole("button", { name: "← Cambiar habilidad", exact: true })
+        .click();
+      await expect(
+        dialog.getByRole("button", {
+          name: new RegExp("^Aprender " + domain.label),
+        }),
+      ).toBeFocused();
+      await dialog
+        .getByRole("button", { name: new RegExp("^Aprender " + domain.label) })
+        .click();
       const confirm = dialog.getByRole("button", {
         name: "Confirmar aprendizaje",
         exact: true,
       });
       await expect(confirm).toBeDisabled();
       await dialog
-        .getByRole("button", { name: "Agregar large", exact: true })
+        .getByRole("button", { name: "Agregar small", exact: true })
         .click();
       await expect(confirm).toBeDisabled();
       await dialog
-        .getByRole("button", { name: "Agregar large", exact: true })
+        .getByRole("button", { name: "Agregar small", exact: true })
+        .click();
+      await expect(confirm).toBeDisabled();
+      await dialog
+        .getByRole("button", { name: "Agregar small", exact: true })
         .click();
       await expect(confirm).toBeEnabled();
       const axe = await new AxeBuilder({ page })
@@ -102,7 +152,8 @@ try {
       await expect(result).toContainText(
         round === 0 ? "Intento fallido" : "Aprendida",
       );
-      await expect(result).toContainText(round === 0 ? "Total 19" : "Total 24");
+      await expect(result).toContainText(round === 0 ? "Total 9" : "Total 10");
+      await expect(result).toContainText("Mínimo 10");
       await page.screenshot({ path: `${folder}/result-${width}-${round}.png` });
       await result
         .getByRole("button", { name: "Cerrar resultado", exact: true })
@@ -115,10 +166,10 @@ try {
       ).toBeFocused();
     }
     assert.equal(posts, 2);
-    assert.equal(c.progression.crystals.large, 2);
+    assert.equal(c.progression.crystals.small, 4);
     assert.equal(
       c.progression.skills.find((s) => s.catalogId === domain.id)!.training,
-      24,
+      10,
     );
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth > innerWidth,
@@ -133,7 +184,7 @@ try {
     JSON.stringify({ checks, errors }, null, 2) + "\n",
   );
   console.log(
-    "Aprendizaje UI:19 falla/24 aprende, riesgo, recarga tras respuesta perdida, foco/axe y1440/900/390 correctos.",
+    "Aprendizaje UI: pestañas/listado sin selects,9falla/10aprende, búsqueda, teclado, respuesta perdida/reload, foco/axe1440/900/390 correctos.",
   );
 } finally {
   await browser.close();

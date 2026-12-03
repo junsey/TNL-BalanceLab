@@ -4,13 +4,20 @@ import { z } from "zod";
 import { CombatDialog } from "../../combat-view";
 import type { usePlaytestProfile } from "../use-profile";
 import { currentCreationCatalogData as catalog } from "../../../../../packages/fixtures/src/current-creation-catalog.ts";
-import { learningPreview } from "../../../../../packages/engine/src/current-learning.ts";
+import {
+  learningPreview,
+  minimumLearningTotal,
+  learningResultMinimum,
+} from "../../../../../packages/engine/src/current-learning.ts";
+import { creationAttributeNames } from "../../creation-training";
 import { learningRequest } from "../../../../../packages/engine/src/playtest-learning.ts";
 import {
   experienceCrystalSizes,
   experienceCrystalSides,
 } from "../../../../../packages/engine/src/current-progression.ts";
 const savedResult = z.object({
+  learningVersion: z.string().optional(),
+  minimumTraining: z.number().int().positive().optional(),
   success: z.boolean(),
   total: z.number(),
   before: z.number(),
@@ -26,6 +33,12 @@ const savedResult = z.object({
     }),
   }),
 });
+const learningTypes = [
+  { id: "domains", label: "Dominios" },
+  { id: "specialized", label: "Especializaciones" },
+  { id: "seer", label: "Facultades" },
+  { id: "other", label: "Otras" },
+] as const;
 export function Learning({
   state,
 }: {
@@ -33,7 +46,8 @@ export function Learning({
 }) {
   const [open, setOpen] = useState(false),
     [search, setSearch] = useState(""),
-    [filter, setFilter] = useState("all"),
+    [filter, setFilter] =
+      useState<(typeof learningTypes)[number]["id"]>("domains"),
     [selected, setSelected] = useState(""),
     [specialization, setSpecialization] = useState(""),
     [counts, setCounts] = useState({ small: 0, medium: 0, large: 0 }),
@@ -133,11 +147,10 @@ export function Learning({
       (!active?.progression.skills.some(
         (s) => s.catalogId === d.id && s.training > 0,
       ) ||
-        d.specialized) &&
+        (d.specialized && !d.seer)) &&
       d.label.toLocaleLowerCase().includes(search.toLocaleLowerCase()) &&
-      (filter === "all" ||
-        (filter === "domains" && d.id.startsWith("dominio")) ||
-        (filter === "specialized" && d.specialized) ||
+      ((filter === "domains" && d.id.startsWith("dominio")) ||
+        (filter === "specialized" && d.specialized && !d.seer) ||
         (filter === "seer" && d.seer) ||
         (filter === "other" &&
           !d.specialized &&
@@ -154,6 +167,9 @@ export function Learning({
           setOpen(true);
           setRequest(null);
           setSelected("");
+          setSearch("");
+          setFilter("domains");
+          setSpecialization("");
           setCounts({ small: 0, medium: 0, large: 0 });
         }}
       >
@@ -200,7 +216,7 @@ export function Learning({
           onClose={close}
           canClose={!busy}
           initialFocusTitle
-          className="pt-upgrade-dialog"
+          className="pt-upgrade-dialog pt-learning-dialog"
         >
           {operation ? (
             result?.success ? (
@@ -215,7 +231,8 @@ export function Learning({
                     .join(" · ")}
                 </p>
                 <p>
-                  Total {result.data.total} · Mínimo20 · Entrenamiento{" "}
+                  Total {result.data.total} · Mínimo{" "}
+                  {learningResultMinimum(result.data)} · Entrenamiento{" "}
                   {result.data.before} → {result.data.after} · Capacidad{" "}
                   {result.data.capacity}%
                 </p>
@@ -234,120 +251,215 @@ export function Learning({
             )
           ) : (
             <>
-              <label>
-                Buscar habilidad
-                <input
-                  value={search}
-                  disabled={busy}
-                  onChange={(e) => setSearch(e.target.value)}
-                />
-              </label>
-              <label>
-                Tipo
-                <select
-                  aria-label="Tipo"
-                  value={filter}
-                  disabled={busy}
-                  onChange={(e) => setFilter(e.target.value)}
-                >
-                  <option value="all">Todas</option>
-                  <option value="domains">Dominios</option>
-                  <option value="specialized">Especializaciones</option>
-                  <option value="seer">Facultades</option>
-                  <option value="other">Otras</option>
-                </select>
-              </label>
-              <label>
-                Habilidad
-                <select
-                  aria-label="Habilidad"
-                  value={selected}
-                  disabled={busy || !!request}
-                  onChange={(e) => {
-                    setSelected(e.target.value);
-                    setSpecialization("");
-                  }}
-                >
-                  <option value="">Elegí una habilidad</option>
-                  {options.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {d.label}
-                      {d.seer ? " · Seer" : ""}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              {catalog.skills.find((d) => d.id === selected)?.specialized &&
-                !catalog.skills.find((d) => d.id === selected)?.seer && (
+              {!selected ? (
+                <>
                   <label>
-                    Especialización
+                    Buscar habilidad
                     <input
-                      maxLength={80}
-                      value={specialization}
-                      disabled={busy || !!request}
-                      onChange={(e) => setSpecialization(e.target.value)}
+                      value={search}
+                      disabled={busy}
+                      onChange={(e) => setSearch(e.target.value)}
                     />
                   </label>
-                )}
-              {selected && (
-                <>
-                  <p>Entrenamiento 0 · Objetivo mínimo 20</p>
-                  {experienceCrystalSizes.map((size) => (
-                    <div className="pt-upgrade-row" key={size}>
-                      <span>
-                        {size === "small"
-                          ? "Pequeños"
-                          : size === "medium"
-                            ? "Medianos"
-                            : "Grandes"}{" "}
-                        · 1D{experienceCrystalSides[size]} · Disponibles{" "}
-                        {active?.progression.crystals[size]}
-                      </span>
-                      <div className="pt-learning-counts">
+                  <div
+                    className="pt-learning-tabs"
+                    role="tablist"
+                    aria-label="Tipos de habilidad"
+                  >
+                    {learningTypes.map((type, index) => (
+                      <button
+                        key={type.id}
+                        role="tab"
+                        id={"learning-tab-" + type.id}
+                        aria-selected={filter === type.id}
+                        aria-controls="learning-skills-panel"
+                        tabIndex={filter === type.id ? 0 : -1}
+                        disabled={busy}
+                        onClick={() => {
+                          setFilter(type.id);
+                          setSearch("");
+                        }}
+                        onKeyDown={(event) => {
+                          const next =
+                            event.key === "ArrowRight"
+                              ? (index + 1) % learningTypes.length
+                              : event.key === "ArrowLeft"
+                                ? (index + learningTypes.length - 1) %
+                                  learningTypes.length
+                                : event.key === "Home"
+                                  ? 0
+                                  : event.key === "End"
+                                    ? learningTypes.length - 1
+                                    : null;
+                          if (next !== null) {
+                            event.preventDefault();
+                            const type = learningTypes[next]!;
+                            setFilter(type.id);
+                            setSearch("");
+                            document
+                              .getElementById("learning-tab-" + type.id)
+                              ?.focus();
+                          }
+                        }}
+                      >
+                        {type.label}
+                      </button>
+                    ))}
+                  </div>
+                  <section
+                    role="tabpanel"
+                    id="learning-skills-panel"
+                    aria-labelledby={"learning-tab-" + filter}
+                    tabIndex={0}
+                  >
+                    <p className="pt-muted">
+                      {options.length} habilidades disponibles
+                    </p>
+                    <div className="pt-learning-skills">
+                      {options.map((d) => (
                         <button
-                          aria-label={"Quitar " + size}
-                          disabled={busy || !!request || counts[size] === 0}
-                          onClick={() =>
-                            setCounts({ ...counts, [size]: counts[size] - 1 })
-                          }
+                          id={"learn-choice-" + d.id}
+                          key={d.id}
+                          className="pt-learning-choice"
+                          disabled={busy || !!request}
+                          onClick={() => {
+                            setSelected(d.id);
+                            setSpecialization("");
+                            requestAnimationFrame(() =>
+                              document
+                                .getElementById("learning-selected-title")
+                                ?.focus(),
+                            );
+                          }}
                         >
-                          −
+                          <strong>
+                            <span className="pt-sr-only">Aprender </span>
+                            {d.label}
+                          </strong>
+                          <span>
+                            {creationAttributeNames[d.attribute]} ·
+                            Entrenamiento 0
+                          </span>
+                          {d.specialized && !d.seer && (
+                            <span>Elegí una especialización</span>
+                          )}
+                          {d.seer && <span>Requiere Seer</span>}
                         </button>
-                        <output>{counts[size]}</output>
-                        <button
-                          aria-label={"Agregar " + size}
-                          disabled={
-                            busy ||
-                            !!request ||
-                            counts[size] >=
-                              (active?.progression.crystals[size] ?? 0)
-                          }
-                          onClick={() =>
-                            setCounts({ ...counts, [size]: counts[size] + 1 })
-                          }
-                        >
-                          +
-                        </button>
-                      </div>
+                      ))}
                     </div>
-                  ))}
-                  <p>
-                    Suma posible: {preview?.minimum ?? 0}–
-                    {preview?.maximum ?? 0}
-                  </p>
-                  <p className="pt-notice">
-                    Si el total es menor que20, perderás todos los cristales sin
-                    aprender la habilidad.
-                  </p>
+                    {!options.length && (
+                      <p>
+                        {filter === "seer" && !active?.progression.isSeer
+                          ? "Las Facultades requieren condición Seer."
+                          : "No hay habilidades pendientes que coincidan con esta búsqueda."}
+                      </p>
+                    )}
+                  </section>
                 </>
-              )}
-              {(problem || preview?.reason) && (
-                <p role="status">{problem || preview?.reason}</p>
-              )}
-              {stale && !busy && (
-                <p role="alert">
-                  El personaje cambió. Cerrá y volvé a seleccionar la habilidad.
-                </p>
+              ) : (
+                <>
+                  <button
+                    disabled={busy || !!request}
+                    onClick={() => {
+                      const previous = selected;
+                      setSelected("");
+                      setSpecialization("");
+                      setCounts({ small: 0, medium: 0, large: 0 });
+                      requestAnimationFrame(() =>
+                        document
+                          .getElementById("learn-choice-" + previous)
+                          ?.focus(),
+                      );
+                    }}
+                  >
+                    ← Cambiar habilidad
+                  </button>
+                  <h3 id="learning-selected-title" tabIndex={-1}>
+                    {preview?.skill.label ??
+                      catalog.skills.find((d) => d.id === selected)?.label}
+                  </h3>
+                  {catalog.skills.find((d) => d.id === selected)?.specialized &&
+                    !catalog.skills.find((d) => d.id === selected)?.seer && (
+                      <label>
+                        Especialización
+                        <input
+                          maxLength={80}
+                          value={specialization}
+                          disabled={busy || !!request}
+                          onChange={(e) => setSpecialization(e.target.value)}
+                        />
+                      </label>
+                    )}
+                  {selected && (
+                    <>
+                      <p>
+                        Entrenamiento 0 · Objetivo mínimo {minimumLearningTotal}
+                      </p>
+                      {experienceCrystalSizes.map((size) => (
+                        <div className="pt-upgrade-row" key={size}>
+                          <span>
+                            {size === "small"
+                              ? "Pequeños"
+                              : size === "medium"
+                                ? "Medianos"
+                                : "Grandes"}{" "}
+                            · 1D{experienceCrystalSides[size]} · Disponibles{" "}
+                            {active?.progression.crystals[size]}
+                          </span>
+                          <div className="pt-learning-counts">
+                            <button
+                              aria-label={"Quitar " + size}
+                              disabled={busy || !!request || counts[size] === 0}
+                              onClick={() =>
+                                setCounts({
+                                  ...counts,
+                                  [size]: counts[size] - 1,
+                                })
+                              }
+                            >
+                              −
+                            </button>
+                            <output>{counts[size]}</output>
+                            <button
+                              aria-label={"Agregar " + size}
+                              disabled={
+                                busy ||
+                                !!request ||
+                                counts[size] >=
+                                  (active?.progression.crystals[size] ?? 0)
+                              }
+                              onClick={() =>
+                                setCounts({
+                                  ...counts,
+                                  [size]: counts[size] + 1,
+                                })
+                              }
+                            >
+                              +
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                      <p>
+                        Suma posible: {preview?.minimum ?? 0}–
+                        {preview?.maximum ?? 0}
+                      </p>
+                      <p className="pt-notice">
+                        Si el total es menor que {minimumLearningTotal},
+                        perderás todos los cristales sin aprender la habilidad.
+                      </p>
+                    </>
+                  )}
+                  {(problem || preview?.reason) && (
+                    <p role="status">{problem || preview?.reason}</p>
+                  )}
+                  {stale && !busy && (
+                    <p role="alert">
+                      El personaje cambió. Cerrá y volvé a seleccionar la
+                      habilidad.
+                    </p>
+                  )}
+                </>
               )}
               {state.error && <p role="alert">{state.error}</p>}
               {state.pending && (
@@ -358,13 +470,15 @@ export function Learning({
                   Recuperar intento
                 </button>
               )}
-              <button
-                className="primary"
-                disabled={locked || !preview?.canConfirm || stale}
-                onClick={() => void confirm()}
-              >
-                Confirmar aprendizaje
-              </button>
+              {selected && (
+                <button
+                  className="primary"
+                  disabled={locked || !preview?.canConfirm || stale}
+                  onClick={() => void confirm()}
+                >
+                  Confirmar aprendizaje
+                </button>
+              )}
               <button disabled={busy} onClick={close}>
                 Cancelar
               </button>

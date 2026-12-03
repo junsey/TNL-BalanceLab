@@ -58,6 +58,51 @@
   min-width: 1.5em;
   text-align: center;
 }
+.combat-dialog.pt-upgrade-dialog.pt-learning-dialog {
+  width: min(800px, calc(100vw - 32px));
+}
+.pt-learning-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 20px 0;
+}
+.pt-learning-tabs [role="tab"] {
+  min-width: 0;
+  padding: 10px 6px;
+  font-size: 14px;
+  border-bottom: 3px solid transparent;
+}
+.pt-learning-tabs [aria-selected="true"] {
+  color: var(--cyan);
+  background: #1d3b49;
+  border-bottom-color: var(--cyan);
+}
+.pt-learning-skills {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.pt-learning-choice {
+  display: grid;
+  gap: 6px;
+  padding: 14px;
+  text-align: left;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pt-learning-choice span {
+  color: var(--muted);
+  font-size: 13px;
+}
+@media (max-width: 600px) {
+  .pt-learning-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pt-learning-skills {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .combat-dialog.pt-upgrade-dialog {
   width: min(560px, calc(100vw - 32px));
   max-height: calc(100dvh - 32px);

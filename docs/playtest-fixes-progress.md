@@ -72,3 +72,13 @@ Tienda muestra únicamente artículos comerciales de Armas, Armaduras (incluye e
 Verificación:220pruebas y lint/formato/types/build correctos; UI390/900/1440de todas las categorías, trece sprites, compra/venta, teclado y axe0/sin overflow. Regresión de equipo/Diskos y flujo completo contra build+SQL real nuevamente correctos. Reportes de esta entrega en reports/playtest-fixes/shop-categories; no se sobrescriben referencias gráficas anteriores. CI47015423052 ya aprobó test:web sobre PostgreSQL17 y continúa las regresiones compartidas; publicación Vercel de b459790 verificada.
 
 Cierre funcional del documento y mejora adicional: listo para QA del usuario. Límites explícitos conservados: Espada larga sin correspondencia inequívoca de modelo, composiciones de Coliseo4/5 pendientes de diseño y verificación privada del despliegue a realizar por el usuario. No se inventaron esos modelos/composiciones ni se declaró QA autenticado en producción.
+
+## Iteración03/12: selector visible y aprendizaje mínimo10
+
+Solicitud directa del usuario: sustituir los selects de tipos/habilidades por pestañas y lista visible, y bajar el umbral de aprendizaje de20a10. Esta decisión reemplaza el umbral del documento original para intentos nuevos.
+
+`playtest-learning-v2` usa una constante compartida de mínimo10 entre motor y UI, y guarda minimumTraining en el resultado. Totales9fallan,10aprenden, sin acumulación entre intentos; sigue consumiendo lo seleccionado y bloquea intentos cuyo máximo no alcanza10. Mejoras ordinarias, Atributos, requisitos Seer y especializaciones conservan sus reglas. Los resultados previos mantienen versión/umbral20 y no se vuelven a tirar al reabrir o reintentar una operación confirmada. Sin migración SQL.
+
+La ventana muestra pestañas Dominios/Especializaciones/Facultades/Otras y lista completa de habilidades pendientes por tipo, con búsqueda y Atributo. Seleccionar abre los cristales; Cambiar habilidad vuelve a la lista y devuelve el foco. No hay selects. Navegación por flechas/Home/End, diseño de dos columnas en escritorio y una en móvil. Las Facultades aprendidas se excluyen de aprender nuevamente, manteniendo especializaciones nuevas elegibles.
+
+Verificación de esta iteración:221pruebas, lint/formato/typecheck/build correctos. API con SQL aislado acepta3pequeños (máximo12), aplica mínimo10 y consume una vez; conserva rechazos e idempotencia. Ciclo E2E real repitió creación/comercio/combate,9fallido/10aprendido, mejora y Coliseo con la nueva lista. UI1440/900/390 verifica ausencia de selects, cuatro pestañas, listado completo por tipo, búsqueda, teclado, Cambiar habilidad/foco y respuesta perdida con reload. Capturas nuevas en reports/playtest-fixes/learning-v2; referencias anteriores preservadas.
