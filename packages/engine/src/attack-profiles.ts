@@ -12,6 +12,7 @@ import type { Rng } from "./rng.ts";
 export {
   attackProfileVersion,
   profileCombatVersion,
+  profileEngineVersion,
   profileCatalogVersion,
 } from "../../schemas/src/attack-profiles.ts";
 export type {
@@ -45,11 +46,13 @@ export function rollAttackProfileDamage(
   profile: Readonly<WeaponAttackProfile>,
   grade: "normal" | "half" | "quarter" | "critical",
   rng: Rng,
+  thrown = false,
 ) {
   const expressions = [profile.damage];
   if (grade === "half") expressions.push(profile.halfExtra);
   if (grade === "quarter" || grade === "critical")
     expressions.push(profile.quarterExtra);
+  if (thrown) expressions.push("1d6");
   let state = rng;
   let total = 0;
   const dice = expressions.map((expression) => {

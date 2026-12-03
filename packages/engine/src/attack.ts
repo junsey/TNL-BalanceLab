@@ -2,6 +2,15 @@ import { z } from "zod";
 import { capabilities } from "../../schemas/src/capabilities.ts";
 import { gradeEffectsFor, gradeEffectsVersion } from "./grade-effects.ts";
 import {
+  weaponAttackProfile,
+  profileCombatVersion,
+  type AttackProfileId,
+} from "../../schemas/src/attack-profiles.ts";
+import {
+  resolveWeaponAttackProfile,
+  rollAttackProfileDamage,
+} from "./attack-profiles.ts";
+import {
   armor,
   character,
   shield,
@@ -371,6 +380,7 @@ export const fighterState = z
 
 export const untrainedWeaponPolicyVersion = "bonus-plus-domain-v1";
 export const attackRules = z.strictObject({
+  attackProfilesVersion: z.literal(profileCombatVersion).optional(),
   weaponDomainPolicy: z.literal(untrainedWeaponPolicyVersion).optional(),
   gradeEffectsVersion: z.literal(gradeEffectsVersion).optional(),
   statusEffectsVersion: z.literal("approved-status-effects-v1").optional(),
@@ -389,6 +399,7 @@ export const attackRules = z.strictObject({
 });
 export const pendingImpact = z
   .strictObject({
+    profile: weaponAttackProfile.optional(),
     reaction: z.literal("talent").optional(),
     actionCost: z.literal("minor").optional(),
     attacker: id,
@@ -514,7 +525,9 @@ export function attackWeapon(fighter: Fighter) {
             (energy.remaining === null ||
               energy.remaining >= model.energyPerAttack))
         ? model
-        : (energy?.fallback ?? null);
+        : model.attackProfiles
+          ? model
+          : (energy?.fallback ?? null);
   return selected?.extendedReach && energy?.extended
     ? { ...selected, reach: selected.extendedReach }
     : selected;
@@ -593,7 +606,11 @@ export function availableDagger(fighter: Fighter) {
     : undefined;
 }
 
-export function attackVigorCost(model: Fighter["weapon"]["model"]) {
+export function attackVigorCost(
+  model: Fighter["weapon"]["model"],
+  profile?: AttackProfileId,
+) {
+  if (profile) return resolveWeaponAttackProfile(model, profile).vigorCost;
   return model.vigorCost ?? attackCost[model.category];
 }
 
@@ -618,8 +635,33 @@ export function canAttack(
   rules?: AttackRules,
   thrown = false,
   prepaid = false,
-) {
+  profile?: AttackProfileId,
+): boolean {
   const model = attackWeapon(fighter);
+  if (
+    model &&
+    rules?.attackProfilesVersion &&
+    fighter.actorType !== "creature"
+  ) {
+    const profiles =
+      model.attackProfiles?.profiles.filter(
+        (p) => !profile || p.id === profile,
+      ) ?? [];
+    return profiles.some(
+      (p) =>
+        canAttack(
+          fighter,
+          { ...rules, attackProfilesVersion: undefined },
+          thrown,
+          true,
+        ) &&
+        (prepaid || fighter.vigor >= p.vigorCost) &&
+        (p.energyCost === 0 ||
+          (!!fighter.energy &&
+            (fighter.energy.remaining === null ||
+              fighter.energy.remaining >= p.energyCost))),
+    );
+  }
   return (
     model !== null &&
     isAttackTrained(fighter, rules, model, thrown) &&
@@ -760,9 +802,17 @@ export function previewAttack(
   rules?: AttackRules,
   chosenWeapon = attackWeapon(attacker),
   thrown = false,
+  profile?: AttackProfileId,
 ) {
   const model = chosenWeapon;
   if (!model) return null;
+  const selected =
+    rules?.attackProfilesVersion && attacker.actorType !== "creature"
+      ? profile
+        ? resolveWeaponAttackProfile(model, profile)
+        : null
+      : undefined;
+  if (selected === null) return null;
   if (rules?.calculationVersion) {
     const skill = attackSkill(attacker, model, thrown);
     const resistance = coreResistance(attacker, defender, model, thrown);
@@ -791,7 +841,8 @@ export function previewAttack(
         ? capacityThresholds(skill.capacity)
         : thresholds(skill.capacity),
       mastery: skill.mastery,
-      cost: attackVigorCost(model),
+      cost: selected?.vigorCost ?? attackVigorCost(model),
+      ...(selected && { profile: selected }),
     };
   }
   const offense = rules?.resistance?.[attacker.id];
@@ -827,7 +878,8 @@ export function previewAttack(
     probability: Math.max(1, Math.min(99, target)),
     thresholds: thresholds(target),
     mastery: attacker.mastery,
-    cost: attackVigorCost(model),
+    cost: selected?.vigorCost ?? attackVigorCost(model),
+    ...(selected && { profile: selected }),
   };
 }
 
@@ -844,6 +896,7 @@ export function declareAttack(
   },
   thrown = false,
   prepaid = false,
+  profile?: AttackProfileId,
 ) {
   const preview = previewAttack(
     attacker,
@@ -851,34 +904,40 @@ export function declareAttack(
     rules,
     sweep?.model,
     thrown,
+    profile,
   );
   if (
     attacker.id === defender.id ||
+    (rules.attackProfilesVersion &&
+      attacker.actorType !== "creature" &&
+      ((thrown && profile !== "precise") ||
+        (!!sweep && profile !== "precise"))) ||
     defender.health <= 0 ||
     !preview ||
-    (!sweep && !canAttack(attacker, rules, thrown, prepaid))
+    (!sweep && !canAttack(attacker, rules, thrown, prepaid, profile))
   )
     throw new RangeError("Ataque ilegal");
   const model = sweep?.model ?? preview!.model;
   const target = preview.target;
   const cost = sweep
     ? sweep.first
-      ? attackVigorCost(model) + sweep.surcharge
+      ? preview.cost + sweep.surcharge
       : 0
     : prepaid
       ? 0
       : preview!.cost;
   const energy = attacker.energy;
+  const energyCost = preview.profile?.energyCost ?? model.energyPerAttack;
   const updated = { ...attacker, vigor: attacker.vigor - cost };
   if (
     energy &&
     energy.remaining !== null &&
-    model.energyPerAttack &&
+    energyCost &&
     (!sweep || sweep.first)
   ) {
     updated.energy = {
       ...energy,
-      remaining: energy.remaining - model.energyPerAttack,
+      remaining: energy.remaining - energyCost,
     };
   }
   const test = sweep ? { roll: sweep.roll, rng } : rollPercentile(rng);
@@ -899,6 +958,11 @@ export function declareAttack(
           grade,
           roll: test.roll,
           target: check?.capacity ?? target,
+          ...(preview.profile && {
+            profile: preview.profile,
+            weaponId: model.id,
+            alternateWeapon: model,
+          }),
           ...(resistance && { resistance }),
           rng: test.rng,
           ...(energy && { weaponId: model.id }),
@@ -917,6 +981,7 @@ export function declareAttack(
       target: check?.capacity ?? target,
       grade,
       cost,
+      ...(preview.profile && { profile: preview.profile }),
       ...(rules.calculationVersion && {
         calculationVersion: rules.calculationVersion,
         naturalOnePolicy: usesCurrentRules(attacker)
@@ -943,7 +1008,7 @@ export function declareAttack(
             probability: Math.max(1, Math.min(99, target)),
             thresholds: thresholds(target),
           }),
-      ...(energy && { weaponId: model.id, energyCost: model.energyPerAttack }),
+      ...(energy && { weaponId: model.id, energyCost }),
       ...(consequence?.result && { consequence: consequence.result }),
     },
     unresolved: consequence?.rule ? [consequence.rule] : [],
@@ -1006,6 +1071,9 @@ export function resolveImpact(
 ) {
   if (
     impact.attacker !== attacker.id ||
+    (rules.attackProfilesVersion &&
+      attacker.actorType !== "creature" &&
+      !impact.profile) ||
     impact.defender !== defender.id ||
     !legalDefenses(defender, impact.resistance, rules).includes(defense)
   ) {
@@ -1044,6 +1112,7 @@ export function resolveImpact(
   if (grade === "fumble" && rules.fumbleConsequences)
     paid = apply(paid, "fumble-consequences");
   const defenseEvent = {
+    ...(impact.profile && { profile: impact.profile }),
     defense,
     cost,
     roll: test?.roll ?? null,
@@ -1083,19 +1152,27 @@ export function resolveImpact(
     shieldCheck.grade !== "fumble"
       ? shieldCheck.grade
       : impact.grade;
-  const effects = rules.gradeEffectsVersion
-    ? gradeEffectsFor(model.id, attacker.profileId, finalGrade)
-    : [];
-  const roll = rollWeaponDamage(
-    model,
-    shieldCheck &&
-      shieldCheck.grade !== "miss" &&
-      shieldCheck.grade !== "fumble"
-      ? shieldCheck.grade
-      : impact.grade,
-    state,
-    impact.thrown === true,
-  );
+  const effects =
+    rules.gradeEffectsVersion && impact.profile?.offensiveEffects !== false
+      ? gradeEffectsFor(model.id, attacker.profileId, finalGrade)
+      : [];
+  const roll = impact.profile
+    ? rollAttackProfileDamage(
+        impact.profile,
+        finalGrade,
+        state,
+        impact.thrown === true,
+      )
+    : rollWeaponDamage(
+        model,
+        shieldCheck &&
+          shieldCheck.grade !== "miss" &&
+          shieldCheck.grade !== "fumble"
+          ? shieldCheck.grade
+          : impact.grade,
+        state,
+        impact.thrown === true,
+      );
   state = roll.rng;
   const armorReduction = armorProfile(paid).reduction;
   const reduction = effects.some((e) => e.kind === "ignore_armor_reduction")
@@ -1103,6 +1180,7 @@ export function resolveImpact(
     : armorReduction;
   const baseDamage = impact.sweep ? Math.floor(roll.total / 2) : roll.total;
   const bleedingTrigger =
+    impact.profile?.statuses !== false &&
     !!rules.statusEffectsVersion &&
     model.id === "daga" &&
     ["quarter", "critical"].includes(finalGrade);
@@ -1190,7 +1268,8 @@ export function resolveImpact(
     !impact.sweep &&
     impact.grade === "critical" &&
     (usesCurrentRules(attacker) ? damage.effective > 0 : damage.residual > 0) &&
-    rules.criticalInjuries
+    rules.criticalInjuries &&
+    impact.profile?.criticalInjuries !== false
   ) {
     updated = apply(updated, "critical-injury-" + model.damageType);
   }

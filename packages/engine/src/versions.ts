@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { rngVersion } from "./rng.ts";
+import { profileEngineVersion } from "./attack-profiles.ts";
 import type { TacticalSetup } from "./tactical.ts";
 import {
   currentRulesVersion,
@@ -46,7 +47,10 @@ export function simulationVersions(
   engineVersion?: string,
 ): ReportVersions {
   if (setup.rules.calculationVersion === currentCalculationVersion) {
-    if (engineVersion !== undefined && engineVersion !== currentEngineVersion)
+    const expectedEngine = setup.rules.attackProfilesVersion
+      ? profileEngineVersion
+      : currentEngineVersion;
+    if (engineVersion !== undefined && engineVersion !== expectedEngine)
       throw new RangeError("El motor del informe no corresponde a sus reglas");
     const versions = currentSimulationVersions(
       [
@@ -63,8 +67,12 @@ export function simulationVersions(
     );
     return {
       ...versions,
+      engineVersion: expectedEngine,
       rulesVersion:
         versions.rulesVersion +
+        (setup.rules.attackProfilesVersion
+          ? "/profiles:" + setup.rules.attackProfilesVersion
+          : "") +
         (setup.rules.weaponDomainPolicy
           ? "/weapons:" + setup.rules.weaponDomainPolicy
           : ""),

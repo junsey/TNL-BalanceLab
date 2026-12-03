@@ -23,3 +23,15 @@ Pruebas focales: tres casos verifican schema, constantes, RNG intacto, extras, e
 ## Pendientes
 
 02 Resolución/legalidad y captura en comandos/Impact/continuaciones/replay.03 Recuperación y preparación persistente con turnos reales; amago separado de Impact.04 IA y reporte reproducible.05 UI compartida y QA de flujos.06 integración SQL/navegador autenticado aislado/publicación. Ninguna de estas cinco etapas se declara implementada en la entrega de datos.
+
+## Etapa02: resolución y legalidad
+
+Etapa01 publicada en8eb1ca8e37fec3aed08ad9c37024afc1ab5c9231, SHA remoto confirmado. Etapa02 modifica schemas/index, engine/attack, tactical, attack-profiles, versions y profile-resolution.test. Reglas nuevas opt-in por attackProfilesVersion; motor0.16.0-combat-vigor. Los inicios normales todavía conservan el modelo anterior hasta completar IA/UI y activación de integración; no se cambian encuentros en curso. Informes distinguen motor y reglas y no mezclan ambas series.
+
+Perfil explícito en ataque, oportunidad aceptada, preparación y Barrido. La lista legal enumera perfiles exactos y step rechaza la omisión o sustitución ilegal; canAttack sin elección es únicamente una consulta de existencia de alguna opción, nunca declara un ataque. El Impact congela datos del perfil y modelo, conservados en continuación, segunda daga, evento y replay. Preciso paga su coste, contenido0. Se conservan controles/Energía del Diskos: agotarse no lo cambia automáticamente al perfil físico; apagarlo sigue siendo necesario. Preparar no paga hasta dispararse y omite un preciso que entonces no pueda pagarse. Oportunidades contenido/preciso conservan el límite por adversario/ronda. La pareja guarda el mismo perfil y paga una vez; hasta4golpes cuestan0/2. Se conserva la interrupción vigente sin nueva política.
+
+Contenido tira daño propio y +1/+2 por grado no acumulativos, mantiene defensa/reducción/desgaste/pifia y deshabilita efectos ofensivos/estados/lesiones. Preciso conserva daño; Barrido exige preciso y recargo1. Arrojar mantiene preciso,+1d6, Percepción y caída, sin variante contenida. Talentos históricos de contraataque no se habilitan en CORE actual (la validación ya los excluía); en su modelo previo conservan sus reglas. No se activa ningún módulo de consecuencias pendiente.
+
+Verificación:235pruebas, lint, formato, typecheck y build correctos. Nueve regresiones nuevas cubren0Vigor, selección obligatoria,01/100, grados, arma rota/incapacidad/manos, captura independiente del arma actual, cuatro golpes, reducción por golpe, preparación con reload y pago al disparar, oportunidad gratis/límite/continuación/hash, Arrojar y Diskos sin Energía. Comparación de informes e históricos congelados correctos. Etapa02 cerrada para commit y push independiente.
+
+Pendientes actuales:03,04,05,06. No se declara disponible al jugador el selector nuevo antes de completar05/06.

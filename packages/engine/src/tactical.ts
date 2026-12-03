@@ -1,5 +1,10 @@
 import { z } from "zod";
-import { action } from "../../schemas/src/index.ts";
+import {
+  action,
+  attackProfileId,
+  profileEngineVersion,
+  type AttackProfileId,
+} from "../../schemas/src/index.ts";
 import {
   attackCost,
   availableDagger,
@@ -55,6 +60,7 @@ export const tacticalZone = z.strictObject({
 });
 const participant = z.strictObject({ fighter: fighterState, zone: id });
 const legacyPreparation = z.strictObject({
+  profile: attackProfileId.optional(),
   target: id,
   trigger: z.enum(["incomingAttack", "opponentLeaves"]),
   action: z.literal("breathe").optional(),
@@ -63,6 +69,7 @@ const preparation = z.union([
   legacyPreparation,
   z.strictObject({
     trigger: z.enum(["incomingAttack", "enemyEnters", "either"]),
+    profile: attackProfileId.optional(),
     weaponId: id,
   }),
 ]);
@@ -125,6 +132,7 @@ const continuation = z.strictObject({
   action: z.union([
     z.strictObject({
       kind: z.literal("attack"),
+      profile: attackProfileId.optional(),
       actor: id,
       target: id,
       weaponId: id.optional(),
@@ -158,6 +166,7 @@ const stateSchema = z.strictObject({
     .optional(),
   pairedAttack: z
     .strictObject({
+      profile: attackProfileId.optional(),
       actor: id,
       target: id,
       weaponId: id.optional(),
@@ -167,6 +176,7 @@ const stateSchema = z.strictObject({
     .optional(),
   setup: setupSchema,
   engineVersion: z.enum([
+    profileEngineVersion,
     currentEngineVersion,
     "0.12.0-ai-directives",
     "0.11.0-counter-talents",
@@ -284,6 +294,21 @@ export function canSee(state: TacticalState, from: string, to: string) {
 }
 
 function validateSetup(setup: Setup) {
+  if (setup.rules.attackProfilesVersion) {
+    if (
+      setup.rules.calculationVersion !== currentCalculationVersion ||
+      setup.rules.combatVersion !== "core03-combat-v2"
+    )
+      throw new RangeError("Perfiles requieren reglas actuales de combate");
+    for (const { fighter } of setup.participants)
+      if (fighter.actorType !== "creature") {
+        for (const item of [fighter.weapon, reserveWeapon(fighter)])
+          if (item && !item.model.attackProfiles)
+            throw new RangeError("Faltan perfiles aprobados: " + item.model.id);
+        if (fighter.energy?.fallback && !fighter.energy.fallback.attackProfiles)
+          throw new RangeError("Faltan perfiles físicos de arma tecnológica");
+      }
+  }
   if (setup.rules.calculationVersion === currentCalculationVersion) {
     if (
       setup.rules.combatVersion !== "core03-combat-v2" ||
@@ -467,8 +492,9 @@ export function startHistoricalTacticalEncounter(input: unknown) {
       aiRng: seedRng(JSON.stringify(["ai-decisions-v1", setup.seed])),
     }),
     setup,
-    engineVersion:
-      setup.rules.calculationVersion === currentCalculationVersion
+    engineVersion: setup.rules.attackProfilesVersion
+      ? profileEngineVersion
+      : setup.rules.calculationVersion === currentCalculationVersion
         ? currentEngineVersion
         : setup.rules.statusEffectsVersion
           ? "0.14.0-bleeding"
@@ -510,18 +536,28 @@ export function startHistoricalTacticalEncounter(input: unknown) {
 export function restoreTacticalEncounter(input: unknown): TacticalState {
   const state = stateSchema.parse(input);
   if (
-    ["0.13.0-grade-effects", "0.14.0-bleeding", currentEngineVersion].includes(
-      state.engineVersion,
-    ) &&
+    [
+      "0.13.0-grade-effects",
+      "0.14.0-bleeding",
+      currentEngineVersion,
+      profileEngineVersion,
+    ].includes(state.engineVersion) &&
     !state.aiRng
   )
     throw new RangeError("Falta el flujo de azar de IA del encuentro actual");
   validateSetup(state.setup);
   if (
-    (state.engineVersion === currentEngineVersion) !==
+    [currentEngineVersion, profileEngineVersion].includes(
+      state.engineVersion,
+    ) !==
     (state.setup.rules.calculationVersion === currentCalculationVersion)
   )
     throw new RangeError("Versión de motor incompatible con el snapshot");
+  if (
+    (state.engineVersion === profileEngineVersion) !==
+    !!state.setup.rules.attackProfilesVersion
+  )
+    throw new RangeError("Versión de perfiles incompatible con el snapshot");
   const ids = state.setup.participants.map((actor) => actor.fighter.id).sort();
   const idsMatch = (other: string[]) =>
     canonicalJson(ids) === canonicalJson(other.sort());
@@ -739,6 +775,70 @@ export function restoreTacticalEncounter(input: unknown): TacticalState {
 }
 
 export function getLegalActions(state: TacticalState, id: string): Action[] {
+  const actions = unprofiledLegalActions(state, id);
+  const actor = state.actors.find((a) => a.fighter.id === id);
+  if (
+    !state.setup.rules.attackProfilesVersion ||
+    !actor ||
+    actor.fighter.actorType === "creature"
+  )
+    return actions;
+  const fighter = actor.fighter;
+  return actions.flatMap((action): Action[] => {
+    if (
+      ![
+        "attack",
+        "prepareAttack",
+        "prepareReactive",
+        "opportunity",
+        "sweep",
+      ].includes(action.kind)
+    )
+      return [action];
+    if (action.kind === "opportunity" && !action.accept) return [action];
+    const weaponId =
+      action.kind === "attack" || action.kind === "prepareReactive"
+        ? action.weaponId
+        : action.kind === "opportunity"
+          ? state.counter?.weaponId
+          : undefined;
+    const entry = equippedAttacks(fighter).find((e) => e.weaponId === weaponId);
+    if (!entry) return [];
+    const preparing =
+      action.kind === "prepareAttack" || action.kind === "prepareReactive";
+    return (entry.item.model.attackProfiles?.profiles ?? [])
+      .filter((profile) => {
+        if (
+          (preparing || action.kind === "opportunity") &&
+          profile.id === "special"
+        )
+          return false;
+        if (
+          (action.kind === "sweep" || state.counter) &&
+          profile.id !== "precise"
+        )
+          return false;
+        return (
+          preparing ||
+          canAttack(
+            {
+              ...fighter,
+              weapon: entry.item,
+              hands: undefined,
+              energy: weaponId ? undefined : fighter.energy,
+            },
+            state.setup.rules,
+            false,
+            false,
+            profile.id,
+          )
+        );
+      })
+      .map((profile) => ({ ...action, profile: profile.id }) as Action);
+  });
+}
+
+function unprofiledLegalActions(state: TacticalState, id: string): Action[] {
   if (state.outcome) return [];
   const actor = state.actors.find((actor) => actor.fighter.id === id);
   if (!actor) return [];
@@ -1392,7 +1492,9 @@ function opportunityCandidates(state: World, trigger: Trigger) {
         isPlayerTeam(state.setup, fighter.id) !==
           isPlayerTeam(state.setup, trigger.actor) &&
         canAttack(fighter, state.setup.rules) &&
-        (!state.setup.rules.combatVersion || fighter.vigor > 0) &&
+        (!state.setup.rules.combatVersion ||
+          !!state.setup.rules.attackProfilesVersion ||
+          fighter.vigor > 0) &&
         !fighter.conditions?.some((condition) => condition.blocksReactions) &&
         canSee(state, zone, provoking.zone) &&
         !state.opportunities?.used.some(
@@ -1451,7 +1553,13 @@ function reportUnresolved(state: World, details: Detail[], rules: string[]) {
 function finishTrigger(
   state: World,
   trigger: Trigger,
-  attack: (attacker: Actor, defender: Actor, weaponId?: string) => void,
+  attack: (
+    attacker: Actor,
+    defender: Actor,
+    weaponId?: string,
+    prepaid?: boolean,
+    profile?: AttackProfileId,
+  ) => void,
   details: Detail[],
 ) {
   const actor = state.actors.find(
@@ -1491,6 +1599,9 @@ function finishTrigger(
             }
           : actor.fighter,
         state.setup.rules,
+        false,
+        false,
+        trigger.profile,
       )
     ) {
       details.push({
@@ -1511,7 +1622,7 @@ function finishTrigger(
       });
       return;
     }
-    attack(actor, defender, trigger.weaponId);
+    attack(actor, defender, trigger.weaponId, false, trigger.profile);
   } else {
     const from = actor.zone;
     const distance = zonesWithin(
@@ -1637,6 +1748,7 @@ export function stepTacticalAction(
     defender: typeof actor,
     weaponId?: string,
     prepaid = false,
+    profile?: AttackProfileId,
   ) => {
     const original = attacker.fighter;
     const pair =
@@ -1650,12 +1762,13 @@ export function stepTacticalAction(
         target: defender.fighter.id,
         ...(!weaponId ? { weaponId: reserveWeapon(original)!.model.id } : {}),
         ...(decision.actionCost ? { actionCost: decision.actionCost } : {}),
+        ...(profile && { profile }),
       };
       details.push({
         kind: "DAGGER_PAIR",
         actor: original.id,
         target: defender.fighter.id,
-        cost: 1,
+        cost: profile === "contained" ? 0 : 1,
       });
     }
     const dagger = weaponId
@@ -1678,6 +1791,7 @@ export function stepTacticalAction(
       undefined,
       false,
       prepaid,
+      profile,
     );
     const creatureAction = original.actorType === "creature" && weaponId;
     if (creatureAction) {
@@ -1752,6 +1866,12 @@ export function stepTacticalAction(
           first,
           surcharge: state.setup.maneuvers!.sweepSurcharge!,
         },
+        false,
+        false,
+        state.setup.rules.attackProfilesVersion &&
+          attacker.fighter.actorType !== "creature"
+          ? "precise"
+          : undefined,
       );
       first = false;
       attacker.fighter = result.attacker;
@@ -1843,6 +1963,7 @@ export function stepTacticalAction(
       actor.ended = true;
       actor.prepared = {
         trigger: decision.trigger,
+        ...(decision.profile && { profile: decision.profile }),
         weaponId: decision.weaponId ?? attackWeapon(actor.fighter)!.id,
       };
       details.push({
@@ -1857,6 +1978,8 @@ export function stepTacticalAction(
       else actor.major = false;
       actor.prepared = {
         target: decision.target,
+        ...("profile" in decision &&
+          decision.profile && { profile: decision.profile }),
         trigger: decision.trigger,
         ...(decision.kind === "prepareBreathe" && {
           action: "breathe" as const,
@@ -1886,7 +2009,13 @@ export function stepTacticalAction(
           const target = state.actors.find(
             (a) => a.fighter.id === counter.target,
           )!;
-          executeAttack(actor, target, counter.weaponId);
+          executeAttack(
+            actor,
+            target,
+            counter.weaponId,
+            false,
+            decision.profile,
+          );
           const impact = state.pending as z.infer<typeof pendingImpact> | null;
           if (impact) impact.reaction = "talent";
         }
@@ -1905,7 +2034,7 @@ export function stepTacticalAction(
       });
       if (decision.accept) {
         opportunities.used.push([decision.actor, target.fighter.id]);
-        executeAttack(actor, target);
+        executeAttack(actor, target, undefined, false, decision.profile);
       }
       break;
     }
@@ -2106,6 +2235,10 @@ export function stepTacticalAction(
         rules,
         undefined,
         true,
+        false,
+        rules.attackProfilesVersion && original.actorType !== "creature"
+          ? "precise"
+          : undefined,
       );
       actor.fighter = {
         ...original,
@@ -2372,14 +2505,29 @@ export function stepTacticalAction(
                   energy: selectedWeapon.weaponId ? undefined : fighter.energy,
                 },
                 state.setup.rules,
+                false,
+                false,
+                preparation?.profile,
               )
-            : canAttack(fighter, state.setup.rules));
+            : canAttack(
+                fighter,
+                state.setup.rules,
+                false,
+                false,
+                preparation?.profile,
+              ));
       details.push({ kind: "PREPARATION_TRIGGERED", actor: id, executed });
       if (executed && breathing) {
         fighter.vigor++;
         details.push({ kind: "PREPARED_RECOVERY", actor: id, amount: 1 });
       } else if (executed)
-        executeAttack(ready, provoking, selectedWeapon?.weaponId);
+        executeAttack(
+          ready,
+          provoking,
+          selectedWeapon?.weaponId,
+          false,
+          preparation?.profile,
+        );
     }
     if (
       !state.pending &&
@@ -2424,9 +2572,10 @@ export function stepTacticalAction(
         state.setup.rules,
         false,
         true,
+        queued.profile,
       )
     ) {
-      executeAttack(striker, target, queued.weaponId, true);
+      executeAttack(striker, target, queued.weaponId, true, queued.profile);
       const nextImpact = state.pending as z.infer<typeof pendingImpact> | null;
       if (nextImpact && queued.actionCost)
         nextImpact.actionCost = queued.actionCost;
