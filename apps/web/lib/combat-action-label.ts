@@ -83,6 +83,9 @@ export const combatActionName = (
         breathe: "Respirar",
         standUp: "Levantarse",
         recover: "Tomar aliento",
+        guard: "Adoptar Guardia",
+        aim: "Apuntar",
+        feint: "Amagar",
         flee: "Huir",
       }[action.kind];
   }

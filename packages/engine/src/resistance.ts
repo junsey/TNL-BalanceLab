@@ -7,6 +7,7 @@ export const resistanceExperiment = z
   .strictObject({
     version: z.enum(["resistance-experiment-v1", "resistance-core-v2"]),
     associatedAttribute: z.number().int().nonnegative().safe(),
+    capacityBonus: z.number().int().min(1).max(20).optional(),
     mastery: z.number().int().min(0).max(100),
     weaponSkills: z
       .record(
@@ -53,7 +54,9 @@ export function compareResistanceAttack(input: unknown, naturalRoll: number) {
   const natural = z.number().int().min(1).max(100).parse(naturalRoll);
   const current = config.version === "resistance-core-v2";
   const capacity = current
-    ? attributeBonus(config.associatedAttribute) + config.mastery
+    ? attributeBonus(config.associatedAttribute) +
+      config.mastery +
+      (config.capacityBonus ?? 0)
     : skillValue(config.associatedAttribute, config.mastery, false);
   const compare = (
     shieldBonus: number,

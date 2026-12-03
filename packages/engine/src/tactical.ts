@@ -1,8 +1,17 @@
 import { z } from "zod";
 import {
+  tacticalPreparation,
+  pendingFeint,
+  activePreparationVersion,
+  socialCombatCapacity,
+  legalFeintDefenses,
+} from "./active-preparations.ts";
+import { resolveOpposedTest } from "./opposed-test.ts";
+import {
   action,
   attackProfileId,
   profileEngineVersion,
+  preparationEngineVersion,
   type AttackProfileId,
 } from "../../schemas/src/index.ts";
 import {
@@ -27,6 +36,7 @@ import {
   weaponControlCost,
   weaponOperations,
   resolveImpact,
+  describeDefense,
   type Fighter,
 } from "./attack.ts";
 import { recoverVigor, rollInitiative } from "./combat-math.ts";
@@ -74,6 +84,7 @@ const preparation = z.union([
   }),
 ]);
 const combatant = participant.extend({
+  preparation: tacticalPreparation.optional(),
   major: z.boolean(),
   minor: z.boolean(),
   ended: z.boolean(),
@@ -154,6 +165,7 @@ const opportunityState = z.strictObject({
   continuation: continuation.nullable(),
 });
 const stateSchema = z.strictObject({
+  feint: pendingFeint.nullable().optional(),
   aiRng: rngState.optional(),
   counter: z
     .strictObject({
@@ -176,6 +188,7 @@ const stateSchema = z.strictObject({
     .optional(),
   setup: setupSchema,
   engineVersion: z.enum([
+    preparationEngineVersion,
     profileEngineVersion,
     currentEngineVersion,
     "0.12.0-ai-directives",
@@ -294,6 +307,8 @@ export function canSee(state: TacticalState, from: string, to: string) {
 }
 
 function validateSetup(setup: Setup) {
+  if (setup.rules.preparationsVersion && !setup.rules.attackProfilesVersion)
+    throw new RangeError("Preparaciones requieren perfiles vigentes");
   if (setup.rules.attackProfilesVersion) {
     if (
       setup.rules.calculationVersion !== currentCalculationVersion ||
@@ -492,19 +507,21 @@ export function startHistoricalTacticalEncounter(input: unknown) {
       aiRng: seedRng(JSON.stringify(["ai-decisions-v1", setup.seed])),
     }),
     setup,
-    engineVersion: setup.rules.attackProfilesVersion
-      ? profileEngineVersion
-      : setup.rules.calculationVersion === currentCalculationVersion
-        ? currentEngineVersion
-        : setup.rules.statusEffectsVersion
-          ? "0.14.0-bleeding"
-          : setup.rules.combatVersion
-            ? "0.13.0-grade-effects"
-            : setup.rules.calculationVersion
-              ? "0.7.0-core03-sheet"
-              : setup.rules.resistance
-                ? "0.6.0-resistance-experimental"
-                : tacticalVersion,
+    engineVersion: setup.rules.preparationsVersion
+      ? preparationEngineVersion
+      : setup.rules.attackProfilesVersion
+        ? profileEngineVersion
+        : setup.rules.calculationVersion === currentCalculationVersion
+          ? currentEngineVersion
+          : setup.rules.statusEffectsVersion
+            ? "0.14.0-bleeding"
+            : setup.rules.combatVersion
+              ? "0.13.0-grade-effects"
+              : setup.rules.calculationVersion
+                ? "0.7.0-core03-sheet"
+                : setup.rules.resistance
+                  ? "0.6.0-resistance-experimental"
+                  : tacticalVersion,
     rngVersion,
     rng,
     round: 1,
@@ -514,11 +531,20 @@ export function startHistoricalTacticalEncounter(input: unknown) {
     groups: [groups[0]!, groups[1]!, groups[2]!],
     actors: setup.participants.map((actor) => ({
       ...actor,
+      ...(setup.rules.preparationsVersion && {
+        preparation: {
+          version: activePreparationVersion,
+          turn: 1,
+          guardUntil: null,
+          aimTurn: null,
+        },
+      }),
       major: true,
       minor: true,
       ended: false,
     })),
     pending: null,
+    ...(setup.rules.preparationsVersion && { feint: null }),
     opportunities: { used: [], continuation: null },
     outcome: null,
   };
@@ -541,23 +567,32 @@ export function restoreTacticalEncounter(input: unknown): TacticalState {
       "0.14.0-bleeding",
       currentEngineVersion,
       profileEngineVersion,
+      preparationEngineVersion,
     ].includes(state.engineVersion) &&
     !state.aiRng
   )
     throw new RangeError("Falta el flujo de azar de IA del encuentro actual");
   validateSetup(state.setup);
   if (
-    [currentEngineVersion, profileEngineVersion].includes(
-      state.engineVersion,
-    ) !==
+    [
+      currentEngineVersion,
+      profileEngineVersion,
+      preparationEngineVersion,
+    ].includes(state.engineVersion) !==
     (state.setup.rules.calculationVersion === currentCalculationVersion)
   )
     throw new RangeError("Versión de motor incompatible con el snapshot");
   if (
-    (state.engineVersion === profileEngineVersion) !==
-    !!state.setup.rules.attackProfilesVersion
+    [profileEngineVersion, preparationEngineVersion].includes(
+      state.engineVersion,
+    ) !== !!state.setup.rules.attackProfilesVersion
   )
     throw new RangeError("Versión de perfiles incompatible con el snapshot");
+  if (
+    (state.engineVersion === preparationEngineVersion) !==
+    !!state.setup.rules.preparationsVersion
+  )
+    throw new RangeError("Versión de preparación incompatible con el snapshot");
   const ids = state.setup.participants.map((actor) => actor.fighter.id).sort();
   const idsMatch = (other: string[]) =>
     canonicalJson(ids) === canonicalJson(other.sort());
@@ -679,6 +714,30 @@ export function restoreTacticalEncounter(input: unknown): TacticalState {
     );
   });
   const pending = state.pending;
+  if (state.feint) {
+    const source = state.actors.find(
+      (a) => a.fighter.id === state.feint!.actor,
+    );
+    const target = state.actors.find(
+      (a) => a.fighter.id === state.feint!.defender,
+    );
+    if (
+      !state.setup.rules.preparationsVersion ||
+      state.pending ||
+      state.counter ||
+      state.outcome ||
+      !source ||
+      !target ||
+      !alive(source.fighter) ||
+      !alive(target.fighter) ||
+      source.zone !== target.zone ||
+      isPlayerTeam(state.setup, source.fighter.id) ===
+        isPlayerTeam(state.setup, target.fighter.id) ||
+      !legalFeintDefenses(source.fighter, target.fighter, state.setup.rules)
+        .length
+    )
+      throw new RangeError("Amago pendiente inconsistente");
+  }
   const striker =
     pending &&
     state.actors.find((actor) => actor.fighter.id === pending.attacker);
@@ -843,6 +902,15 @@ function unprofiledLegalActions(state: TacticalState, id: string): Action[] {
   const actor = state.actors.find((actor) => actor.fighter.id === id);
   if (!actor) return [];
   const { fighter } = actor;
+  if (state.feint) {
+    if (state.feint.defender !== id) return [];
+    const source = state.actors.find(
+      (a) => a.fighter.id === state.feint!.actor,
+    )!;
+    return legalFeintDefenses(source.fighter, fighter, state.setup.rules).map(
+      (defense) => ({ kind: "defend", actor: id, defense }),
+    );
+  }
   if (state.pending) {
     if (state.pending.defender !== id) return [];
     return legalDefenses(
@@ -1095,6 +1163,25 @@ function unprofiledLegalActions(state: TacticalState, id: string): Action[] {
           });
   }
   if (!actor.major) return actions;
+  if (
+    state.setup.rules.preparationsVersion &&
+    fighter.actorType !== "creature" &&
+    fighter.recovery === "none"
+  ) {
+    actions.push({ kind: "guard", actor: id }, { kind: "aim", actor: id });
+    if (socialCombatCapacity(fighter, "deception") !== null)
+      for (const target of state.actors) {
+        if (
+          target.zone === actor.zone &&
+          alive(target.fighter) &&
+          isPlayerTeam(state.setup, target.fighter.id) !==
+            isPlayerTeam(state.setup, id) &&
+          canSee(state, actor.zone, target.zone) &&
+          socialCombatCapacity(target.fighter, "intuition") !== null
+        )
+          actions.push({ kind: "feint", actor: id, target: target.fighter.id });
+      }
+  }
   if (fighter.actorType !== "creature")
     actions.push({ kind: "recover", actor: id });
   else if (
@@ -1359,10 +1446,24 @@ function phaseActors(state: World) {
 }
 
 function advance(state: World, details: Detail[]) {
+  for (const actor of state.actors)
+    if (
+      actor.ended &&
+      actor.preparation?.aimTurn === actor.preparation?.turn &&
+      actor.preparation
+    ) {
+      actor.preparation.aimTurn = null;
+      details.push({
+        kind: "AIM_EXPIRED",
+        actor: actor.fighter.id,
+        turn: actor.preparation.turn,
+      });
+    }
   while (
     !state.outcome &&
     !state.counter &&
     !state.pending &&
+    !state.feint &&
     phaseActors(state).every((actor) => actor.ended || !alive(actor.fighter))
   ) {
     for (const actor of phaseActors(state)) {
@@ -1420,6 +1521,20 @@ function advance(state: World, details: Detail[]) {
     }
     for (const actor of phaseActors(state)) {
       const { fighter } = actor;
+      if (actor.preparation) {
+        actor.preparation.turn++;
+        if (
+          actor.preparation.guardUntil !== null &&
+          actor.preparation.guardUntil <= actor.preparation.turn
+        ) {
+          actor.preparation.guardUntil = null;
+          details.push({
+            kind: "GUARD_EXPIRED",
+            actor: fighter.id,
+            turn: actor.preparation.turn,
+          });
+        }
+      }
       if (actor.prepared) {
         actor.prepared = null;
         details.push({ kind: "PREPARATION_EXPIRED", actor: fighter.id });
@@ -1709,6 +1824,9 @@ export function stepTacticalAction(
       "stabilize",
       "creatureRecover",
       "recover",
+      "guard",
+      "aim",
+      "feint",
       "flee",
     ].includes(decision.kind) ||
     (decision.kind === "weaponControl" &&
@@ -1894,6 +2012,70 @@ export function stepTacticalAction(
   }
 
   switch (decision.kind) {
+    case "guard":
+    case "aim":
+    case "feint": {
+      actor.major = false;
+      const amount = Math.min(2, actor.fighter.vigorMax - actor.fighter.vigor);
+      actor.fighter.vigor += amount;
+      details.push({
+        kind: "ACTIVE_RECOVERY",
+        actor: decision.actor,
+        method: decision.kind,
+        amount,
+        vigor: actor.fighter.vigor,
+      });
+      const preparation = actor.preparation!;
+      if (decision.kind === "guard") {
+        preparation.guardUntil = preparation.turn + 1;
+        details.push({
+          kind: "GUARD_ADOPTED",
+          actor: decision.actor,
+          untilTurn: preparation.guardUntil,
+        });
+      } else if (decision.kind === "aim") {
+        preparation.aimTurn = preparation.turn + 1;
+        details.push({
+          kind: "AIM_PREPARED",
+          actor: decision.actor,
+          usableTurn: preparation.aimTurn,
+        });
+      } else {
+        const target = state.actors.find(
+          (a) => a.fighter.id === decision.target,
+        )!;
+        const result = resolveOpposedTest(
+          {
+            id: decision.actor,
+            capacity: socialCombatCapacity(actor.fighter, "deception")!,
+          },
+          {
+            id: decision.target,
+            capacity: socialCombatCapacity(target.fighter, "intuition")!,
+          },
+          state.rng,
+        );
+        state.rng = result.rng;
+        details.push({
+          kind: "FEINT",
+          actor: decision.actor,
+          target: decision.target,
+          winner: result.winner,
+          rolls: result.rolls,
+        });
+        if (
+          result.winner === decision.actor &&
+          legalFeintDefenses(actor.fighter, target.fighter, state.setup.rules)
+            .length
+        )
+          state.feint = {
+            version: activePreparationVersion,
+            actor: decision.actor,
+            defender: decision.target,
+          };
+      }
+      break;
+    }
     case "sweep": {
       actor.major = false;
       const model = attackWeapon(actor.fighter)!;
@@ -2096,6 +2278,25 @@ export function stepTacticalAction(
       break;
     }
     case "defend": {
+      if (state.feint) {
+        const feint = state.feint;
+        const cost = describeDefense(
+          actor.fighter,
+          decision.defense,
+          state.setup.rules,
+        ).cost;
+        actor.fighter.vigor -= cost;
+        state.feint = null;
+        details.push({
+          kind: "FEINT_REACTION",
+          actor: decision.actor,
+          source: feint.actor,
+          defense: decision.defense,
+          cost,
+          vigor: actor.fighter.vigor,
+        });
+        break;
+      }
       const impact = state.pending!;
       const attacker = state.actors.find(
         (actor) => actor.fighter.id === impact.attacker,
@@ -2114,6 +2315,7 @@ export function stepTacticalAction(
         decision.defense,
         state.setup.rules,
         destination !== undefined,
+        !!actor.preparation?.guardUntil,
       );
       actor.fighter = result.defender;
       consumeStunnedMinor(actor, details);
@@ -2239,7 +2441,16 @@ export function stepTacticalAction(
         rules.attackProfilesVersion && original.actorType !== "creature"
           ? "precise"
           : undefined,
+        !!actor.preparation &&
+          actor.preparation.aimTurn === actor.preparation.turn,
       );
+      if (
+        actor.preparation &&
+        actor.preparation.aimTurn === actor.preparation.turn
+      ) {
+        actor.preparation.aimTurn = null;
+        details.push({ kind: "AIM_CONSUMED", actor: decision.actor });
+      }
       actor.fighter = {
         ...original,
         health: result.attacker.health,
@@ -2627,6 +2838,7 @@ export function resolveAction(
         rng: state.rng,
         ...(state.aiRng && { aiRng: state.aiRng }),
         pending: state.pending,
+        ...(state.feint !== undefined && { feint: state.feint }),
         ...(state.counter !== undefined && { counter: state.counter }),
         ...(state.pairedAttack !== undefined && {
           pairedAttack: state.pairedAttack,
@@ -2646,6 +2858,7 @@ const replayEvent = z.object({
   beforeHash: z.string().regex(/^[a-f0-9]{64}$/),
   afterHash: z.string().regex(/^[a-f0-9]{64}$/),
   changes: z.strictObject({
+    feint: stateSchema.shape.feint,
     aiRng: rngState.optional(),
     counter: stateSchema.shape.counter,
     pairedAttack: stateSchema.shape.pairedAttack,

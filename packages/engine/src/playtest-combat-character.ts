@@ -96,6 +96,8 @@ export function playtestCombatCharacter(
         endurance: skill("aguante"),
         firstAid: skill("primeros_auxilios"),
         temple: skill("temple"),
+        deception: skill("engano"),
+        intuition: skill("intuicion"),
       },
       mastery,
     },

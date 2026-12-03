@@ -3,6 +3,8 @@ import { z } from "zod";
 export const attackProfileVersion = "weapon-attack-profiles-v1";
 export const profileCombatVersion = "core03-combat-vigor-v1";
 export const profileEngineVersion = "0.16.0-combat-vigor";
+export const activePreparationVersion = "active-preparations-v1";
+export const preparationEngineVersion = "0.17.0-active-recovery";
 export const profileCatalogVersion = "core03-weapon-profiles-2026-12-03-v1";
 export const attackProfileId = z.enum(["contained", "precise", "special"]);
 // Constants are real damage expressions, not synthetic dice (and consume no RNG).

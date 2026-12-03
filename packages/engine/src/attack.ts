@@ -4,6 +4,7 @@ import { gradeEffectsFor, gradeEffectsVersion } from "./grade-effects.ts";
 import {
   weaponAttackProfile,
   profileCombatVersion,
+  activePreparationVersion,
   type AttackProfileId,
 } from "../../schemas/src/attack-profiles.ts";
 import {
@@ -29,6 +30,7 @@ import {
 } from "./skills.ts";
 import { applyDamage } from "./combat-math.ts";
 import { classify, rollDice, rollPercentile, thresholds } from "./dice.ts";
+import { rollDie } from "./rng.ts";
 import { rngState } from "./state.ts";
 import { tacticalProfile } from "./profiles.ts";
 import {
@@ -147,7 +149,14 @@ export const fighterState = z
     creatureAttributes: z.record(id, count).optional(),
     creatureSkills: z
       .partialRecord(
-        z.enum(["alert", "endurance", "firstAid", "temple"]),
+        z.enum([
+          "alert",
+          "endurance",
+          "firstAid",
+          "temple",
+          "deception",
+          "intuition",
+        ]),
         z.strictObject({
           attributeKey: id,
           value: count.max(50),
@@ -380,6 +389,7 @@ export const fighterState = z
 
 export const untrainedWeaponPolicyVersion = "bonus-plus-domain-v1";
 export const attackRules = z.strictObject({
+  preparationsVersion: z.literal(activePreparationVersion).optional(),
   attackProfilesVersion: z.literal(profileCombatVersion).optional(),
   weaponDomainPolicy: z.literal(untrainedWeaponPolicyVersion).optional(),
   gradeEffectsVersion: z.literal(gradeEffectsVersion).optional(),
@@ -897,6 +907,7 @@ export function declareAttack(
   thrown = false,
   prepaid = false,
   profile?: AttackProfileId,
+  aimed = false,
 ) {
   const preview = previewAttack(
     attacker,
@@ -918,7 +929,7 @@ export function declareAttack(
   )
     throw new RangeError("Ataque ilegal");
   const model = sweep?.model ?? preview!.model;
-  const target = preview.target;
+  let target = preview.target;
   const cost = sweep
     ? sweep.first
       ? preview.cost + sweep.surcharge
@@ -941,7 +952,15 @@ export function declareAttack(
     };
   }
   const test = sweep ? { roll: sweep.roll, rng } : rollPercentile(rng);
-  const resistance = preview?.resistance;
+  const aim =
+    aimed && thrown && rules.preparationsVersion ? rollDie(test.rng, 20) : null;
+  const aimRoll = aim?.[0];
+  if (aim) test.rng = aim[1];
+  if (aimRoll) target += aimRoll;
+  const resistance =
+    preview.resistance && aimRoll
+      ? { ...preview.resistance, capacityBonus: aimRoll }
+      : preview.resistance;
   const check =
     resistance && compareResistanceAttack(resistance, test.roll).initial;
   const grade = check?.grade ?? classify(test.roll, target);
@@ -981,6 +1000,13 @@ export function declareAttack(
       target: check?.capacity ?? target,
       grade,
       cost,
+      ...(aimRoll && {
+        aim: {
+          roll: aimRoll,
+          baseCapacity: preview.target,
+          totalCapacity: target,
+        },
+      }),
       ...(preview.profile && { profile: preview.profile }),
       ...(rules.calculationVersion && {
         calculationVersion: rules.calculationVersion,
@@ -1068,6 +1094,7 @@ export function resolveImpact(
   defense: Defense,
   rules: AttackRules,
   dodgeRouteConfigured = false,
+  guarded = false,
 ) {
   if (
     impact.attacker !== attacker.id ||
@@ -1079,8 +1106,19 @@ export function resolveImpact(
   ) {
     throw new RangeError("Defensa ilegal");
   }
-  const { cost, target } = describeDefense(defender, defense, rules);
+  const { cost, target: baseTarget } = describeDefense(
+    defender,
+    defense,
+    rules,
+  );
   let state = impact.rng;
+  const guard =
+    guarded && defense !== "none" && rules.preparationsVersion
+      ? rollDie(state, 20)
+      : null;
+  if (guard) state = guard[1];
+  const guardRoll = guard?.[0] ?? 0;
+  const target = baseTarget === null ? null : baseTarget + guardRoll;
   const test =
     defense === "dodge" || defense === "parry" ? rollPercentile(state) : null;
   const grade =
@@ -1092,7 +1130,13 @@ export function resolveImpact(
   if (test) state = test.rng;
   const shieldCheck =
     defense === "block" && impact.resistance
-      ? compareResistanceAttack(impact.resistance, impact.roll).withShield
+      ? compareResistanceAttack(
+          {
+            ...impact.resistance,
+            shieldBonus: impact.resistance.shieldBonus + guardRoll,
+          },
+          impact.roll,
+        ).withShield
       : undefined;
   const success =
     (defense === "block" && (!shieldCheck || shieldCheck.grade === "miss")) ||
@@ -1112,6 +1156,20 @@ export function resolveImpact(
   if (grade === "fumble" && rules.fumbleConsequences)
     paid = apply(paid, "fumble-consequences");
   const defenseEvent = {
+    ...(guard && {
+      guard: {
+        roll: guardRoll,
+        base:
+          defense === "block"
+            ? (impact.resistance?.shieldBonus ?? 0)
+            : (baseTarget ?? 0),
+        total:
+          defense === "block"
+            ? (impact.resistance?.shieldBonus ?? 0) + guardRoll
+            : target!,
+        appliedTo: defense === "block" ? "shieldResistance" : "capacity",
+      },
+    }),
     ...(impact.profile && { profile: impact.profile }),
     defense,
     cost,

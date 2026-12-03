@@ -139,6 +139,9 @@ export const scenario = z.strictObject({
   stopAtIncapacitation: z.boolean(),
 });
 export const action = z.discriminatedUnion("kind", [
+  z.strictObject({ kind: z.literal("guard"), actor: id }),
+  z.strictObject({ kind: z.literal("aim"), actor: id }),
+  z.strictObject({ kind: z.literal("feint"), actor: id, target: id }),
   z.strictObject({ kind: z.literal("creatureRecover"), actor: id }),
   z.strictObject({
     kind: z.literal("throwWeapon"),
