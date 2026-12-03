@@ -12,7 +12,7 @@ import { currentCreatureCatalog } from "./coliseum.ts";
 import { weapons, armors } from "./index.ts";
 import { playtestShields } from "./playtest-equipment.ts";
 
-export const playtestEncounterProviderVersion = "playtest-presets-v3";
+export const playtestEncounterProviderVersion = "playtest-presets-v4";
 // Only the first three existing one-character minor-fauna presets are compatible.
 // Do not invent levels4/5 or call this sequence balanced difficulty.
 export const playtestLevelCatalog = Array.from({ length: 5 }, (_, i) =>

@@ -80,7 +80,7 @@ test("Equipo 2.2: manos ilegales y Energía implícita se rechazan sin alterar l
   );
   const powered = applyLabLoadout(
     original,
-    { ...c, primary: "diskos-on", energy: 3 },
+    { ...c, primary: "diskos-on", energy: 3, right: "weapon", left: "weapon" },
     catalog,
   );
   assert.equal(powered.energy!.remaining, 3);

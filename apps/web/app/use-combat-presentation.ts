@@ -59,6 +59,7 @@ export function useCombatPresentation({
     frameIndex + 1,
     { instant: false, pending: false, manual: false },
   ).frame;
+  const hasNextStep = autoContinue && cursor !== null && cursor < events.length;
   const visibleEvents = cursor === null ? events.length : cursor;
   const hold = !!frame && (!waiting || !ready);
   const delay = animations && speed ? 420 / speed : 0;
@@ -175,7 +176,7 @@ export function useCombatPresentation({
     frame,
     waiting,
     ready,
-    hasNextFrame,
+    hasNextFrame: hasNextFrame || hasNextStep,
     visibleEvents,
     hold,
     delay,

@@ -220,6 +220,88 @@
   border-color: var(--cyan);
   background: #1c3944;
 }
+.pt-inventory-row.is-draggable {
+  cursor: grab;
+}
+.pt-inventory-row.is-draggable:active {
+  cursor: grabbing;
+}
+.pt-equipment-drop {
+  position: relative;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  padding: 12px 4px 36px;
+}
+.pt-equipment-drop.is-compatible {
+  border-color: var(--cyan);
+  border-style: dashed;
+  background: #12323a;
+}
+.pt-equipment-drop.is-over {
+  border-style: solid;
+  background: #204550;
+}
+.pt-equipment-drop.is-incompatible {
+  opacity: 0.65;
+}
+.pt-drop-hint {
+  position: absolute;
+  bottom: 2px;
+  left: 4px;
+  right: 4px;
+  max-height: 2.7em;
+  overflow: hidden;
+  line-height: 1.35;
+  font-size: 13px;
+  color: var(--cyan);
+}
+.pt-equipment-drop.is-incompatible .pt-drop-hint {
+  color: var(--muted);
+}
+.pt-equipped-card {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #172936;
+  padding: 14px;
+  overflow-wrap: anywhere;
+}
+.pt-equipped-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-right: 38px;
+}
+.pt-slot-remove {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px;
+  font-size: 24px;
+  line-height: 1;
+  background: transparent;
+}
+.pt-equipped-consumable {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 0;
+}
+.pt-equipment-actions {
+  margin-top: 0;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.pt-drag-help {
+  display: none;
+}
+@media (pointer: fine) {
+  .pt-drag-help {
+    display: block;
+  }
+}
 .pt-actions {
   display: flex;
   gap: 10px;
@@ -375,6 +457,12 @@
 .pt-activities button,
 .pt-activities .pt-primary {
   margin-top: auto;
+}
+.pt-activities .pt-random-availability {
+  order: 0;
+}
+.pt-activities section > button.pt-primary {
+  order: 1;
 }
 .pt-shop-entry {
   display: flex;

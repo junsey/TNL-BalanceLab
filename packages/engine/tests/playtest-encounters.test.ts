@@ -20,6 +20,7 @@ import {
   restoreTacticalEncounter,
   startTacticalEncounter,
   tacticalDistance,
+  getLegalActions,
   type TacticalState,
 } from "../src/tactical.ts";
 import { replayTacticalEvent } from "../src/tactical.ts";
@@ -28,6 +29,58 @@ import { stateHash } from "../src/state.ts";
 
 const now = "2026-11-29T14:00:00.000Z";
 import { watchmanPlaytestFixture } from "./helpers/playtest-character.ts";
+test("Playtest: Respirar con Mayor gastada termina el turno, conserva reacción y replay idempotente", () => {
+  const p = watchmanPlaytestFixture();
+  startPlaytestEncounter(
+    p,
+    {
+      operationId: randomUUID(),
+      expectedRevision: p.revision,
+      kind: "random",
+      level: null,
+    },
+    provider,
+    { id: randomUUID(), seed: "spent-breathe", now },
+  );
+  const e = p.encounters[0]!;
+  const before = structuredClone(restoreTacticalEncounter(e.state));
+  const actor = before.actors.find(
+    (a) => a.fighter.id === before.setup.player,
+  )!;
+  assert.ok(
+    getLegalActions(before, actor.fighter.id).some((a) => a.kind === "end"),
+  );
+  actor.major = false;
+  actor.minor = true;
+  actor.fighter.vigor = actor.fighter.vigorMax - 1;
+  e.state = JSON.parse(JSON.stringify(before));
+  const count = e.events.length;
+  const request = {
+    operationId: randomUUID(),
+    encounterId: e.id,
+    expectedRevision: e.revision,
+    action: { kind: "breathe" as const, actor: actor.fighter.id },
+  };
+  const result = actPlaytestEncounter(p, request, now);
+  const added = e.events.slice(count);
+  assert.equal(
+    (added[0] as { action: { kind: string } }).action.kind,
+    "breathe",
+  );
+  assert.equal((added[1] as { action: { kind: string } }).action.kind, "end");
+  let replay = before;
+  for (const event of added) replay = replayTacticalEvent(replay, event);
+  assert.equal(stateHash(replay), stateHash(e.state));
+  const saved = structuredClone(p);
+  assert.deepEqual(actPlaytestEncounter(p, request, now), result);
+  assert.deepEqual(p, saved);
+  const live = restoreTacticalEncounter(e.state);
+  assert.ok(
+    live.outcome ||
+      live.pending ||
+      getLegalActions(live, actor.fighter.id).length,
+  );
+});
 test("Playtest:19 zonas, anillos1/6/12, conectividad, apariciones exteriores únicas y deterministas", () => {
   const zones = playtestArena();
   assert.equal(zones.length, 19);

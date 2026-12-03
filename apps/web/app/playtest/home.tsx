@@ -199,13 +199,17 @@ export function PlaytestHome() {
               <h2>Combate aleatorio</h2>
               <p>Un encuentro de ensayo con tu personaje y su equipo.</p>
               <button
+                className="pt-primary"
                 disabled={locked || !!encounter || !playtestFeatures.combat}
                 aria-describedby="random-availability"
                 onClick={() => void start("random", null).catch(() => {})}
               >
                 {state.busy ? "Preparando encuentro…" : "Combate aleatorio"}
               </button>
-              <p className="pt-muted" id="random-availability">
+              <p
+                className="pt-muted pt-random-availability"
+                id="random-availability"
+              >
                 {encounter
                   ? "Concluí tu encuentro actual para comenzar otro."
                   : playtestFeatures.combat

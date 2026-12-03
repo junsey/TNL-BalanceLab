@@ -133,6 +133,16 @@ function recordStep(
 function advanceEnemies(encounter: Encounter, initial: TacticalState) {
   let state = initial;
   for (let i = 0; i < 512 && !state.outcome; i++) {
+    const actor = state.actors.find((a) => a.fighter.id === state.setup.player);
+    const spent =
+      actor &&
+      !actor.major &&
+      !actor.minor &&
+      getLegalActions(state, actor.fighter.id).find((a) => a.kind === "end");
+    if (spent) {
+      state = recordStep(encounter, state, spent);
+      continue;
+    }
     if (getLegalActions(state, state.setup.player).length) return state;
     const decision = chooseEnemyAction(state, standardProfile);
     if (!decision)

@@ -1,0 +1,21 @@
+{
+  "checks": [
+    {
+      "width": 1440,
+      "posts": 7,
+      "axe": 0,
+      "dragAndButtons": true,
+      "twoHandedDiskos": true,
+      "activeEncounterLocked": true
+    },
+    {
+      "width": 390,
+      "posts": 7,
+      "axe": 0,
+      "dragAndButtons": true,
+      "twoHandedDiskos": true,
+      "activeEncounterLocked": true
+    }
+  ],
+  "errors": []
+}

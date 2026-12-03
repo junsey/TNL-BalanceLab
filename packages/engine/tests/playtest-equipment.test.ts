@@ -7,6 +7,7 @@ import {
   equipPlaytestCharacter,
   recognizePlaytestPossessions,
   validatePlaytestEquipment,
+  previewPlaytestEquipment,
   futurePurchaseContract,
 } from "../src/playtest-equipment.ts";
 import { playtestCombatCharacter } from "../src/playtest-combat-character.ts";
@@ -130,8 +131,16 @@ test("Equipo: dos manos comparten instancia; incompatible, duplicados y ranuras 
   equipPlaytestCharacter(p, request, catalog, now);
   assert.equal(c.equipment.mainHand, id);
   assert.equal(c.equipment.offHand, id);
-  const before = structuredClone(c),
-    diskos = c.inventory.find((i) => i.catalogId === "diskos-off")!;
+  const dagger = {
+    ...c.inventory.find((i) => i.catalogId === "diskos-off")!,
+    id: randomUUID(),
+    catalogId: "daga",
+    label: "Daga de fixture",
+    energy: null,
+    energyMax: null,
+  };
+  c.inventory.push(dagger);
+  const before = structuredClone(c);
   assert.throws(
     () =>
       equipPlaytestCharacter(
@@ -141,7 +150,7 @@ test("Equipo: dos manos comparten instancia; incompatible, duplicados y ranuras 
           operationId: randomUUID(),
           expectedRevision: c.revision,
           slot: "offHand",
-          itemId: diskos.id,
+          itemId: dagger.id,
         },
         catalog,
         now,
@@ -176,8 +185,59 @@ test("Equipo: dos manos comparten instancia; incompatible, duplicados y ranuras 
     now,
   );
   assert.deepEqual(c.equipment, { mainHand: null, offHand: null, armor: null });
-  c.equipment = { mainHand: diskos.id, offHand: diskos.id, armor: null };
-  assert.throws(() => validatePlaytestEquipment(c, catalog), /ambas manos/);
+  c.equipment = { mainHand: dagger.id, offHand: dagger.id, armor: null };
+  assert.throws(() => validatePlaytestEquipment(c, catalog), /instancia/);
+});
+test("Diskos: dos manos en ambos modos, vista previa pura y perfiles previos sin perder equipo", () => {
+  const p = watchmanPlaytestFixture(),
+    c = p.characters[0]!,
+    diskos = c.inventory.find((i) => i.catalogId === "diskos-off")!;
+  assert.ok(
+    catalog
+      .find((d) => d.id === "diskos-off")!
+      .weaponModes.every((w) => w.twoHanded),
+  );
+  assert.equal(c.equipment.mainHand, diskos.id);
+  assert.equal(c.equipment.offHand, diskos.id);
+  const before = structuredClone(c);
+  const next = previewPlaytestEquipment(
+    c,
+    { slot: "offHand", itemId: null },
+    catalog,
+  );
+  assert.deepEqual(next, { mainHand: null, offHand: null, armor: null });
+  assert.deepEqual(c, before);
+  c.equipment.offHand = null;
+  recognizePlaytestPossessions(p, catalog, now);
+  assert.equal(c.equipment.offHand, diskos.id);
+  const normalized = structuredClone(p);
+  recognizePlaytestPossessions(p, catalog, now);
+  assert.deepEqual(p, normalized);
+  const shield = {
+    ...diskos,
+    id: randomUUID(),
+    catalogId: "shield-light",
+    label: "Escudo ligero",
+    kind: "shield" as const,
+    energy: null,
+    energyMax: null,
+  };
+  c.inventory.push(shield);
+  c.equipment.offHand = shield.id;
+  const legacy = structuredClone(c.equipment);
+  recognizePlaytestPossessions(p, catalog, now);
+  assert.deepEqual(c.equipment, legacy);
+  const fixed = previewPlaytestEquipment(
+    c,
+    { slot: "offHand", itemId: null },
+    catalog,
+  );
+  assert.deepEqual(fixed, {
+    mainHand: diskos.id,
+    offHand: diskos.id,
+    armor: null,
+  });
+  assert.deepEqual(c.equipment, legacy);
 });
 test("Tienda: precios comerciales explícitos, modelos únicos y contrato de importes", () => {
   assert.equal(new Set(catalog.map((i) => i.id)).size, catalog.length);

@@ -43,6 +43,8 @@ jobs:
           npm run test:ui
           npm run test:current-core-ui
           npm run test:playtest-equipment-ui
+          npm run test:equipment-drag-ui
+          npm run test:diskos-controls-ui
           npm run test:weapon-sprites-ui
           npm run test:shop-categories-ui
           npm run test:playtest-home-ui

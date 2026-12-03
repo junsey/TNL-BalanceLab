@@ -1,0 +1,52 @@
+{
+  "checks": [
+    {
+      "width": 1440,
+      "posts": 2,
+      "outcome": "won_encounter",
+      "events": 79,
+      "reward": {
+        "version": "playtest-rewards-v1",
+        "rngVersion": "mulberry32-utf8-v1",
+        "status": "awarded",
+        "reason": null,
+        "tableId": "coliseum-3",
+        "row": 8,
+        "goldTokens": 40,
+        "crystals": {
+          "small": 0,
+          "medium": 1,
+          "large": 0
+        },
+        "encounterId": "0825b6d6-b790-456c-b2f3-62b3a021c21b",
+        "characterId": "fcf42baa-ed7b-4037-99bb-2c7d04bb27b7",
+        "eventSequence": 79,
+        "victoryEventHash": "a0d7fefb28c8a9f91b37ff2ec85abb8e687e34a3cf36245ba6009cb3f1906d4c"
+      },
+      "axe": 0,
+      "columns": [
+        {
+          "x": 24,
+          "width": 220,
+          "y": 139.59375
+        },
+        {
+          "x": 258,
+          "width": 924,
+          "y": 139.59375
+        },
+        {
+          "x": 1196,
+          "width": 220,
+          "y": 139.59375
+        },
+        {
+          "x": 12,
+          "width": 1416,
+          "y": 527.609375
+        }
+      ]
+    }
+  ],
+  "errors": []
+}

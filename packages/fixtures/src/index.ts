@@ -65,7 +65,7 @@ export const weapons = weaponRows.map(
   ([id, label, category, damage, halfExtra, quarterExtra, damageType, reach]) =>
     weapon.parse({
       schemaVersion: 1,
-      revision: 1,
+      revision: id.startsWith("diskos-") ? 2 : 1,
       id,
       label,
       category,
@@ -94,7 +94,9 @@ export const weapons = weaponRows.map(
       ...(id === "espada-corta" && { perk: "Ágil" }),
       ...(id === "hacha" && { perk: "Impacto concentrado" }),
       ...(id === "espadon" && { perk: "Barrido" }),
-      ...(["espadon", "lanza"].includes(id) && { twoHanded: true }),
+      ...(["espadon", "lanza", "diskos-off", "diskos-on"].includes(id) && {
+        twoHanded: true,
+      }),
       status: "experimental",
       durability: null,
       wear: null,

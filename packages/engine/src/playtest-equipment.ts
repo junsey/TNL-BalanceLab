@@ -111,6 +111,20 @@ export function recognizePlaytestPossessions(
       // Undefined energy capacity remains unknown, never infinity or a fabricated refill.
       updated = true;
     }
+    // An already equipped Diskos occupies its free second hand; never displace
+    // another owned item or rewrite an active encounter's historical loadout.
+    for (const slot of ["mainHand", "offHand"] as const) {
+      const item = c.inventory.find((i) => i.id === c.equipment[slot]);
+      const other = slot === "mainHand" ? "offHand" : "mainHand";
+      if (
+        item?.catalogId === "diskos-off" &&
+        !c.equipment[other] &&
+        catalog.find((d) => d.id === item.catalogId)?.weapon?.twoHanded
+      ) {
+        c.equipment[other] = item.id;
+        updated = true;
+      }
+    }
     if (updated) {
       c.revision++;
       c.updatedAt = now;
@@ -161,6 +175,58 @@ export function validatePlaytestEquipment(
   } else if (main && main.id === off?.id)
     throw new RangeError("Una instancia no puede ocupar ambas manos");
 }
+/** Shared, read-only candidate for drag targets and authoritative mutations. */
+export function previewPlaytestEquipment(
+  c: OwnedPlaytestCharacter,
+  request: Pick<z.infer<typeof equipPlaytestRequest>, "slot" | "itemId">,
+  catalog: readonly PlaytestCatalogItem[],
+) {
+  const candidate = structuredClone(c);
+  if (request.itemId) {
+    const item = c.inventory.find((i) => i.id === request.itemId);
+    if (!item) throw new RangeError("Objeto no poseído");
+    const model = catalog.find((d) => d.id === item.catalogId);
+    if (request.slot !== "armor" && model?.weapon?.twoHanded) {
+      const other = request.slot === "mainHand" ? "offHand" : "mainHand";
+      const previousItem = c.inventory.find(
+        (i) => i.id === candidate.equipment[request.slot],
+      );
+      const replacesPair =
+        previousItem?.id === candidate.equipment[other] &&
+        !!catalog.find((d) => d.id === previousItem?.catalogId)?.weapon
+          ?.twoHanded;
+      if (
+        candidate.equipment[other] &&
+        candidate.equipment[other] !== request.itemId &&
+        !replacesPair
+      )
+        throw new RangeError("Liberá la otra mano antes de equipar esta arma");
+      candidate.equipment[other] = request.itemId;
+    }
+    candidate.equipment[request.slot] = request.itemId;
+  } else {
+    const current = c.equipment[request.slot];
+    candidate.equipment[request.slot] = null;
+    if (request.slot !== "armor")
+      for (const slot of ["mainHand", "offHand"] as const)
+        if (candidate.equipment[slot] === current)
+          candidate.equipment[slot] = null;
+  }
+  // Completing a free second hand also lets a legacy one-handed Diskos be
+  // corrected by unequipping its conflicting shield through the normal action.
+  for (const slot of ["mainHand", "offHand"] as const) {
+    const item = c.inventory.find((i) => i.id === candidate.equipment[slot]);
+    const other = slot === "mainHand" ? "offHand" : "mainHand";
+    if (
+      item &&
+      !candidate.equipment[other] &&
+      catalog.find((d) => d.id === item.catalogId)?.weapon?.twoHanded
+    )
+      candidate.equipment[other] = item.id;
+  }
+  validatePlaytestEquipment(candidate, catalog);
+  return candidate.equipment;
+}
 export function equipPlaytestCharacter(
   profile: PlaytestProfile,
   raw: z.input<typeof equipPlaytestRequest>,
@@ -175,32 +241,8 @@ export function equipPlaytestCharacter(
   const c = findOwnedCharacter(profile, request.characterId);
   if (c.revision !== request.expectedRevision)
     throw new PlaytestConflict("El personaje cambió; recargá su ficha");
-  const before = structuredClone(c.equipment),
-    candidate = structuredClone(c);
-  if (request.itemId) {
-    const item = c.inventory.find((i) => i.id === request.itemId);
-    if (!item) throw new RangeError("Objeto no poseído");
-    const model = catalog.find((d) => d.id === item.catalogId);
-    if (request.slot !== "armor" && model?.weapon?.twoHanded) {
-      const other = request.slot === "mainHand" ? "offHand" : "mainHand";
-      if (
-        candidate.equipment[other] &&
-        candidate.equipment[other] !== request.itemId
-      )
-        throw new RangeError("Liberá la otra mano antes de equipar esta arma");
-      candidate.equipment[other] = request.itemId;
-    }
-    candidate.equipment[request.slot] = request.itemId;
-  } else {
-    const current = c.equipment[request.slot];
-    candidate.equipment[request.slot] = null;
-    if (request.slot !== "armor")
-      for (const slot of ["mainHand", "offHand"] as const)
-        if (candidate.equipment[slot] === current)
-          candidate.equipment[slot] = null;
-  }
-  validatePlaytestEquipment(candidate, catalog);
-  c.equipment = candidate.equipment;
+  const before = structuredClone(c.equipment);
+  c.equipment = previewPlaytestEquipment(c, request, catalog);
   c.revision++;
   c.updatedAt = now;
   profile.revision++;

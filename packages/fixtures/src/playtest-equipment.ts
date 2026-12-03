@@ -6,7 +6,7 @@ import {
 } from "../../engine/src/playtest-equipment.ts";
 import { currentCreationCatalogData } from "./current-creation-catalog.ts";
 import { stateHash } from "../../engine/src/state.ts";
-export const playtestEquipmentCatalogVersion = "playtest-equipment-v3";
+export const playtestEquipmentCatalogVersion = "playtest-equipment-v4";
 const weaponPrices: Record<string, number> = {
   daga: 15,
   "espada-corta": 30,
@@ -59,7 +59,7 @@ export const playtestEquipmentCatalog: PlaytestCatalogItem[] = [
         kind: "weapon",
         description:
           w.id === "diskos-off"
-            ? "Un disco cortante montado en un mango. Apagado y encendido son modos de esta misma arma. Reserva de ensayo: 10 Energía; encender, apagar y extender/retraer cuestan una Menor, sin Vigor."
+            ? "Un disco cortante montado en un mango, empuñado a dos manos. Apagado y encendido son modos de esta misma arma. Reserva de ensayo: 10 Energía; encender, apagar y extender/retraer cuestan una Menor, sin Vigor."
             : "Modelo de arma del banco de pruebas. Sus cifras no constituyen balance definitivo.",
         weapon: w,
         commercial: weaponPrices[w.id] !== undefined,

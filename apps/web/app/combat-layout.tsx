@@ -23,6 +23,7 @@ export function CombatLayout({
   cursor,
   basic = false,
   roleLabel,
+  commandDock = false,
 }: {
   state: TacticalState;
   name: (id: string) => string;
@@ -40,6 +41,7 @@ export function CombatLayout({
   cursor: number | null;
   basic?: boolean;
   roleLabel?: string;
+  commandDock?: boolean;
 }) {
   const ids = state.setup.playerTeam ?? [state.setup.player];
   const actors = ids.flatMap((id) =>
@@ -58,11 +60,13 @@ export function CombatLayout({
         selected={active}
         paused={paused}
       >
-        <CommandMenu
-          key={active + ":" + state.sequence}
-          {...commands}
-          state={state}
-        />
+        {!commandDock && (
+          <CommandMenu
+            key={active + ":" + state.sequence}
+            {...commands}
+            state={state}
+          />
+        )}
       </PartyBar>
       <div className="combat-center">
         {state.setup.rules.calculationVersion === currentCalculationVersion &&
@@ -87,6 +91,15 @@ export function CombatLayout({
         active={active}
         onSelect={onActor}
       />
+      {commandDock && (
+        <footer className="pt-command-footer" aria-label="Comandos de combate">
+          <CommandMenu
+            key={active + ":" + state.sequence}
+            {...commands}
+            state={state}
+          />
+        </footer>
+      )}
     </div>
   );
 }

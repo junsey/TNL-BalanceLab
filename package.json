@@ -55,7 +55,9 @@
     "test:commerce-ui": "node scripts/test-commerce-ui.ts",
     "test:rewards-ui": "node scripts/test-playtest-combat-ui.ts --rewards",
     "audit:rewards": "node scripts/audit-playtest-rewards.ts",
-    "test:shop-categories-ui": "node scripts/test-shop-categories-ui.ts"
+    "test:shop-categories-ui": "node scripts/test-shop-categories-ui.ts",
+    "test:equipment-drag-ui": "node scripts/test-equipment-drag-ui.ts",
+    "test:diskos-controls-ui": "node scripts/test-diskos-controls-ui.ts"
   },
   "dependencies": {
     "@noble/hashes": "^2.4.0",

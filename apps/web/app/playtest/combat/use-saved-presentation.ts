@@ -15,6 +15,15 @@ export function useSavedPresentation(
   const [paused, setPaused] = useState(false);
   const [autoContinue, setAutoContinue] = useState(false);
   const observed = useRef<number | null>(null);
+  const lastExchange =
+    combat.events.findLastIndex(
+      (event) =>
+        !!selectEncounterFrame(event.details, 0, {
+          instant: false,
+          pending: false,
+          manual: false,
+        }).frame,
+    ) + 1;
   const displayed =
     cursor === null
       ? combat.live
@@ -28,7 +37,11 @@ export function useSavedPresentation(
     enabled: initialized && !blocked && !sheetOpen,
     animations: true,
     speed,
-    autoContinue,
+    // A server response can contain several recorded steps. Play that queue
+    // through to its last exchange; the final result still waits for acceptance.
+    autoContinue:
+      autoContinue ||
+      (cursor !== null && (cursor < lastExchange || !!combat.live.pending)),
     playbackPaused: paused,
     initiativeOpen: false,
     onReplayAdvance: setCursor,

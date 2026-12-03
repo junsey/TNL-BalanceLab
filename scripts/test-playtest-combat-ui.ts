@@ -27,7 +27,9 @@ import {
 const origin = process.env.TNL_UI_URL ?? "http://127.0.0.1:3000",
   folder = process.argv.includes("--rewards")
     ? "reports/playtest-fixes/rewards/ui"
-    : "reports/playtest-v2/combat-ui",
+    : process.argv.includes("--corrections")
+      ? "reports/playtest-fixes/combat-corrections"
+      : "reports/playtest-v2/combat-ui",
   now = "2026-11-30T17:00:00.000Z";
 mkdirSync(folder, { recursive: true });
 const browser = await chromium.launch({ channel: "chrome", headless: true }),
@@ -74,7 +76,9 @@ try {
     const e = profile.encounters[0]!,
       context = await browser.newContext({
         viewport: { width, height: width === 1280 ? 720 : 900 },
-        reducedMotion: "reduce",
+        reducedMotion: process.argv.includes("--motion")
+          ? "no-preference"
+          : "reduce",
       }),
       p = await context.newPage();
     p.setDefaultTimeout(15000);
@@ -133,6 +137,23 @@ try {
       p.getByRole("button", { name: "Movimiento", exact: true }),
     ).toBeVisible();
     await capture(p, "opening", width);
+    const footer = p.locator(".pt-command-footer");
+    await expect(footer).toBeVisible();
+    const dock = await footer.boundingBox();
+    assert.ok(
+      dock && dock.width >= width - 80,
+      "Commands use the full footer width",
+    );
+    const shortcuts = await footer
+      .locator(".command-shortcuts button")
+      .evaluateAll((buttons) =>
+        buttons.map((b) => b.getBoundingClientRect().y),
+      );
+    assert.equal(
+      new Set(shortcuts).size,
+      1,
+      "Three shortcuts stay on one line",
+    );
     const clipped = await p.locator(".battlefield").evaluate((el) => {
       const r = el.getBoundingClientRect();
       return Array.from(el.querySelectorAll(".hex")).some((hex) => {
@@ -227,7 +248,7 @@ try {
     await expect.poll(() => posts).toBe(beforeDefensePosts + 1);
     await expect(
       p.getByRole("button", { name: "Continuar", exact: true }),
-    ).toBeVisible();
+    ).toBeVisible({ timeout: 20000 });
     await capture(p, "defense-result", width);
     await p.getByRole("button", { name: "Continuar", exact: true }).click();
     // Resolve the remainder through the same service, never fabricate an outcome.
@@ -251,6 +272,15 @@ try {
     await expect(
       p.getByRole("region", { name: "Resultado del encuentro" }),
     ).toBeVisible();
+    await expect(
+      p.getByRole("dialog", { name: "Resultado del encuentro", exact: true }),
+    ).toBeVisible();
+    assert.match(
+      await p
+        .locator("dialog[open]")
+        .evaluate((el) => getComputedStyle(el, "::backdrop").backgroundColor),
+      /rgba/,
+    );
     if (e.reward?.status === "awarded") {
       const reward = p.getByRole("region", {
         name: "Recompensas recibidas",

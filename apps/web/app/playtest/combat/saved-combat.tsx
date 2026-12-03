@@ -159,6 +159,7 @@ function CombatSession({
     [inspected, setInspected] = useState<string | null>(null),
     [sheet, setSheet] = useState<string | null>(null),
     [abandon, setAbandon] = useState(false),
+    [resultOpen, setResultOpen] = useState(true),
     [pickup, setPickup] = useState<"weapon" | "reserve" | null>(null);
   const sending = useRef(false);
   const {
@@ -287,82 +288,96 @@ function CombatSession({
           </button>
         )}
       </header>
-      {resultReady && combat.metrics && (
-        <section
-          className="pt-card pt-result"
-          aria-label="Resultado del encuentro"
+      {resultReady && !resultOpen && (
+        <button className="pt-primary" onClick={() => setResultOpen(true)}>
+          Ver resultado del encuentro
+        </button>
+      )}
+      {resultReady && resultOpen && combat.metrics && (
+        <CombatDialog
+          title="Resultado del encuentro"
+          className="pt-result-dialog"
+          initialFocusTitle
+          onClose={() => setResultOpen(false)}
         >
-          <h2>
-            {playtestOutcomeNames[e.outcome ?? ""] ?? "Encuentro finalizado"}
-          </h2>
-          {e.kind === "coliseum" && e.outcome === "won_encounter" && (
+          <section
+            className="pt-card pt-result"
+            aria-label="Resultado del encuentro"
+          >
+            <h2>
+              {playtestOutcomeNames[e.outcome ?? ""] ?? "Encuentro finalizado"}
+            </h2>
+            {e.kind === "coliseum" && e.outcome === "won_encounter" && (
+              <p>
+                Nivel {e.level} superado.{" "}
+                {e.level === 5
+                  ? "Coliseo completo"
+                  : `Nivel ${e.level! + 1} desbloqueado`}
+                {e.level !== 5 &&
+                s.data!.levels.find((l) => l.id === e.level! + 1)?.status ===
+                  "pending"
+                  ? " · Configuración pendiente"
+                  : ""}
+                .
+              </p>
+            )}
+            <dl className="pt-result-metrics">
+              <div>
+                <dt>Rondas</dt>
+                <dd>{combat.metrics.rounds}</dd>
+              </div>
+              <div>
+                <dt>Acciones registradas</dt>
+                <dd>{combat.metrics.actions}</dd>
+              </div>
+              <div>
+                <dt>Salud perdida por el PJ</dt>
+                <dd>{combat.metrics.healthLost}</dd>
+              </div>
+              <div>
+                <dt>Vigor gastado por el PJ</dt>
+                <dd>{combat.metrics.vigorSpent}</dd>
+              </div>
+              <div>
+                <dt>Daño total del intercambio</dt>
+                <dd>{combat.metrics.damage}</dd>
+              </div>
+            </dl>
             <p>
-              Nivel {e.level} superado.{" "}
-              {e.level === 5
-                ? "Coliseo completo"
-                : `Nivel ${e.level! + 1} desbloqueado`}
-              {e.level !== 5 &&
-              s.data!.levels.find((l) => l.id === e.level! + 1)?.status ===
-                "pending"
-                ? " · Configuración pendiente"
-                : ""}
-              .
+              Resultado del estado final del combate. Los recursos y el equipo
+              inicial ya fueron restituidos para continuar las pruebas en Home.
             </p>
-          )}
-          <dl className="pt-result-metrics">
-            <div>
-              <dt>Rondas</dt>
-              <dd>{combat.metrics.rounds}</dd>
-            </div>
-            <div>
-              <dt>Acciones registradas</dt>
-              <dd>{combat.metrics.actions}</dd>
-            </div>
-            <div>
-              <dt>Salud perdida por el PJ</dt>
-              <dd>{combat.metrics.healthLost}</dd>
-            </div>
-            <div>
-              <dt>Vigor gastado por el PJ</dt>
-              <dd>{combat.metrics.vigorSpent}</dd>
-            </div>
-            <div>
-              <dt>Daño total del intercambio</dt>
-              <dd>{combat.metrics.damage}</dd>
-            </div>
-          </dl>
-          <p>
-            Resultado del estado final del combate. Los recursos y el equipo
-            inicial ya fueron restituidos para continuar las pruebas en Home.
-          </p>
-          {e.reward?.status === "awarded" ? (
-            <section aria-label="Recompensas recibidas">
-              <h3>Lote de victoria {e.reward.row}</h3>
-              <ul>
-                {e.reward.goldTokens > 0 && (
-                  <li>+{e.reward.goldTokens} Fichas doradas</li>
-                )}
-                {(["small", "medium", "large"] as const)
-                  .filter((size) => e.reward!.crystals[size] > 0)
-                  .map((size) => (
-                    <li key={size}>
-                      +{e.reward!.crystals[size]} Cristales{" "}
-                      {size === "small"
-                        ? "pequeños"
-                        : size === "medium"
-                          ? "medianos"
-                          : "grandes"}
-                    </li>
-                  ))}
-              </ul>
-            </section>
-          ) : (
-            <p>{e.reward?.reason ?? "Encuentro histórico sin recompensas."}</p>
-          )}
-          <a className="pt-primary" href="/playtest">
-            Volver a Home
-          </a>
-        </section>
+            {e.reward?.status === "awarded" ? (
+              <section aria-label="Recompensas recibidas">
+                <h3>Lote de victoria {e.reward.row}</h3>
+                <ul>
+                  {e.reward.goldTokens > 0 && (
+                    <li>+{e.reward.goldTokens} Fichas doradas</li>
+                  )}
+                  {(["small", "medium", "large"] as const)
+                    .filter((size) => e.reward!.crystals[size] > 0)
+                    .map((size) => (
+                      <li key={size}>
+                        +{e.reward!.crystals[size]} Cristales{" "}
+                        {size === "small"
+                          ? "pequeños"
+                          : size === "medium"
+                            ? "medianos"
+                            : "grandes"}
+                      </li>
+                    ))}
+                </ul>
+              </section>
+            ) : (
+              <p>
+                {e.reward?.reason ?? "Encuentro histórico sin recompensas."}
+              </p>
+            )}
+            <a className="pt-primary" href="/playtest">
+              Volver a Home
+            </a>
+          </section>
+        </CombatDialog>
       )}
       <TurnTracker
         state={d}
@@ -375,6 +390,7 @@ function CombatSession({
         <Initiative state={combat.initial} name={name} />
       </details>
       <CombatLayout
+        commandDock
         basic
         state={d}
         name={name}

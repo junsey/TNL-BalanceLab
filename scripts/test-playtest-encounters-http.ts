@@ -35,6 +35,7 @@ export async function testPlaytestEncountersHttp(context: {
     energyMax: null,
   });
   c.equipment.mainHand = itemId;
+  c.equipment.offHand = null;
   c.revision++;
   p.revision++;
   await sql`UPDATE playtest_profiles SET state=${sql.json(p)},revision=${p.revision} WHERE id=${p.id}`;

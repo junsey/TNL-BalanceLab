@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { weaponControlLabels } from "../lib/combat-action-label";
 export { weaponControlLabels } from "../lib/combat-action-label";
 import {
   actionBlockReasons,
@@ -999,6 +1000,86 @@ export function CommandMenu({
                               !current?.fighter.energy?.controls
                             )
                               return null;
+                            if (
+                              item.id === "weaponControl" &&
+                              current?.fighter.energy?.controls
+                            ) {
+                              const energy = current.fighter.energy,
+                                controls = energy.controls!;
+                              const operations = [
+                                energy.mode === "off" ? "powerOn" : "powerOff",
+                                energy.extended ? "retract" : "extend",
+                              ] as const;
+                              return operations
+                                .filter((operation) => controls[operation])
+                                .map((operation) => {
+                                  const action = matching.find(
+                                    (a) =>
+                                      a.kind === "weaponControl" &&
+                                      a.operation === operation,
+                                  );
+                                  const control = controls[operation]!;
+                                  const diskos =
+                                    current.fighter.weapon.model.id.startsWith(
+                                      "diskos-",
+                                    );
+                                  return (
+                                    <button
+                                      type="button"
+                                      className="command-attack-option"
+                                      key={operation}
+                                      disabled={!action}
+                                      title={
+                                        !action
+                                          ? operation === "powerOn" &&
+                                            energy.remaining === 0
+                                            ? "Sin Energía disponible"
+                                            : !current[
+                                                  control.action as
+                                                    "minor" | "major"
+                                                ]
+                                              ? "Acción utilizada"
+                                              : "Modo no disponible"
+                                          : undefined
+                                      }
+                                      onClick={() => {
+                                        if (action) onAction(action);
+                                      }}
+                                    >
+                                      <span className="command-attack-title">
+                                        <ActionIcon cost={control.action} />
+                                        <span>
+                                          {weaponControlLabels[operation]}
+                                          {operation === "powerOn" ||
+                                          operation === "powerOff"
+                                            ? diskos
+                                              ? " Diskos"
+                                              : " arma"
+                                            : ""}
+                                        </span>
+                                        {control.vigor > 0 && (
+                                          <small>{control.vigor} Vigor</small>
+                                        )}
+                                      </span>
+                                      {operation === "powerOn" && (
+                                        <small className="command-attack-meta">
+                                          Energía{" "}
+                                          {energy.remaining ?? "sin límite"}
+                                          {energy.capacity !== null
+                                            ? ` / ${energy.capacity}`
+                                            : ""}{" "}
+                                          ·{" "}
+                                          {
+                                            current.fighter.weapon.model
+                                              .energyPerAttack
+                                          }{" "}
+                                          por ataque encendido
+                                        </small>
+                                      )}
+                                    </button>
+                                  );
+                                });
+                            }
                             if (item.id === "equipHands") {
                               return (
                                 <button
