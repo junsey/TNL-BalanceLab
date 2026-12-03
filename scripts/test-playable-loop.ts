@@ -223,6 +223,12 @@ export async function testPlayableLoop(ctx: {
     await page.goto(ctx.origin + "/playtest/shop");
     for (const label of ["Hacha de combate", "Media", "Escudo ligero"]) {
       await page
+        .getByRole("tab", {
+          name: label === "Hacha de combate" ? "Armas" : "Armaduras",
+          exact: true,
+        })
+        .click();
+      await page
         .getByRole("button", { name: "Comprar " + label, exact: true })
         .click();
       await page

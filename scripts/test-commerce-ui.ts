@@ -60,7 +60,7 @@ try {
         .count(),
       0,
     );
-    await page.getByLabel("Tipo", { exact: true }).selectOption("weapon");
+    await page.getByRole("tab", { name: "Armas", exact: true }).click();
     await expect(page.locator(".pt-shop-grid article")).toHaveCount(6);
     await page
       .getByRole("button", { name: "Comprar Daga", exact: true })

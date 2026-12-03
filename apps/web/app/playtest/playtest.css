@@ -4,10 +4,29 @@
   padding: 0 24px 64px;
   line-height: 1.5;
 }
-.pt-weapon-sprite {
+.pt-weapon-sprite,
+.pt-item-sprite {
   display: block;
   flex: none;
   image-rendering: pixelated;
+}
+.pt-shop-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 24px;
+}
+.pt-shop-tabs [role="tab"] {
+  min-width: 0;
+  min-height: 44px;
+  padding: 12px 4px;
+  font-size: 14px;
+  border-bottom: 3px solid transparent;
+}
+.pt-shop-tabs [aria-selected="true"] {
+  border-bottom-color: var(--cyan);
+  background: #1d3b49;
+  color: var(--cyan);
 }
 .pt-inventory-row strong {
   display: flex;

@@ -12,8 +12,8 @@ Se conserva la aprobación directa del usuario: dinero de cada origen, escudos d
 | 3 | Aprendizaje con riesgo de cristales | `e7cdf58`; publicado, remoto y despliegue Vercel verificados |
 | 4 | Catálogo comercial, compras y ventas | `e6289e4`; publicado y remoto verificado |
 | 5 | Lotes de recompensa por victoria | `8e4d00d`; publicado; corrección de prueba de rollback incluida en etapa6 |
-| 6 | QA real de ciclo jugable y publicación | Verificado localmente con build/SQL/navegador reales; commit de esta etapa |
-| Extra | Iconos y tres pestañas comerciales | Siguiente entrega solicitada por el usuario |
+| 6 | QA real de ciclo jugable y publicación | `b459790`; publicado, remoto y Vercel verificados; test:web también verde en CI |
+| Extra | Iconos y tres pestañas comerciales | Implementado y verificado; commit de esta etapa |
 
 Cada etapa se publica en `main` con verificación y SHA remoto. Los snapshots históricos y los saldos existentes se conservan; no se actualizan reglas de encuentros guardados silenciosamente.
 
@@ -64,3 +64,11 @@ HTTP adicional crea un Foreteller real, verifica condición Seer/aprendizaje de 
 Verificación:220pruebas, lint/formato/types/build/test:web correctos. Se corrigió el constraint temporal de rollback de recompensa: ahora se limita al perfil de prueba; antes podía chocar con revisiones mayores de otros perfiles, causa del fallo de CI47013825464. No era un fallo del cierre ni de la transacción del producto. CI47012831476 de etapa4 quedó verde.
 
 Producción: GET de https://tnlbt.vercel.app/playtest/level-up devuelve307a/login; login devuelve200. **No se verificó el flujo privado en producción**, porque esta sesión no dispone de sus credenciales. No se inventa un QA autenticado ni se usa la base real. El ciclo privado está verificado con build de producción y SQL aislado; corresponde QA del usuario en el despliegue final.
+
+## Entrega adicional: iconos y categorías
+
+Tienda muestra únicamente artículos comerciales de Armas, Armaduras (incluye escudos) y Consumibles en tres pestañas, con búsqueda y Comprar/Vender. Navegación por flechas/Home/End, foco y selección accesible. Todos los13artículos tienen icono; armaduras/escudos/inyecciones se suman a las armas con la misma paleta pixelada. Se reutilizan en detalle y equipo. Narrativa e inventarios anteriores permanecen intactos.
+
+Verificación:220pruebas y lint/formato/types/build correctos; UI390/900/1440de todas las categorías, trece sprites, compra/venta, teclado y axe0/sin overflow. Regresión de equipo/Diskos y flujo completo contra build+SQL real nuevamente correctos. Reportes de esta entrega en reports/playtest-fixes/shop-categories; no se sobrescriben referencias gráficas anteriores. CI47015423052 ya aprobó test:web sobre PostgreSQL17 y continúa las regresiones compartidas; publicación Vercel de b459790 verificada.
+
+Cierre funcional del documento y mejora adicional: listo para QA del usuario. Límites explícitos conservados: Espada larga sin correspondencia inequívoca de modelo, composiciones de Coliseo4/5 pendientes de diseño y verificación privada del despliegue a realizar por el usuario. No se inventaron esos modelos/composiciones ni se declaró QA autenticado en producción.

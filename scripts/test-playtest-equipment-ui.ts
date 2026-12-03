@@ -113,7 +113,7 @@ try {
     await expect(
       p.getByRole("heading", { name: "Tienda", exact: true }),
     ).toBeVisible();
-    await p.getByLabel("Tipo", { exact: true }).selectOption("weapon");
+    await p.getByRole("tab", { name: "Armas", exact: true }).click();
     await p
       .getByRole("searchbox", { name: "Buscar por nombre", exact: true })
       .fill("Daga");

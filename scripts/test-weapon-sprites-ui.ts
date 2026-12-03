@@ -32,7 +32,7 @@ try {
       }),
     );
     await p.goto(origin + "/playtest/shop");
-    await p.getByLabel("Tipo", { exact: true }).selectOption("weapon");
+    await p.getByRole("tab", { name: "Armas", exact: true }).click();
     await expect(p.locator(".pt-shop-grid article")).toHaveCount(6);
     await expect(p.locator('.pt-shop-grid [data-weapon="diskos"]')).toHaveCount(
       1,

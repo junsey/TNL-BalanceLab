@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import { usePlaytestProfile } from "../use-profile";
 import { CatalogDetail, ProfileFeedback, itemKinds } from "../common";
-import { WeaponSprite } from "../weapon-sprite";
+import { ItemSprite } from "../item-sprite";
 import { CombatDialog } from "../../combat-view";
 import { isCommercialItem } from "../../../../../packages/engine/src/playtest-commerce.ts";
 import "../level-up/level-up.css";
@@ -24,10 +24,15 @@ const receiptSchema = z.object({
   before: z.number(),
   after: z.number(),
 });
+const categories = [
+  { id: "weapon", label: "Armas" },
+  { id: "armor", label: "Armaduras" },
+  { id: "consumable", label: "Consumibles" },
+] as const;
 export default function ShopPage() {
   const state = usePlaytestProfile(),
     [tab, setTab] = useState<"purchase" | "sale">("purchase"),
-    [filter, setFilter] = useState("all"),
+    [filter, setFilter] = useState<(typeof categories)[number]["id"]>("weapon"),
     [query, setQuery] = useState(""),
     [selected, setSelected] = useState<string | null>(null),
     [trade, setTrade] = useState<z.infer<typeof markerSchema> | null>(null);
@@ -98,7 +103,8 @@ export default function ShopPage() {
         }) ?? []);
   const items = rows.filter(
     ({ item }) =>
-      (filter === "all" || item.kind === filter) &&
+      (item.kind === filter ||
+        (filter === "armor" && item.kind === "shield")) &&
       item.label
         .toLocaleLowerCase("es")
         .includes(query.toLocaleLowerCase("es")),
@@ -209,6 +215,49 @@ export default function ShopPage() {
           Vender
         </button>
       </div>
+      <div
+        className="pt-shop-tabs"
+        role="tablist"
+        aria-label="Categorías de tienda"
+      >
+        {categories.map((category, index) => (
+          <button
+            key={category.id}
+            role="tab"
+            id={"shop-tab-" + category.id}
+            aria-selected={filter === category.id}
+            aria-controls="shop-category-panel"
+            tabIndex={filter === category.id ? 0 : -1}
+            onClick={() => {
+              setFilter(category.id);
+              setQuery("");
+              setSelected(null);
+            }}
+            onKeyDown={(event) => {
+              const next =
+                event.key === "ArrowRight"
+                  ? (index + 1) % 3
+                  : event.key === "ArrowLeft"
+                    ? (index + 2) % 3
+                    : event.key === "Home"
+                      ? 0
+                      : event.key === "End"
+                        ? 2
+                        : null;
+              if (next !== null) {
+                event.preventDefault();
+                const chosen = categories[next]!;
+                setFilter(chosen.id);
+                setQuery("");
+                setSelected(null);
+                document.getElementById("shop-tab-" + chosen.id)?.focus();
+              }
+            }}
+          >
+            {category.label}
+          </button>
+        ))}
+      </div>
       <div className="pt-toolbar">
         <label>
           Buscar por nombre
@@ -217,23 +266,6 @@ export default function ShopPage() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
-        </label>
-        <label>
-          Tipo
-          <select
-            aria-label="Tipo"
-            value={filter}
-            onChange={(e) => setFilter(e.target.value)}
-          >
-            <option value="all">Todos</option>
-            {Object.entries(itemKinds)
-              .filter(([key]) => key !== "possession")
-              .map(([key, label]) => (
-                <option value={key} key={key}>
-                  {label}
-                </option>
-              ))}
-          </select>
         </label>
       </div>
       {detail && (
@@ -249,16 +281,16 @@ export default function ShopPage() {
           <CatalogDetail item={detail} />
         </div>
       )}
-      <div className="pt-shop-grid">
+      <div
+        className="pt-shop-grid"
+        role="tabpanel"
+        id="shop-category-panel"
+        aria-labelledby={"shop-tab-" + filter}
+        tabIndex={0}
+      >
         {items.map(({ item, id, quantity, equipped }) => (
           <article className="pt-card" key={id}>
-            {item.kind === "weapon" ? (
-              <WeaponSprite catalogId={item.id} />
-            ) : (
-              <span className="pt-item-symbol" aria-hidden="true">
-                {item.kind === "armor" || item.kind === "shield" ? "◇" : "□"}
-              </span>
-            )}
+            <ItemSprite item={item} />
             <p className="pt-eyebrow">{itemKinds[item.kind]} · Ensayo</p>
             <h2>{item.label}</h2>
             {item.weapon && (

@@ -6,6 +6,7 @@ import {
 } from "../../../../packages/engine/src/attack.ts";
 import type { usePlaytestProfile } from "./use-profile";
 import { WeaponSprite } from "./weapon-sprite";
+import { ItemSprite } from "./item-sprite";
 export const itemKinds = {
   weapon: "Armas",
   armor: "Armaduras",
@@ -93,7 +94,7 @@ export function CatalogDetail({ item }: { item: PlaytestCatalogItem }) {
         {item.label}
       </h2>
       <p>{item.description}</p>
-      {w && <WeaponSprite catalogId={item.id} />}
+      <ItemSprite item={item} />
       {item.weaponModes?.length > 0 && (
         <section className="pt-weapon-modes" aria-label="Modos de uso">
           <h3>Una sola arma · Modos de uso</h3>

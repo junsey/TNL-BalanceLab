@@ -12,6 +12,12 @@ Verificación etapa4:218pruebas, lint/formato/types/build/test:web correctos; HT
 
 ## Una instancia de Diskos
 
+La entrega adicional del02/12 organiza Tienda en tres pestañas: Armas, Armaduras (incluye escudos) y Consumibles. Se conserva Comprar/Vender y la búsqueda dentro de cada pestaña. Flechas izquierda/derecha y Home/End cambian la pestaña; hay una sola parada de Tab y estado seleccionado accesible. Se excluyen narrativa y referencias del catálogo comercial sin borrar inventarios.
+
+Todos los13artículos comerciales tienen sprite:6armas,3armaduras,2escudos y2inyecciones. `ItemSprite` reutiliza armas y agrega geometría pixelada para vestimenta ligera/placas media y pesada, escudos ligero/pesado e inyecciones médica/estamina con fluidos diferentes. Las mismas imágenes aparecen en detalle e inventario utilizable. No se descargan assets ni se cambian reglas o precios.
+
+UI de categorías1440/900/390:13iconos, tres pestañas en una fila, compra y venta sin narrativa, teclado/foco, axe0/sin overflow. Regresiones de comercio, equipo y Diskos correctas; el ciclo real de test:web se repitió con la navegación nueva. Capturas en reports/playtest-fixes/shop-categories; las referencias previas se conservan.
+
 La tienda y el inventario representan un arma con dos modos, no dos productos. Los modelos internos apagado/encendido permanecen para interpretar ataques y archivos históricos; solo el objeto físico aparece en el catálogo. El ID anterior apagado se mantiene compatible. Los IDs antiguos encendidos de inventarios en descanso se normalizan sin borrar instancias, cambiar cantidades o tocar snapshots ya guardados.
 
 Configuración provisional aprobada por el usuario:10Energía,1por ataque encendido, Menor sin Vigor para encender/apagar o extender/retraer. Empieza apagado, no recarga durante el encuentro y se restituye al finalizar el ensayo. Se conserva Energía ya gastada al normalizar una reserva existente. Los escudos aprobados para la siguiente parte son ligero+3/Durabilidad8/1Vigor y pesado+6/Durabilidad12/2Vigor, sin absorción extra ni nuevo desgaste.

@@ -1,0 +1,69 @@
+{
+  "checks": [
+    {
+      "width": 1440,
+      "category": "Armas",
+      "articles": 6,
+      "sprites": 6,
+      "axe": 0
+    },
+    {
+      "width": 1440,
+      "category": "Armaduras",
+      "articles": 5,
+      "sprites": 5,
+      "axe": 0
+    },
+    {
+      "width": 1440,
+      "category": "Consumibles",
+      "articles": 2,
+      "sprites": 2,
+      "axe": 0
+    },
+    {
+      "width": 900,
+      "category": "Armas",
+      "articles": 6,
+      "sprites": 6,
+      "axe": 0
+    },
+    {
+      "width": 900,
+      "category": "Armaduras",
+      "articles": 5,
+      "sprites": 5,
+      "axe": 0
+    },
+    {
+      "width": 900,
+      "category": "Consumibles",
+      "articles": 2,
+      "sprites": 2,
+      "axe": 0
+    },
+    {
+      "width": 390,
+      "category": "Armas",
+      "articles": 6,
+      "sprites": 6,
+      "axe": 0
+    },
+    {
+      "width": 390,
+      "category": "Armaduras",
+      "articles": 5,
+      "sprites": 5,
+      "axe": 0
+    },
+    {
+      "width": 390,
+      "category": "Consumibles",
+      "articles": 2,
+      "sprites": 2,
+      "axe": 0
+    }
+  ],
+  "errors": [],
+  "narrativeInventoryPreserved": true
+}
