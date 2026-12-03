@@ -10,8 +10,9 @@ import { currentCalculationVersion } from "../../engine/src/current-rules.ts";
 import { seedRng, rollDie } from "../../engine/src/rng.ts";
 import { currentCreatureCatalog } from "./coliseum.ts";
 import { weapons, armors } from "./index.ts";
+import { playtestShields } from "./playtest-equipment.ts";
 
-export const playtestEncounterProviderVersion = "playtest-presets-v2";
+export const playtestEncounterProviderVersion = "playtest-presets-v3";
 // Only the first three existing one-character minor-fauna presets are compatible.
 // Do not invent levels4/5 or call this sequence balanced difficulty.
 export const playtestLevelCatalog = Array.from({ length: 5 }, (_, i) =>
@@ -50,7 +51,7 @@ export const playtestEncounterProvider: PlaytestEncounterProvider = {
     }
     const player = playtestCombatCharacter(
       character,
-      { weapons, armors, shields: [] },
+      { weapons, armors, shields: playtestShields },
       4,
     );
     const positions = playtestSpawnZones(seed, pack.length);

@@ -198,7 +198,11 @@ export function CatalogDetail({ item }: { item: PlaytestCatalogItem }) {
           </>
         )}
         <dt>Precio</dt>
-        <dd>Precio pendiente</dd>
+        <dd>
+          {item.commercial && item.price !== null
+            ? `${item.price} Fichas doradas`
+            : "Sin venta habilitada"}
+        </dd>
         <dt>Procedencia</dt>
         <dd>{item.source}</dd>
       </dl>

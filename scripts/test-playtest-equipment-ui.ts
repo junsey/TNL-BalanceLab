@@ -127,7 +127,9 @@ try {
     await expect(
       p.getByText("1D3 | +2D4 | +4D4", { exact: true }),
     ).toBeVisible();
-    await expect(p.getByRole("button", { name: /Comprar/ })).toHaveCount(0);
+    await expect(
+      p.getByRole("button", { name: "Comprar Daga", exact: true }),
+    ).toBeEnabled();
     assert.equal(JSON.stringify(profile), before);
     await p.screenshot({
       path: `${folder}/shop-${width}.png`,

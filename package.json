@@ -51,7 +51,8 @@
     "test:playtest-release-ui": "node scripts/test-playtest-release-ui.ts",
     "test:weapon-sprites-ui": "node scripts/test-weapon-sprites-ui.ts",
     "test:trained-creation-ui": "node scripts/test-trained-creation-ui.ts",
-    "test:learning-ui": "node scripts/test-learning-ui.ts"
+    "test:learning-ui": "node scripts/test-learning-ui.ts",
+    "test:commerce-ui": "node scripts/test-commerce-ui.ts"
   },
   "dependencies": {
     "@noble/hashes": "^2.4.0",

@@ -188,7 +188,9 @@ export default function EquipmentPage() {
                       ? " · Posesión narrativa"
                       : i.source === "bench"
                         ? " · Préstamo de ensayo"
-                        : " · Modelo de ensayo"}
+                        : i.source === "purchase"
+                          ? " · Comprado"
+                          : " · Modelo de ensayo"}
                   </span>
                 </button>
               ))}

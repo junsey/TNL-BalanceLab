@@ -1,6 +1,14 @@
 # Tienda y equipo: iteración aprobada
 
-El usuario autorizó habilitar compras y definir precios de ensayo manteniendo el dinero de cada origen. Referencia150Fichas: armadura media80+espada corta40+escudo ligero25=145. Diskos140impide añadir armadura ligera30con ese presupuesto; pesada125impide dos dagas de15. Otros orígenes conservan su riqueza real.
+El usuario autorizó habilitar compras y definir precios de ensayo manteniendo el dinero de cada origen. El02/12 confirmó **usar la tabla nueva de Fixes de jugabilidad**, que reemplaza la propuesta inicial145/140/125. Equipo básico: media60+espada corta30+escudo ligero25=115; Diskos100 y pesada100. Los orígenes conservan su riqueza real y pueden permitir otras combinaciones.
+
+## Catálogo comercialv3
+
+Solo `commercial:true`, precio entero definido y modelo del mismo tipo permiten comprar o vender. Narrativa y referencias siguen en inventario, fuera de la tienda. No hay restricción por origen o Dominio ni equipamiento automático. Precios por ID: daga15, espada-corta30, lanza35, hacha45, espadon70 (arma pesada), diskos-off100, ligera35, media60, avanzada100 (pesada), shield-light25, shield-heavy45, medical-injection10, stamina-injection8. `espada-ancha` conserva modelo e inventario, sin venta: no se presume equivalente a Espada larga50, cuyo modelo inequívoco falta.
+
+Compra y venta son operaciones server-side atómicas con revisión, idempotencia y precio de catálogo. Cada arma/armadura/escudo tiene UUID propio; consumibles admiten cantidades. Venta=floor(precio/2) por unidad, bloqueada si equipado. No hay comercio en combate activo. Las compras incluyen Durabilidad inicial y Diskos10Energía; no conceden entrenamiento ni alteran creación. Los escudos usan exclusivamente los parámetros provisionales aprobados. Sin migración SQL: JSON admite nuevo origen purchase y nuevos tipos de operación; los valores previos siguen válidos.
+
+Verificación etapa4:218pruebas, lint/formato/types/build/test:web correctos; HTTP real aislado prueba precio falso, narrativa, propiedad, compra/venta repetida y dos pestañas. UI1440/900/390 prueba saldo insuficiente, cantidades, compra2dagas, venta7, equipado bloqueado, respuesta perdida y recarga, axe0 y sin overflow. Capturas nuevas en reports/playtest-fixes/commerce. Las capturas shop-v1/sprites conservan la referencia de siete modelos, aunque ahora la tienda muestra seis armas comerciales.
 
 ## Una instancia de Diskos
 

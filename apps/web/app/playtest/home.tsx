@@ -230,10 +230,7 @@ export function PlaytestHome() {
             <div>
               <p className="pt-eyebrow">Prepará tu equipo</p>
               <h2>Tienda</h2>
-              <p>
-                Consultá armas, armaduras y objetos. Precios y compras
-                pendientes.
-              </p>
+              <p>Comprá o vendé armas, armaduras, escudos y consumibles.</p>
             </div>
             <span aria-hidden="true">→</span>
           </a>

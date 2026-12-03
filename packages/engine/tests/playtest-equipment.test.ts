@@ -179,10 +179,14 @@ test("Equipo: dos manos comparten instancia; incompatible, duplicados y ranuras 
   c.equipment = { mainHand: diskos.id, offHand: diskos.id, armor: null };
   assert.throws(() => validatePlaytestEquipment(c, catalog), /ambas manos/);
 });
-test("Tienda: precios null, modelos únicos compartidos y futuro contrato sin habilitar compra", () => {
+test("Tienda: precios comerciales explícitos, modelos únicos y contrato de importes", () => {
   assert.equal(new Set(catalog.map((i) => i.id)).size, catalog.length);
   assert.ok(
-    catalog.every((i) => i.price === null && i.currency === "goldTokens"),
+    catalog.every(
+      (i) =>
+        i.currency === "goldTokens" &&
+        (i.commercial ? i.price !== null : i.price === null),
+    ),
   );
   for (const w of weapons.filter((w) => w.id !== "diskos-on"))
     assert.deepEqual(catalog.find((i) => i.id === w.id)!.weapon, w);
@@ -200,7 +204,10 @@ test("Tienda: precios null, modelos únicos compartidos y futuro contrato sin ha
   assert.ok(
     catalog
       .filter((i) => i.kind === "shield")
-      .every((i) => i.availability === "pending" && i.shield === null),
+      .every(
+        (i) =>
+          i.commercial && i.shield !== null && i.shield.absorption === null,
+      ),
   );
   const quote = {
     transactionId: randomUUID(),

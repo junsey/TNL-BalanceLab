@@ -1,5 +1,10 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import {
+  purchaseRequest,
+  saleRequest,
+  tradePlaytest,
+} from "../../../../../packages/engine/src/playtest-commerce.ts";
+import {
   learningRequest,
   learnPlaytestSkill,
 } from "../../../../../packages/engine/src/playtest-learning.ts";
@@ -49,6 +54,8 @@ import {
 } from "../../../../../packages/engine/src/playtest-profile.ts";
 
 const command = z.discriminatedUnion("action", [
+  z.strictObject({ action: z.literal("purchase"), request: purchaseRequest }),
+  z.strictObject({ action: z.literal("sale"), request: saleRequest }),
   z.strictObject({
     action: z.literal("create"),
     operationId: z.uuid(),
@@ -160,6 +167,14 @@ export async function POST(request: Request) {
     const now = new Date().toISOString(),
       seed = randomBytes(32).toString("hex");
     const result = await transactPlaytest(session.profileId, (profile) => {
+      if (action.action === "purchase" || action.action === "sale")
+        return tradePlaytest(
+          profile,
+          action.action,
+          action.request,
+          playtestEquipmentCatalog,
+          { now, newId: randomUUID },
+        );
       if (action.action === "create") {
         const created = generateCurrentCharacter(
           action.input,

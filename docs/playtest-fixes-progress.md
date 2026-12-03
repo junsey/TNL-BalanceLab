@@ -9,8 +9,8 @@ Se conserva la aprobación directa del usuario: dinero de cada origen, escudos d
 | Previa | Localidades sin descripción duplicada | `3e69815`; cuatro resoluciones del wizard correctas, remoto verificado |
 | 1 | Entrenadas/Dominios elegibles en creación | `00ec920`; publicado y remoto verificado |
 | 2 | Uso de armas con Dominio0 | `87eb7fa`; publicado y remoto verificado |
-| 3 | Aprendizaje con riesgo de cristales | Implementado y verificado; commit de esta etapa |
-| 4 | Catálogo comercial, compras y ventas | Pendiente; tabla nueva confirmada |
+| 3 | Aprendizaje con riesgo de cristales | `e7cdf58`; publicado, remoto y despliegue Vercel verificados |
+| 4 | Catálogo comercial, compras y ventas | Implementado y verificado; commit de esta etapa |
 | 5 | Lotes de recompensa por victoria | Pendiente |
 | 6 | QA real de ciclo jugable y publicación | Pendiente |
 
@@ -35,3 +35,9 @@ Aprender es una operación independiente, con catálogo autoritativo, especializ
 La nueva entrada de Level Up permite buscar, filtrar y seleccionar Dominios/especializaciones/Facultades/otras, elegir cristales, ver riesgo y resultados por dado. Recupera operación persistida tras respuesta perdida y recarga; foco retorna al botón. No se alteran tiradas de creación ni encuentros históricos.
 
 Verificación02/12:215 pruebas, lint/formato/typecheck/build y API PostgreSQL aislado correctos. HTTP verifica intento imposible sin consumo, aprendizaje concurrente idempotente y materialización de general. UI1440/900/390 verifica19falla,24aprende, dos intentos/dos cobros, recarga tras respuesta perdida, teclado/foco, axe0 y ausencia de overflow. Regresión completa de Level Up previa también correcta. Capturas en reports/playtest-fixes/learning. Sin migración SQL; ampliación compatible del discriminante de operaciones JSON.
+
+## Etapa4
+
+Catálogo comercialv3 con tabla nueva aprobada, Comprar/Vender, búsqueda/filtros, detalle/sprites, cantidades e importes, confirmación accesible y recuperación tras red/recarga. Precio y saldo calculados en servidor, ventas floor(precio/2) por unidad, equipo puesto bloqueado, sin autoequipar ni entrenar. Narrativa preservada en inventario y excluida de comercio. Escudos aprobados integrados al proveedorv3 de encuentros nuevos; snapshots previos intactos. Correspondencias y única referencia sin equivalencia (Espada larga) en docs/shop-v1.md.
+
+Verificación02/12:218pruebas, lint/formato/types/build/test:web correctos. Transacciones HTTP reales aisladas verifican propiedad, precio falso, concurrencia, idempotencia y saldos. UI1440/900/390 con axe0, sin overflow, saldo insuficiente, compra repetida recuperada, venta/equipado. Regresión equipo y sprites1440/390 correcta. La actualización del catálogo reduce a seis las armas comerciales; el séptimo sprite/modelo sigue disponible en inventario y Avanzado. Sin migración SQL destructiva.

@@ -1,0 +1,26 @@
+{
+  "checks": [
+    {
+      "width": 1440,
+      "posts": 2,
+      "balance": 127,
+      "overflow": false,
+      "axe": 0
+    },
+    {
+      "width": 900,
+      "posts": 2,
+      "balance": 127,
+      "overflow": false,
+      "axe": 0
+    },
+    {
+      "width": 390,
+      "posts": 2,
+      "balance": 127,
+      "overflow": false,
+      "axe": 0
+    }
+  ],
+  "errors": []
+}

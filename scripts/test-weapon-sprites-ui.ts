@@ -33,11 +33,11 @@ try {
     );
     await p.goto(origin + "/playtest/shop");
     await p.getByLabel("Tipo", { exact: true }).selectOption("weapon");
-    await expect(p.locator(".pt-shop-grid article")).toHaveCount(7);
+    await expect(p.locator(".pt-shop-grid article")).toHaveCount(6);
     await expect(p.locator('.pt-shop-grid [data-weapon="diskos"]')).toHaveCount(
       1,
     );
-    await expect(p.locator(".pt-shop-grid .pt-weapon-sprite")).toHaveCount(7);
+    await expect(p.locator(".pt-shop-grid .pt-weapon-sprite")).toHaveCount(6);
     await p
       .locator(".pt-shop-grid")
       .screenshot({ path: `${folder}/weapons-${width}.png` });
@@ -65,7 +65,7 @@ try {
     );
     checks.push({
       width,
-      physicalWeapons: 7,
+      commercialWeapons: 6,
       diskosInstancesInCatalog: 1,
       modes: 2,
       axe: 0,
@@ -78,7 +78,7 @@ try {
     JSON.stringify({ checks, errors }, null, 2),
   );
   console.log(
-    "Weapon sprites: 7 physical weapons, one Diskos with two modes, responsive and axe verified",
+    "Weapon sprites: 6 commercial weapons, one Diskos with two modes, responsive and axe verified",
   );
 } finally {
   await browser.close();

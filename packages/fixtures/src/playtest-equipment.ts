@@ -1,16 +1,44 @@
 import { weapons, armors } from "./index.ts";
+import { shield } from "../../schemas/src/index.ts";
 import {
   playtestCatalogItem,
   type PlaytestCatalogItem,
 } from "../../engine/src/playtest-equipment.ts";
 import { currentCreationCatalogData } from "./current-creation-catalog.ts";
 import { stateHash } from "../../engine/src/state.ts";
-export const playtestEquipmentCatalogVersion = "playtest-equipment-v2";
+export const playtestEquipmentCatalogVersion = "playtest-equipment-v3";
+const weaponPrices: Record<string, number> = {
+  daga: 15,
+  "espada-corta": 30,
+  lanza: 35,
+  hacha: 45,
+  espadon: 70,
+  "diskos-off": 100,
+};
+const armorPrices: Record<string, number> = {
+  ligera: 35,
+  media: 60,
+  avanzada: 100,
+};
+export const playtestShields = (["light", "heavy"] as const).map((size) =>
+  shield.parse({
+    schemaVersion: 1,
+    revision: 1,
+    id: "shield-" + size,
+    label: size === "light" ? "Escudo ligero" : "Escudo pesado",
+    category: size,
+    durability: size === "light" ? 8 : 12,
+    resistanceBonus: size === "light" ? 3 : 6,
+    absorption: null,
+    wear: null,
+  }),
+);
 const base = {
   version: playtestEquipmentCatalogVersion,
   source: "CORE03 · catálogo existente de equipo de ensayo",
   status: "test",
   price: null,
+  commercial: false,
   currency: "goldTokens",
   availability: "reference",
   weapon: null,
@@ -34,6 +62,8 @@ export const playtestEquipmentCatalog: PlaytestCatalogItem[] = [
             ? "Un disco cortante montado en un mango. Apagado y encendido son modos de esta misma arma. Reserva de ensayo: 10 Energía; encender, apagar y extender/retraer cuestan una Menor, sin Vigor."
             : "Modelo de arma del banco de pruebas. Sus cifras no constituyen balance definitivo.",
         weapon: w,
+        commercial: weaponPrices[w.id] !== undefined,
+        price: weaponPrices[w.id] ?? null,
         weaponModes:
           w.id === "diskos-off"
             ? weapons.filter((model) => model.id.startsWith("diskos-"))
@@ -64,6 +94,8 @@ export const playtestEquipmentCatalog: PlaytestCatalogItem[] = [
       description:
         "Modelo de armadura de ensayo existente; no equivale automáticamente a una nightsuit narrativa.",
       armor: a,
+      commercial: true,
+      price: armorPrices[a.id] ?? null,
       pending: ["Deterioro por tramos y reparación particular del modelo"],
     }),
   ),
@@ -74,17 +106,18 @@ export const playtestEquipmentCatalog: PlaytestCatalogItem[] = [
       label: size === "light" ? "Escudo ligero" : "Escudo pesado",
       kind: "shield",
       description:
-        "Bloquear recompara el ataque con la Resistencia temporal del escudo. Modelo particular pendiente.",
-      status: "pending",
-      availability: "pending",
-      pending: [
-        "Bonificación, Durabilidad, desgaste, reparación y posible absorción por modelo",
-      ],
+        "Modelo provisional aprobado de ensayo. Bloquear recompara el ataque con la Resistencia temporal del escudo; no agrega absorción.",
+      shield: playtestShields.find((s) => s.category === size),
+      commercial: true,
+      price: size === "light" ? 25 : 45,
+      pending: ["Sin regla adicional de desgaste ni reparación"],
     }),
   ),
   playtestCatalogItem.parse({
     ...base,
     id: "stamina-injection",
+    commercial: true,
+    price: 8,
     label: "Inyección de estamina",
     kind: "consumable",
     description: "Consumible experimental del banco de pruebas.",
@@ -97,6 +130,8 @@ export const playtestEquipmentCatalog: PlaytestCatalogItem[] = [
   playtestCatalogItem.parse({
     ...base,
     id: "medical-injection",
+    commercial: true,
+    price: 10,
     label: "Inyección médica",
     kind: "consumable",
     description: "Consumible experimental del banco de pruebas.",
