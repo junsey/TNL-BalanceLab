@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { action } from "../../schemas/src/index.ts";
+import { attackProfileId } from "../../schemas/src/attack-profiles.ts";
 
 const id = z.string().min(1).max(120);
 const compare = z.enum(["lte", "gte"]);
@@ -70,6 +71,7 @@ export const aiIntent = z
     targetId: id.optional(),
     target: z.enum(["nearest", "knownLowestHealth"]).optional(),
     weaponId: id.optional(),
+    attackProfile: attackProfileId.optional(),
     actionKind: z.enum(actionKinds).optional(),
     defense: z.enum(["none", "dodge", "parry", "block"]).optional(),
   })

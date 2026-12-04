@@ -25,6 +25,7 @@ import { parseDice } from "./dice.ts";
 import { evaluateAIDirectives } from "./ai-interpreter.ts";
 import { selectAIDecision, type AIDecisionRecord } from "./ai-decision.ts";
 import { simulationVersions } from "./versions.ts";
+import { bestProfileActions, vigorAIVersion } from "./profile-ai.ts";
 
 type LegalAction = ReturnType<typeof getLegalActions>[number];
 export type TacticalDecision = {
@@ -38,6 +39,7 @@ type DecisionContext = {
   profile: TacticalProfile;
   actions: LegalAction[];
   actor: TacticalState["actors"][number];
+  profileCandidates?: LegalAction[];
 };
 
 /** Exactly one legal-action query per decision; every consumer enters here. */
@@ -49,8 +51,28 @@ export function chooseTacticalAction(
   const actions = getLegalActions(state, id);
   const actor = state.actors.find((a) => a.fighter.id === id);
   if (!actor || !actions.length) return null;
-  const context = { state, id, profile, actions, actor };
+  const profileCandidates =
+    state.setup.rules.vigorAIVersion && actor.fighter.actorType !== "creature"
+      ? bestProfileActions(state, id, actions, profile)
+      : undefined;
+  const context = { state, id, profile, actions, actor, profileCandidates };
   const base = chooseBaseAction(context);
+  if (
+    !profile.directives &&
+    state.setup.rules.vigorAIVersion &&
+    actor.fighter.actorType !== "creature"
+  ) {
+    if (!state.aiRng) throw new RangeError("Falta flujo de IA versionado");
+    return selectAIDecision({
+      actor: id,
+      profileHash: stateHash({ ...profile, heuristicVersion: vigorAIVersion }),
+      rng: state.aiRng,
+      candidates: [],
+      evaluations: [],
+      baseActions: profileCandidates!,
+      baseReason: base?.reason ?? vigorAIVersion,
+    });
+  }
   if (!profile.directives) return base;
   if (!state.aiRng)
     throw new RangeError(
@@ -69,6 +91,9 @@ export function chooseTacticalAction(
     actor: id,
     profileHash: stateHash({
       ...profile,
+      ...(state.setup.rules.vigorAIVersion && {
+        heuristicVersion: vigorAIVersion,
+      }),
       directives: {
         ...profile.directives,
         items: [...profile.directives.items].sort((a, b) =>
@@ -91,6 +116,11 @@ function baseCandidates(
   base: TacticalDecision,
 ): LegalAction[] {
   const { state, actor, profile, actions, id } = c;
+  if (
+    state.setup.rules.vigorAIVersion &&
+    actor.fighter.actorType !== "creature"
+  )
+    return c.profileCandidates!;
   if (
     base.action.kind !== "attack" &&
     base.action.kind !== "move" &&
@@ -183,13 +213,24 @@ function baseCandidates(
 }
 function chooseBaseAction(context: DecisionContext): TacticalDecision | null {
   const { state, id, profile, actions, actor } = context;
+  if (
+    state.setup.rules.vigorAIVersion &&
+    actor.fighter.actorType !== "creature"
+  ) {
+    const action = context.profileCandidates![0];
+    return action ? { action, reason: vigorAIVersion } : null;
+  }
   const ordered = [...profile.defenses, "none"] as const;
-  if (state.pending) {
+  if (state.pending || state.feint) {
     for (const defense of ordered) {
       const action = actions.find(
         (action) => action.kind === "defend" && action.defense === defense,
       );
       if (action) return { action, reason: "defense-priority" };
+    }
+    if (state.feint) {
+      const action = actions.find((a) => a.kind === "defend");
+      if (action) return { action, reason: "mandatory-feint-reaction" };
     }
   }
   const opportunity = actions.find(

@@ -207,7 +207,14 @@ export function evaluateAIDirectives(
       }
       case "recover":
         pool = legal.filter((a) =>
-          ["breathe", "recover", "creatureRecover"].includes(a.kind),
+          [
+            "breathe",
+            "recover",
+            "creatureRecover",
+            ...(state.setup.rules.preparationsVersion
+              ? ["guard", "aim", "feint"]
+              : []),
+          ].includes(a.kind),
         );
         break;
       case "defend":
@@ -238,6 +245,10 @@ export function evaluateAIDirectives(
     }
     if (intent.actionKind)
       pool = pool.filter((a) => a.kind === intent.actionKind);
+    if (intent.attackProfile)
+      pool = pool.filter(
+        (a) => "profile" in a && a.profile === intent.attackProfile,
+      );
     const unique = new Map(pool.map((a) => [canonicalJson(a), a]));
     return [...unique.entries()]
       .sort(([a], [b]) => ordered(a, b))

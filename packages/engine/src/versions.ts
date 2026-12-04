@@ -11,6 +11,7 @@ import {
 } from "./current-rules.ts";
 
 export const metricsVersion = "combat-metrics-v2";
+export const vigorMetricsVersion = "combat-vigor-metrics-v1";
 export const reportVersionsSchema = z.strictObject({
   schemaVersion: z.literal(2),
   engineVersion: z.string().min(1),
@@ -58,9 +59,21 @@ export function simulationVersions(
     const versions = currentSimulationVersions(
       [
         ...new Set(
-          setup.participants.map(
-            (p) => p.fighter.catalogVersion ?? "unversioned",
-          ),
+          setup.participants.flatMap((p) => [
+            p.fighter.catalogVersion ?? "unversioned",
+            ...(setup.rules.attackProfilesVersion
+              ? [
+                  p.fighter.weapon.model,
+                  p.fighter.reserveWeapon?.model,
+                  p.fighter.stowedDagger?.model,
+                  p.fighter.energy?.fallback,
+                ].flatMap((model) =>
+                  model?.attackProfiles
+                    ? [model.attackProfiles.catalogVersion]
+                    : [],
+                )
+              : []),
+          ]),
         ),
       ]
         .sort()
@@ -71,8 +84,14 @@ export function simulationVersions(
     return {
       ...versions,
       engineVersion: expectedEngine,
+      ...(setup.rules.attackProfilesVersion && {
+        metricsVersion: vigorMetricsVersion,
+      }),
       rulesVersion:
         versions.rulesVersion +
+        (setup.rules.vigorAIVersion
+          ? "/ai:" + setup.rules.vigorAIVersion
+          : "") +
         (setup.rules.preparationsVersion
           ? "/preparations:" + setup.rules.preparationsVersion
           : "") +

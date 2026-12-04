@@ -57,7 +57,8 @@
     "audit:rewards": "node scripts/audit-playtest-rewards.ts",
     "test:shop-categories-ui": "node scripts/test-shop-categories-ui.ts",
     "test:equipment-drag-ui": "node scripts/test-equipment-drag-ui.ts",
-    "test:diskos-controls-ui": "node scripts/test-diskos-controls-ui.ts"
+    "test:diskos-controls-ui": "node scripts/test-diskos-controls-ui.ts",
+    "audit:vigor": "node scripts/audit-combat-vigor.ts"
   },
   "dependencies": {
     "@noble/hashes": "^2.4.0",

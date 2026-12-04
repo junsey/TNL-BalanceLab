@@ -32,7 +32,7 @@ import { applyDamage } from "./combat-math.ts";
 import { classify, rollDice, rollPercentile, thresholds } from "./dice.ts";
 import { rollDie } from "./rng.ts";
 import { rngState } from "./state.ts";
-import { tacticalProfile } from "./profiles.ts";
+import { tacticalProfile, vigorAIVersion } from "./profiles.ts";
 import {
   currentCalculationVersion,
   capacityThresholds,
@@ -389,6 +389,7 @@ export const fighterState = z
 
 export const untrainedWeaponPolicyVersion = "bonus-plus-domain-v1";
 export const attackRules = z.strictObject({
+  vigorAIVersion: z.literal(vigorAIVersion).optional(),
   preparationsVersion: z.literal(activePreparationVersion).optional(),
   attackProfilesVersion: z.literal(profileCombatVersion).optional(),
   weaponDomainPolicy: z.literal(untrainedWeaponPolicyVersion).optional(),

@@ -58,9 +58,11 @@ export function collectCombatMetrics(
         break;
       case "KICK":
       case "SNEAK":
+      case "FEINT_REACTION":
         total.vigorSpent += numeric(detail.cost);
         break;
       case "RECOVERY":
+      case "ACTIVE_RECOVERY":
       case "PREPARED_RECOVERY":
         total.vigorRecovered =
           (total.vigorRecovered ?? 0) + numeric(detail.amount);

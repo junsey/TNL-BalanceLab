@@ -307,6 +307,8 @@ export function canSee(state: TacticalState, from: string, to: string) {
 }
 
 function validateSetup(setup: Setup) {
+  if (setup.rules.vigorAIVersion && !setup.rules.attackProfilesVersion)
+    throw new RangeError("IA de perfiles requiere perfiles vigentes");
   if (setup.rules.preparationsVersion && !setup.rules.attackProfilesVersion)
     throw new RangeError("Preparaciones requieren perfiles vigentes");
   if (setup.rules.attackProfilesVersion) {
