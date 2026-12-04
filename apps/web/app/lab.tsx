@@ -38,6 +38,7 @@ import {
 import { Library } from "./library";
 import { CharacterSheet, CombatDialog, type Command } from "./combat-view";
 import { CombatLog } from "./combat-log";
+import { CombatActionConfirmation } from "./combat-action-confirmation";
 import { CombatLayout } from "./combat-layout";
 import { useCombatPresentation } from "./use-combat-presentation";
 import { CombatExchange, CombatInitiative } from "./combat-presentation";
@@ -202,6 +203,9 @@ export function Lab({
     "minor" | undefined
   >();
   const [attackWeaponId, setAttackWeaponId] = useState<string | undefined>();
+  const [attackProfile, setAttackProfile] =
+    useState<import("../../../packages/engine/src/index.ts").AttackProfileId>();
+  const [confirmation, setConfirmation] = useState<Action | null>(null);
   const [pickupSlot, setPickupSlot] = useState<"weapon" | "reserve" | null>(
     null,
   );
@@ -476,6 +480,8 @@ export function Lab({
     setCommand(null);
     setPickupSlot(null);
     setAttackWeaponId(undefined);
+    setAttackProfile(undefined);
+    setConfirmation(null);
   }
   function save() {
     try {
@@ -759,7 +765,8 @@ export function Lab({
       (displayed.setup.playerTeam ?? [displayed.setup.player]).includes(
         active,
       )) &&
-    !displayed.pending;
+    !displayed.pending &&
+    !displayed.feint;
   const choices =
     manualBoard && command
       ? getLegalActions(displayed, active).filter(
@@ -767,7 +774,9 @@ export function Lab({
             action.kind === command &&
             (action.kind !== "attack" ||
               (action.weaponId === attackWeaponId &&
-                action.actionCost === attackActionCost)) &&
+                action.actionCost === attackActionCost &&
+                (!displayed.setup.rules.attackProfilesVersion ||
+                  action.profile === attackProfile))) &&
             (action.kind !== "throwWeapon" || action.slot === attackWeaponId),
         )
       : [];
@@ -779,7 +788,8 @@ export function Lab({
   const targets = choices.flatMap((action) =>
     action.kind === "attack" ||
     action.kind === "kick" ||
-    action.kind === "throwWeapon"
+    action.kind === "throwWeapon" ||
+    action.kind === "feint"
       ? [action.target]
       : [],
   );
@@ -788,10 +798,18 @@ export function Lab({
       (item) =>
         (item.kind === "attack" ||
           item.kind === "kick" ||
+          item.kind === "feint" ||
           item.kind === "throwWeapon") &&
         item.target === id,
     );
-    if (action) take(action);
+    if (action) {
+      if (
+        displayed.setup.rules.attackProfilesVersion &&
+        ["attack", "throwWeapon", "feint"].includes(action.kind)
+      )
+        setConfirmation(action);
+      else take(action);
+    }
   }
   const sheet = displayed.actors.find(
     (actor) => actor.fighter.id === sheetActor,
@@ -811,6 +829,15 @@ export function Lab({
           : "")
       }
     >
+      {confirmation && (
+        <CombatActionConfirmation
+          state={displayed}
+          action={confirmation}
+          name={name}
+          onClose={() => setConfirmation(null)}
+          onConfirm={() => take(confirmation)}
+        />
+      )}
       <header className="mast">
         {homeHref && (
           <a
@@ -1336,10 +1363,12 @@ export function Lab({
               category: command,
               attackWeaponId,
               attackActionCost,
-              onCategory: (value, weaponId, cost) => {
+              attackProfile,
+              onCategory: (value, weaponId, cost, profile) => {
                 setAttackActionCost(cost);
                 setCommand(value);
                 setAttackWeaponId(weaponId);
+                setAttackProfile(profile);
               },
               actionName: (action) => actionName(action, name),
               onAction: take,

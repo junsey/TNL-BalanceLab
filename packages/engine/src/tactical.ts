@@ -1394,7 +1394,12 @@ export function actionBlockReasons(state: TacticalState, id: string) {
             ? "Energía insuficiente"
             : !isAttackTrained(fighter, state.setup.rules, weapon)
               ? "Dominio del arma sin entrenar"
-              : fighter.vigor < attackCost[weapon.category]
+              : (
+                    state.setup.rules.attackProfilesVersion &&
+                    fighter.actorType !== "creature"
+                      ? !canAttack(fighter, state.setup.rules)
+                      : fighter.vigor < attackCost[weapon.category]
+                  )
                 ? "Vigor insuficiente"
                 : "Sin rival visible en la misma zona",
     });

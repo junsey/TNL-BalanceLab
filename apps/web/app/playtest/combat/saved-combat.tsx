@@ -15,6 +15,7 @@ import {
 import { currentCreatureCatalog } from "../../../../../packages/fixtures/src/coliseum.ts";
 import { currentCreationCatalogData } from "../../../../../packages/fixtures/src/current-creation-catalog.ts";
 import { CombatLayout } from "../../combat-layout";
+import { CombatActionConfirmation } from "../../combat-action-confirmation";
 import {
   CombatDialog,
   CharacterSheet,
@@ -87,6 +88,7 @@ function TurnTracker({
 }) {
   const reacting =
     state.pending?.defender ??
+    state.feint?.defender ??
     state.counter?.actor ??
     state.opportunities?.continuation?.waiting[0];
   return (
@@ -154,6 +156,11 @@ function CombatSession({
   profileState: ReturnType<typeof usePlaytestProfile>;
 }) {
   const [category, setCategory] = useState<Command | null>(null),
+    [attackProfile, setAttackProfile] =
+      useState<
+        import("../../../../../packages/engine/src/index.ts").AttackProfileId
+      >(),
+    [confirmation, setConfirmation] = useState<CombatAction | null>(null),
     [weaponId, setWeaponId] = useState<string>(),
     [actionCost, setActionCost] = useState<"minor">(),
     [inspected, setInspected] = useState<string | null>(null),
@@ -223,6 +230,8 @@ function CombatSession({
         "Acción guardada",
       );
       setCategory(null);
+      setAttackProfile(undefined);
+      setConfirmation(null);
       setWeaponId(undefined);
       setActionCost(undefined);
       setPickup(null);
@@ -237,7 +246,10 @@ function CombatSession({
           (a) =>
             a.kind === category &&
             (a.kind !== "attack" ||
-              (a.weaponId === weaponId && a.actionCost === actionCost)) &&
+              (a.weaponId === weaponId &&
+                a.actionCost === actionCost &&
+                (!d.setup.rules.attackProfilesVersion ||
+                  a.profile === attackProfile))) &&
             (a.kind !== "throwWeapon" || a.slot === weaponId),
         )
       : [];
@@ -245,7 +257,10 @@ function CombatSession({
     a.kind === "move" || a.kind === "run" || a.kind === "sneak" ? [a.zone] : [],
   );
   const targets = choices.flatMap((a) =>
-    a.kind === "attack" || a.kind === "kick" || a.kind === "throwWeapon"
+    a.kind === "attack" ||
+    a.kind === "kick" ||
+    a.kind === "throwWeapon" ||
+    a.kind === "feint"
       ? [a.target]
       : [],
   );
@@ -255,10 +270,18 @@ function CombatSession({
       (a) =>
         (a.kind === "attack" ||
           a.kind === "kick" ||
+          a.kind === "feint" ||
           a.kind === "throwWeapon") &&
         a.target === id,
     );
-    if (a) void take(a);
+    if (a) {
+      if (
+        d.setup.rules.attackProfilesVersion &&
+        ["attack", "throwWeapon", "feint"].includes(a.kind)
+      )
+        setConfirmation(a);
+      else void take(a);
+    }
   }
   const acting = p.frame?.actor as string | undefined;
   const resultReady = !!e.finalizedAt && cursor === null && !p.frame;
@@ -272,6 +295,16 @@ function CombatSession({
     : cursor;
   return (
     <>
+      {confirmation && (
+        <CombatActionConfirmation
+          state={d}
+          action={confirmation}
+          name={name}
+          blocked={s.busy || !!s.pending}
+          onClose={() => setConfirmation(null)}
+          onConfirm={() => void take(confirmation)}
+        />
+      )}
       <header className="pt-battle-header">
         <div>
           <p className="pt-eyebrow">The Night Land RPG</p>
@@ -382,7 +415,9 @@ function CombatSession({
       <TurnTracker
         state={d}
         name={name}
-        acting={acting ?? (allowed && !d.pending ? player : undefined)}
+        acting={
+          acting ?? (allowed && !d.pending && !d.feint ? player : undefined)
+        }
         phase={p.frame ? p.latestEvent!.phase : d.phase}
       />
       <details className="pt-initiative">
@@ -411,10 +446,12 @@ function CombatSession({
           category,
           attackWeaponId: weaponId,
           attackActionCost: actionCost,
-          onCategory: (category, weapon, cost) => {
+          attackProfile,
+          onCategory: (category, weapon, cost, profile) => {
             setCategory(category);
             setWeaponId(weapon);
             setActionCost(cost);
+            setAttackProfile(profile);
           },
           actionName: (a) => combatActionName(a, name),
           onAction: (a) => void take(a),

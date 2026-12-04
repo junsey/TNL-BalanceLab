@@ -55,6 +55,9 @@ jobs:
           npm run test:learning-ui
           npm run test:commerce-ui
           npm run test:playtest-combat-ui
+          npm run test:combat-profiles-ui
+          npm run test:combat-recovery-ui
+          npm run test:combat-scenes-ui
           npm run test:playtest-release-ui
           npm run test:creation-ui
           npm run test:wizard-shell-ui

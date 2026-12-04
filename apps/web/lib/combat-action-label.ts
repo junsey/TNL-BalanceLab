@@ -27,7 +27,16 @@ export const combatActionName = (
     case "defend":
       return defenseNames[action.defense];
     case "opportunity":
-      return action.accept ? "Atacar de oportunidad" : "Dejar pasar";
+      return action.accept
+        ? "Atacar de oportunidad" +
+            (action.profile
+              ? action.profile === "contained"
+                ? " · Contenido"
+                : action.profile === "precise"
+                  ? " · Preciso"
+                  : " · Especial"
+              : "")
+        : "Dejar pasar";
     case "throwWeapon":
       return "Arrojar arma a " + name(action.target);
     case "pickUpWeapon":

@@ -113,6 +113,13 @@ export function EncounterWindow({
       : [];
   const defense = defending ? String(detail.defense) : "";
   const offense = defending ? attack : detail;
+  const object = (value: unknown): Record<string, unknown> | null =>
+    value && typeof value === "object" && !Array.isArray(value)
+      ? (value as Record<string, unknown>)
+      : null;
+  const profile = object(offense?.profile),
+    aim = object(offense?.aim),
+    guard = object(detail.guard);
   const playerOnLeft =
     typeof defenderId === "string" && isPlayerTeam(state.setup, defenderId);
   const attackFrom = playerOnLeft ? "right" : "left";
@@ -271,6 +278,7 @@ export function EncounterWindow({
             <h3 className="exchange-strip-label">{declaration ?? "Ataque"}</h3>
             <div className="exchange-strip-info">
               <strong>{String(offense.weapon ?? "Ataque")}</strong>
+              {profile && <span>Perfil {String(profile.label)}</span>}
               {typeof offense.mastery === "number" && (
                 <span>
                   Habilidad{" "}
@@ -287,6 +295,17 @@ export function EncounterWindow({
               )}
               {typeof offense.cost === "number" && (
                 <span>{offense.cost} Vigor</span>
+              )}
+              {typeof offense.energyCost === "number" &&
+                offense.energyCost > 0 && (
+                  <span>{offense.energyCost} Energía</span>
+                )}
+              {aim && (
+                <span>
+                  d20 Apuntar: {String(aim.roll)} · Capacidad{" "}
+                  {String(aim.baseCapacity)} + {String(aim.roll)} ={" "}
+                  {String(aim.totalCapacity)}
+                </span>
               )}
               {ready && dice.length > 0 && (
                 <span>
@@ -344,6 +363,16 @@ export function EncounterWindow({
               )}
               {typeof detail.cost === "number" && (
                 <span>{detail.cost} Vigor</span>
+              )}
+              {guard && (
+                <span>
+                  d20 Guardia: {String(guard.roll)} ·{" "}
+                  {guard.appliedTo === "shieldResistance"
+                    ? "Resistencia de escudo"
+                    : "Capacidad"}{" "}
+                  {String(guard.base)} + {String(guard.roll)} ={" "}
+                  {String(guard.total)}
+                </span>
               )}
             </div>
             {ready && (

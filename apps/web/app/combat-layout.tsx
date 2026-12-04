@@ -8,6 +8,7 @@ import {
 import { TacticalBoard, CommandMenu, EnemyPanel } from "./combat-view";
 import { PartyBar } from "./party-bar";
 import { LatestResolution } from "./combat-log";
+import { FeintReaction } from "./feint-reaction";
 
 export function CombatLayout({
   state,
@@ -49,6 +50,12 @@ export function CombatLayout({
   );
   return (
     <div className="combat-layout">
+      <FeintReaction
+        state={state}
+        active={active}
+        manual={commands.manual}
+        onAction={commands.onAction}
+      />
       <PartyBar
         single={basic}
         roleLabel={roleLabel}

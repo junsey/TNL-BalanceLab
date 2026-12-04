@@ -2305,3 +2305,48 @@ h3 {
     padding-bottom: 230px;
   }
 }
+/* Shared attack profiles preserve the existing command pane and map layout. */
+.attack-profile-options {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.command-detail fieldset.command-options > .attack-profile-options {
+  grid-column: 1/-1;
+}
+.attack-profile-options p {
+  margin: 0;
+}
+.attack-profile-card {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px;
+  min-width: 0;
+}
+.attack-profile-card button {
+  width: 100%;
+  min-height: 44px;
+  display: grid;
+  gap: 6px;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.attack-profile-card button[aria-pressed="true"] {
+  border-color: var(--cyan);
+  background: var(--surface-2, #1b3946);
+}
+.attack-profile-card small {
+  display: block;
+  padding: 6px;
+}
+.combat-confirm-primary {
+  background: var(--cyan);
+  color: var(--bg);
+  font-weight: 700;
+  border-color: var(--cyan);
+}
+.command-detail-heading {
+  font-size: 1rem;
+  margin: 0 0 10px;
+}

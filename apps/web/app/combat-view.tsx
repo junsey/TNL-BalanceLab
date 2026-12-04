@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { AttackProfileOptions } from "./attack-profile-options";
+import type { AttackProfileId } from "../../../packages/engine/src/index.ts";
 import { weaponControlLabels } from "../lib/combat-action-label";
 export { weaponControlLabels } from "../lib/combat-action-label";
 import {
@@ -260,18 +262,6 @@ export function TacticalBoard({
                           )
                         : undefined
                     }
-                    aria-label={
-                      fit
-                        ? undefined
-                        : "Zona " +
-                          cell.id +
-                          (occupants.length
-                            ? " · " +
-                              occupants
-                                .map(({ fighter }) => name(fighter.id))
-                                .join(", ")
-                            : "")
-                    }
                     title={[
                       cell.terrain,
                       ...(cell.overlays ?? []),
@@ -449,6 +439,15 @@ export function Conditions({ actor }: { actor: Actor }) {
         : "Incapacitado"
       : null,
     fighter.recovery === "none" ? null : "Tomando aliento",
+    fighter.vigor === 0 && !fighter.vigorAbsent ? "Fatiga · 0 Vigor" : null,
+    actor.preparation?.guardUntil
+      ? "Guardia · hasta el siguiente turno propio"
+      : null,
+    actor.preparation?.aimTurn
+      ? actor.preparation.aimTurn === actor.preparation.turn
+        ? "Apuntar · disponible este turno, caduca al terminar"
+        : "Apuntar · disponible el próximo turno propio"
+      : null,
     ...(fighter.conditions?.map((condition) => condition.label) ?? []),
   ].filter(Boolean);
   return states.length ? (
@@ -576,7 +575,9 @@ export function EnemyPanel({
                     aria-pressed={selectedTarget === fighter.id}
                     onClick={() => onTarget?.(fighter.id)}
                   >
-                    Apuntar
+                    {state.setup.rules.attackProfilesVersion
+                      ? "Elegir objetivo"
+                      : "Apuntar"}
                   </button>
                 )}
                 {selectable &&
@@ -605,6 +606,9 @@ const commands = [
   { id: "run", label: "Correr" },
   { id: "breathe", label: "Respirar" },
   { id: "recover", label: "Tomar aliento" },
+  { id: "guard", label: "Adoptar Guardia (+2 Vigor)" },
+  { id: "aim", label: "Apuntar (+2 Vigor)" },
+  { id: "feint", label: "Amagar (+2 Vigor)" },
   { id: "prepareReactive", label: "Ataque" },
   { id: "prepareBreathe", label: "Preparar Respirar" },
   { id: "weaponControl", label: "Ajustar arma" },
@@ -628,6 +632,9 @@ const commandAction: Partial<Record<Command, "major" | "minor">> = {
   run: "major",
   breathe: "minor",
   recover: "major",
+  guard: "major",
+  aim: "major",
+  feint: "major",
   prepareReactive: "major",
   prepareBreathe: "minor",
   flee: "major",
@@ -662,6 +669,7 @@ export function CommandMenu({
   onCategory,
   attackWeaponId,
   attackActionCost,
+  attackProfile,
   returnToAttack = false,
 }: {
   state: TacticalState;
@@ -675,7 +683,9 @@ export function CommandMenu({
     command: Command | null,
     weaponId?: string,
     cost?: "minor",
+    profile?: AttackProfileId,
   ) => void;
+  attackProfile?: AttackProfileId;
   attackActionCost?: "minor";
   attackWeaponId?: string;
   returnToAttack?: boolean;
@@ -690,7 +700,10 @@ export function CommandMenu({
   const current = state.actors.find((actor) => actor.fighter.id === active);
   const reason = actionBlockReasons(state, active);
   const reaction =
-    !!state.pending || !!state.counter || !!state.opportunities?.continuation;
+    !!state.pending ||
+    !!state.feint ||
+    !!state.counter ||
+    !!state.opportunities?.continuation;
   const describeAction = (action: CombatAction) =>
     action.kind === "opportunity" && state.counter
       ? action.accept
@@ -707,11 +720,12 @@ export function CommandMenu({
           " Vigor"
         : "Pasar reacción"
       : actionName(action);
-  const activeCategory = state.pending
-    ? "defend"
-    : reaction
-      ? "opportunity"
-      : category;
+  const activeCategory =
+    state.pending || state.feint
+      ? "defend"
+      : reaction
+        ? "opportunity"
+        : category;
   const editor =
     activeCategory === "equipHands" || activeCategory === "prepareReactive";
   function backFromEditor() {
@@ -743,13 +757,27 @@ export function CommandMenu({
         ).weaponId
       : undefined;
   const groups: { label: string; ids: Command[] }[] = reaction
-    ? [{ label: "Reacción", ids: [state.pending ? "defend" : "opportunity"] }]
+    ? [
+        {
+          label: "Reacción",
+          ids: [state.pending || state.feint ? "defend" : "opportunity"],
+        },
+      ]
     : [
         { label: "Ataque", ids: ["attack", "equipHands", "weaponControl"] },
         { label: "Movimiento", ids: ["move", "run", "standUp", "flee"] },
         {
           label: "Habilidades y maniobras",
-          ids: ["sneak", "kick", "sweep", "throwWeapon", "stabilize"],
+          ids: [
+            "sneak",
+            "kick",
+            "sweep",
+            "throwWeapon",
+            "stabilize",
+            ...(state.setup.rules.preparationsVersion
+              ? (["guard", "aim", "feint"] as const)
+              : []),
+          ],
         },
         { label: "Objetos", ids: [] },
         { label: "Preparar acción", ids: ["prepareReactive"] },
@@ -761,6 +789,9 @@ export function CommandMenu({
         "attack",
         "run",
         "recover",
+        "guard",
+        "aim",
+        "feint",
         "prepareReactive",
         "stabilize",
         "flee",
@@ -770,6 +801,8 @@ export function CommandMenu({
     if (!current?.minor && ["move", "breathe"].includes(id))
       return "Acción Menor utilizada";
     if (id === "move" || id === "run") return "Sin destinos disponibles";
+    if (id === "feint")
+      return "Necesita un adversario visible Cerca con Intuición definida";
     if (
       (id === "prepareReactive" || id === "prepareBreathe") &&
       state.setup.disabled.preparedActions
@@ -786,6 +819,12 @@ export function CommandMenu({
         : "Requiere Arrojadiza, habilidad y Resistencia configuradas, Vigor y un blanco Cerca o Lejos";
     if (id === "sweep")
       return "Requiere un arma a dos manos, Vigor y un enemigo en la zona";
+    if (
+      id === "prepareReactive" &&
+      current?.fighter.energy?.mode === "powered" &&
+      state.setup.rules.attackProfilesVersion
+    )
+      return "Apagá el Diskos para preparar un ataque físico contenido o preciso";
     if (id === "stabilize")
       return "Requiere Primeros Auxilios y un blanco en Agonía";
     const label =
@@ -972,7 +1011,10 @@ export function CommandMenu({
                                             : "Atacar con " + model.label}
                                         </span>
                                         <small>
-                                          {attackVigorCost(model)} Vigor
+                                          {state.setup.rules
+                                            .attackProfilesVersion
+                                            ? "Elegir perfil"
+                                            : `${attackVigorCost(model)} Vigor`}
                                         </small>
                                       </span>
                                       <small className="command-attack-stats">
@@ -1237,11 +1279,11 @@ export function CommandMenu({
                     <button type="button" onClick={backFromEditor}>
                       ← Volver
                     </button>
-                    <h3>
+                    <h2 className="command-detail-heading">
                       {activeCategory === "equipHands"
                         ? "Cambiar arma"
                         : "Preparar ataque"}
-                    </h3>
+                    </h2>
                   </div>
                 )}
                 {state.pending && (
@@ -1328,18 +1370,37 @@ export function CommandMenu({
                       Cancelar
                     </button>
                   </fieldset>
+                ) : activeCategory === "attack" &&
+                  state.setup.rules.attackProfilesVersion ? (
+                  <AttackProfileOptions
+                    state={state}
+                    actor={active}
+                    weaponId={attackWeaponId}
+                    cost={attackActionCost}
+                    selected={attackProfile}
+                    legal={legal}
+                    onSelect={(profile) =>
+                      onCategory(
+                        "attack",
+                        attackWeaponId,
+                        attackActionCost,
+                        profile,
+                      )
+                    }
+                  />
                 ) : activeCategory === "attack" ||
+                  activeCategory === "feint" ||
                   activeCategory === "throwWeapon" ? (
                   <p>Seleccioná un enemigo en el mapa o en el panel lateral.</p>
                 ) : activeCategory ? (
                   <>
                     {!editor && (
-                      <h3>
+                      <h2 className="command-detail-heading">
                         {
                           commands.find((item) => item.id === activeCategory)
                             ?.label
                         }
-                      </h3>
+                      </h2>
                     )}
                     {activeCategory === "move" ||
                     activeCategory === "run" ||
@@ -1351,6 +1412,24 @@ export function CommandMenu({
                     ) : activeCategory === "prepareReactive" ? (
                       <fieldset className="command-options">
                         <legend>Ataque preparado</legend>
+                        {state.setup.rules.attackProfilesVersion && (
+                          <AttackProfileOptions
+                            state={state}
+                            actor={active}
+                            weaponId={selectedPreparedWeapon}
+                            selected={attackProfile}
+                            legal={legal}
+                            kind="prepareReactive"
+                            onSelect={(profile) =>
+                              onCategory(
+                                "prepareReactive",
+                                selectedPreparedWeapon,
+                                undefined,
+                                profile,
+                              )
+                            }
+                          />
+                        )}
                         <label>
                           Arma
                           <select
@@ -1399,7 +1478,12 @@ export function CommandMenu({
                         </label>
                         <button
                           type="button"
-                          disabled={!options.length || (!onEntry && !onAttack)}
+                          disabled={
+                            !options.length ||
+                            (!onEntry && !onAttack) ||
+                            (!!state.setup.rules.attackProfilesVersion &&
+                              !attackProfile)
+                          }
                           onClick={() => {
                             const trigger =
                               onEntry && onAttack
@@ -1411,7 +1495,9 @@ export function CommandMenu({
                               (item) =>
                                 item.kind === "prepareReactive" &&
                                 item.trigger === trigger &&
-                                item.weaponId === selectedPreparedWeapon,
+                                item.weaponId === selectedPreparedWeapon &&
+                                (!state.setup.rules.attackProfilesVersion ||
+                                  item.profile === attackProfile),
                             );
                             if (action) onAction(action);
                           }}
@@ -1430,14 +1516,47 @@ export function CommandMenu({
                                   action.operation,
                                 )
                               : null;
+                          const reactionModel =
+                            action.kind === "opportunity" && action.accept
+                              ? equippedAttacks(current!.fighter).find(
+                                  (w) => w.weaponId === state.counter?.weaponId,
+                                )?.item.model
+                              : undefined;
+                          const reactionProfile =
+                            action.kind === "opportunity"
+                              ? reactionModel?.attackProfiles?.profiles.find(
+                                  (p) => p.id === action.profile,
+                                )
+                              : undefined;
                           return (
                             <button
                               type="button"
                               key={JSON.stringify(action)}
                               onClick={() => onAction(action)}
                             >
-                              <ActionIcon cost={cost?.action} />
+                              <ActionIcon
+                                cost={
+                                  cost?.action ??
+                                  commandAction[action.kind as Command]
+                                }
+                              />
                               {describeAction(action)}
+                              {reactionModel && reactionProfile && (
+                                <small>
+                                  Capacidad{" "}
+                                  {
+                                    attackSkill(current!.fighter, reactionModel)
+                                      .capacity
+                                  }
+                                  % · {reactionProfile.vigorCost} Vigor ·{" "}
+                                  {reactionProfile.damage.toUpperCase()} | +
+                                  {reactionProfile.halfExtra.toUpperCase()} | +
+                                  {reactionProfile.quarterExtra.toUpperCase()}
+                                  {reactionProfile.id === "contained"
+                                    ? " · Sin efectos ni lesiones críticas"
+                                    : ""}
+                                </small>
+                              )}
                               {cost && (
                                 <small>
                                   {cost.vigor} Vigor · {cost.energy} Energía

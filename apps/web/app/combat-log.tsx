@@ -76,6 +76,81 @@ export function Detail({
   name: Name;
 }) {
   switch (detail.kind) {
+    case "ACTIVE_RECOVERY":
+      return (
+        <p>
+          {name(print(detail.actor))} ·{" "}
+          {(
+            {
+              guard: "Adoptar Guardia",
+              aim: "Apuntar",
+              feint: "Amagar",
+            } as Record<string, string>
+          )[print(detail.method)] ?? print(detail.method)}{" "}
+          · recuperó {print(detail.amount)} Vigor (reserva {print(detail.vigor)}
+          ).
+        </p>
+      );
+    case "GUARD_ADOPTED":
+      return (
+        <p>
+          {name(print(detail.actor))}: Guardia hasta el inicio del siguiente
+          turno propio.
+        </p>
+      );
+    case "AIM_PREPARED":
+      return (
+        <p>
+          {name(print(detail.actor))}: Apuntar disponible en el siguiente turno
+          propio.
+        </p>
+      );
+    case "GUARD_EXPIRED":
+    case "AIM_EXPIRED":
+    case "AIM_CONSUMED":
+      return (
+        <p>
+          {name(print(detail.actor))} ·{" "}
+          {detail.kind === "GUARD_EXPIRED"
+            ? "Guardia finalizada"
+            : detail.kind === "AIM_EXPIRED"
+              ? "Apuntar caducó sin uso"
+              : "Apuntar utilizado"}
+          .
+        </p>
+      );
+    case "FEINT":
+      return (
+        <div>
+          <p>
+            {name(print(detail.actor))} amaga a {name(print(detail.target))}.{" "}
+            {detail.winner
+              ? "Vence " + name(print(detail.winner))
+              : "Ninguno vence"}
+            .
+          </p>
+          {Array.isArray(detail.rolls) &&
+            detail.rolls.map((value, i) => {
+              const r = record(value);
+              return (
+                r && (
+                  <p key={i}>
+                    {name(print(r.actor))} · Capacidad {print(r.capacity)} ·
+                    d100 {print(r.roll)} · {r.success ? "Éxito" : "Fallo"}
+                  </p>
+                )
+              );
+            })}
+        </div>
+      );
+    case "FEINT_REACTION":
+      return (
+        <p>
+          {name(print(detail.actor))} cayó en un amago: eligió{" "}
+          {defenses[print(detail.defense)] ?? print(detail.defense)} y pagó{" "}
+          {print(detail.cost)} Vigor. Sin impacto ni daño.
+        </p>
+      );
     case "AI_DECISION":
       return (
         <div className="ai-decision-detail">
@@ -131,6 +206,17 @@ export function Detail({
             d100 {print(detail.roll)} ·{" "}
             {grades[print(detail.grade)] ?? print(detail.grade)}
           </strong>
+          {record(detail.profile) && (
+            <span>Perfil {print(record(detail.profile)!.label)} · </span>
+          )}
+          {record(detail.aim) && (
+            <span>
+              d20 Apuntar {print(record(detail.aim)!.roll)} · Capacidad{" "}
+              {print(record(detail.aim)!.baseCapacity)} +{" "}
+              {print(record(detail.aim)!.roll)} ={" "}
+              {print(record(detail.aim)!.totalCapacity)}.{" "}
+            </span>
+          )}
           {resistance ? (
             <span>
               {print(detail.weapon)} ({print(detail.target)}) ·{" "}
@@ -193,6 +279,17 @@ export function Detail({
         typeof detail.target === "number" ? thresholds(detail.target) : null;
       return (
         <p>
+          {record(detail.guard) && (
+            <span>
+              Guardia d20 {print(record(detail.guard)!.roll)} ·{" "}
+              {record(detail.guard)!.appliedTo === "shieldResistance"
+                ? "Resistencia temporal de escudo"
+                : "Capacidad"}{" "}
+              {print(record(detail.guard)!.base)} +{" "}
+              {print(record(detail.guard)!.roll)} ={" "}
+              {print(record(detail.guard)!.total)}.{" "}
+            </span>
+          )}
           <strong>
             {typeof detail.actor === "string" && name(detail.actor) + " · "}
             {defenses[print(detail.defense)] ?? print(detail.defense)} ·{" "}
@@ -664,7 +761,17 @@ export function LatestResolution({
     .slice(0, cursor ?? events.length)
     .findLast((event) =>
       event.details.some((detail) =>
-        ["IMPACT", "ATTACK_FAILED", "DEFENSE"].includes(detail.kind),
+        [
+          "IMPACT",
+          "ATTACK_FAILED",
+          "DEFENSE",
+          "ACTIVE_RECOVERY",
+          "FEINT",
+          "FEINT_REACTION",
+          "AIM_CONSUMED",
+          "AIM_EXPIRED",
+          "GUARD_EXPIRED",
+        ].includes(detail.kind),
       ),
     );
   if (!last) return null;
@@ -673,7 +780,17 @@ export function LatestResolution({
       <h2>Última resolución</h2>
       {last.details
         .filter((detail) =>
-          ["IMPACT", "ATTACK_FAILED", "DEFENSE"].includes(detail.kind),
+          [
+            "IMPACT",
+            "ATTACK_FAILED",
+            "DEFENSE",
+            "ACTIVE_RECOVERY",
+            "FEINT",
+            "FEINT_REACTION",
+            "AIM_CONSUMED",
+            "AIM_EXPIRED",
+            "GUARD_EXPIRED",
+          ].includes(detail.kind),
         )
         .map((detail, index) => (
           <Detail key={index} detail={detail} name={name} />

@@ -58,7 +58,10 @@
     "test:shop-categories-ui": "node scripts/test-shop-categories-ui.ts",
     "test:equipment-drag-ui": "node scripts/test-equipment-drag-ui.ts",
     "test:diskos-controls-ui": "node scripts/test-diskos-controls-ui.ts",
-    "audit:vigor": "node scripts/audit-combat-vigor.ts"
+    "audit:vigor": "node scripts/audit-combat-vigor.ts",
+    "test:combat-profiles-ui": "node scripts/test-combat-profiles-ui.ts",
+    "test:combat-recovery-ui": "node scripts/test-combat-recovery-ui.ts",
+    "test:combat-scenes-ui": "node scripts/test-combat-scenes-ui.ts"
   },
   "dependencies": {
     "@noble/hashes": "^2.4.0",
