@@ -9,7 +9,6 @@ import {
   coliseumVersion,
   defaultColiseumSettings,
   coliseumSettings,
-  makeColiseumWave,
   coliseumMetrics,
   assertStoredColiseumMetrics,
   coliseumCsv,
@@ -48,6 +47,10 @@ import {
   type LabLoadout,
 } from "../../../packages/engine/src/loadout.ts";
 import { LoadoutEditor } from "./loadout-editor";
+import {
+  makeColiseumWave,
+  newColiseumSettings,
+} from "../../../packages/fixtures/src/current-coliseum.ts";
 import { resistanceExperiment } from "../../../packages/engine/src/resistance.ts";
 import {
   Resource,
@@ -56,6 +59,8 @@ import {
   type Command,
 } from "./combat-view";
 import { CombatLog } from "./combat-log";
+import { combatActionName } from "../lib/combat-action-label";
+import { CombatActionConfirmation } from "./combat-action-confirmation";
 import { CombatLayout } from "./combat-layout";
 import { CombatExchange, CombatInitiative } from "./combat-presentation";
 import { useCombatPresentation } from "./use-combat-presentation";
@@ -218,7 +223,9 @@ function validateRun(value: unknown): Run {
     firstSetup &&
     !sameReportVersions(run.versions, {
       ...simulationVersions(firstSetup.setup, firstSetup.engineVersion),
-      metricsVersion: run.metricsVersion ?? run.versions.metricsVersion,
+      ...(!firstSetup.setup.rules.attackProfilesVersion && {
+        metricsVersion: run.metricsVersion ?? run.versions.metricsVersion,
+      }),
     })
   )
     throw new Error("La versión declarada no coincide con la carrera");
@@ -286,6 +293,10 @@ export function Coliseum({
     "minor" | undefined
   >();
   const [weaponId, setWeaponId] = useState<string | undefined>();
+  const [attackProfile, setAttackProfile] = useState<
+    "contained" | "precise" | "special" | undefined
+  >();
+  const [confirmation, setConfirmation] = useState<Action | null>(null);
   const [zone, setZone] = useState<string | null>(null);
   const [preview, setPreview] = useState<ColiseumWave | null>(null);
   const [calibration, setCalibration] = useState<{
@@ -424,6 +435,8 @@ export function Coliseum({
       setRun({ ...run, active: next });
       setCategory(null);
       setWeaponId(undefined);
+      setAttackProfile(undefined);
+      setConfirmation(null);
       setZone(null);
     } catch (e) {
       setError(String(e));
@@ -623,13 +636,16 @@ export function Coliseum({
   }
   function start() {
     try {
-      const parsed = coliseumSettings.parse({
-          ...settings,
-          rngStreams: "isolated-streams-v2",
-          calculationVersion: "core03-sheet-v1",
-          combatVersion: "core03-combat-v1",
-        }),
-        party = partyFromSelection();
+      const party = partyFromSelection();
+      const parsed = coliseumSettings.parse(
+        newColiseumSettings(
+          {
+            ...settings,
+            rngStreams: "isolated-streams-v2",
+          },
+          party,
+        ),
+      );
       const technicalLimit = limit === "" ? null : Number(limit);
       if (
         technicalLimit !== null &&
@@ -688,12 +704,15 @@ export function Coliseum({
       )
         throw new Error("Cantidad de iteraciones inválida");
       const party = partyFromSelection();
-      const parsed = coliseumSettings.parse({
-        ...settings,
-        rngStreams: "isolated-streams-v2",
-        calculationVersion: "core03-sheet-v1",
-        combatVersion: "core03-combat-v1",
-      });
+      const parsed = coliseumSettings.parse(
+        newColiseumSettings(
+          {
+            ...settings,
+            rngStreams: "isolated-streams-v2",
+          },
+          party,
+        ),
+      );
       const w = new Worker(
         new URL("../lib/coliseum-worker.ts", import.meta.url),
       );
@@ -727,6 +746,7 @@ export function Coliseum({
     humans.includes(id),
   );
   const actorId =
+    state?.feint?.defender ??
     state?.pending?.defender ??
     state?.counter?.actor ??
     state?.opportunities?.continuation?.waiting[0] ??
@@ -741,12 +761,22 @@ export function Coliseum({
     (a) =>
       a.kind === category &&
       (a.kind !== "attack" ||
-        (a.weaponId === weaponId && a.actionCost === attackActionCost)),
+        (a.weaponId === weaponId &&
+          a.actionCost === attackActionCost &&
+          (!state?.setup.rules.attackProfilesVersion ||
+            a.profile === attackProfile))),
   );
   const targetIds = options.flatMap((a) => ("target" in a ? [a.target] : []));
   function target(id: string) {
     const a = options.find((a) => "target" in a && a.target === id);
-    if (a) act(a);
+    if (a) {
+      if (
+        state?.setup.rules.attackProfilesVersion &&
+        ["attack", "throwWeapon", "feint"].includes(a.kind)
+      )
+        setConfirmation(a);
+      else act(a);
+    }
   }
   function actionName(a: Action): string {
     if (a.kind === "attack") {
@@ -780,7 +810,7 @@ export function Coliseum({
       inject: "Aplicar inyección",
       equipHands: "Cambiar equipo",
     };
-    return labels[a.kind] ?? a.kind;
+    return labels[a.kind] ?? combatActionName(a, name);
   }
   const displayWave = review?.wave ?? active?.wave ?? preview;
   const latest = run?.results.at(-1);
@@ -1646,10 +1676,12 @@ export function Coliseum({
                   category,
                   attackWeaponId: weaponId,
                   attackActionCost,
-                  onCategory: (c, id, cost) => {
+                  attackProfile,
+                  onCategory: (c, id, cost, profile) => {
                     setAttackActionCost(cost);
                     setCategory(c);
                     setWeaponId(id);
+                    setAttackProfile(profile);
                   },
                   actionName,
                   onAction: act,
@@ -1785,6 +1817,15 @@ export function Coliseum({
                   presentation.advance();
                 }}
               />
+              {confirmation && (
+                <CombatActionConfirmation
+                  state={state}
+                  action={confirmation}
+                  name={name}
+                  onClose={() => setConfirmation(null)}
+                  onConfirm={() => act(confirmation)}
+                />
+              )}
               {sheetActor &&
                 state.actors.some((a) => a.fighter.id === sheetActor) && (
                   <CombatDialog

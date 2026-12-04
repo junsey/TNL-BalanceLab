@@ -9,10 +9,35 @@ import {
   preparePlayerProfile,
   updatePlayerProfile,
   mergePlayerProfiles,
+  includeCurrentPlayerPreset,
+  currentPlayerPresetId,
 } from "../lib/player-profile.ts";
 import { importCreatedCharacter } from "../../../packages/engine/src/creation-record.ts";
 import { creationCatalogData } from "../../../packages/fixtures/src/creation-catalog.ts";
 import { weapons, armors } from "../../../packages/fixtures/src/index.ts";
+import { tacticalDemo } from "../../../packages/fixtures/src/tactical-demo.ts";
+import { profileFromEntry } from "../lib/player-profile.ts";
+import { coreResistance } from "../../../packages/engine/src/skills.ts";
+
+test("El preset actual se agrega al roster sin convertir ni seleccionar una ficha histórica", () => {
+  const fighter = tacticalDemo("saved-profile").participants[0]!.fighter;
+  const old = profileFromEntry("preset:vigia", {
+    fighter,
+    resistance: coreResistance(fighter, fighter),
+    rolls: [],
+  });
+  const store = restorePlayerProfiles(
+    JSON.stringify({ version: 1, active: old.id, profiles: [old] }),
+  );
+  const original = structuredClone(store);
+  const next = includeCurrentPlayerPreset(store);
+  assert.deepEqual(store, original);
+  assert.equal(next.active, old.id);
+  assert.deepEqual(next.profiles[0], original.profiles[0]);
+  assert.equal(next.profiles[1]!.id, currentPlayerPresetId);
+  assert.equal(next.profiles[1]!.entry!.fighter.schemaVersion, 3);
+  assert.deepEqual(includeCurrentPlayerPreset(next), next);
+});
 test("Perfil activo: equipar y desequipar conserva inventario, durabilidad y atributos", () => {
   const profiles = initialPlayerProfiles(),
     p = profiles[0]!;

@@ -33,8 +33,8 @@ export type ColiseumProfile = {
   instantiate: (seed: string, id: string) => ColiseumEntry;
 };
 export const coliseumSettings = z.strictObject({
-  combatVersion: z.literal("core03-combat-v1").optional(),
-  calculationVersion: z.literal("core03-sheet-v1").optional(),
+  combatVersion: z.enum(["core03-combat-v1", "core03-combat-v2"]).optional(),
+  calculationVersion: z.enum(["core03-sheet-v1", "core03-sheet-v2"]).optional(),
   rngStreams: z.literal(isolatedRngStreams).optional(),
   seed: z.string().min(1).max(512),
   mode: z.enum(["independent", "survival"]),
@@ -404,9 +404,12 @@ export function makeColiseumWave(
       },
     }),
     rules: {
-      ...(settings.combatVersion && {
+      ...(settings.combatVersion === "core03-combat-v1" && {
         gradeEffectsVersion: "approved-grade-effects-v1" as const,
         statusEffectsVersion: "approved-status-effects-v1" as const,
+      }),
+      ...(settings.combatVersion === "core03-combat-v2" && {
+        weaponDomainPolicy: "bonus-plus-domain-v1" as const,
       }),
       ...(settings.combatVersion && { combatVersion: settings.combatVersion }),
       ...(settings.calculationVersion && {

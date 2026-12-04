@@ -61,7 +61,8 @@
     "audit:vigor": "node scripts/audit-combat-vigor.ts",
     "test:combat-profiles-ui": "node scripts/test-combat-profiles-ui.ts",
     "test:combat-recovery-ui": "node scripts/test-combat-recovery-ui.ts",
-    "test:combat-scenes-ui": "node scripts/test-combat-scenes-ui.ts"
+    "test:combat-scenes-ui": "node scripts/test-combat-scenes-ui.ts",
+    "test:combat-vigor-entry-ui": "node scripts/test-combat-vigor-entry-ui.ts"
   },
   "dependencies": {
     "@noble/hashes": "^2.4.0",

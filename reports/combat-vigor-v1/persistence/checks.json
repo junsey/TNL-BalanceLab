@@ -1,0 +1,55 @@
+[
+  {
+    "weapon": "diskos-off",
+    "paired": false,
+    "paidActions": 4,
+    "finalHash": "512ded433fb71e40f9aad244aea89a257c77b6af6a5b0df2e30393e501a660e6",
+    "duplicateOperations": "unchanged",
+    "zeroAttack": true,
+    "recovery": "guard",
+    "widths": [
+      1440,
+      1280,
+      900,
+      390
+    ],
+    "axe": 0
+  },
+  {
+    "weapon": "daga",
+    "paired": true,
+    "paidActions": 7,
+    "finalHash": "26a9e906959281003fe8690a7d00814d50054149b45747bf6f1d33e0cf32f5af",
+    "duplicateOperations": "unchanged",
+    "zeroAttack": true,
+    "recovery": "guard",
+    "widths": [
+      1440,
+      1280,
+      900,
+      390
+    ],
+    "axe": 0
+  },
+  {
+    "pending": "guard",
+    "restoredHash": "3d467199cda6e5de5f776b166addd301561aaf6abcb066daaf54ffad08e44c40",
+    "realHttp": true,
+    "replay": true,
+    "duplicateOperations": "unchanged"
+  },
+  {
+    "pending": "aim",
+    "restoredHash": "ac52b28e2249b281385fd2bc37fc864c861117b85a7c95d57f067aeeedea25e3",
+    "realHttp": true,
+    "replay": true,
+    "duplicateOperations": "unchanged"
+  },
+  {
+    "pending": "feint",
+    "restoredHash": "a1c0912b5c0ac3377dcf139a07c1bd09ee9909784ba4e65482202c9386479703",
+    "realHttp": true,
+    "replay": true,
+    "duplicateOperations": "unchanged"
+  }
+]

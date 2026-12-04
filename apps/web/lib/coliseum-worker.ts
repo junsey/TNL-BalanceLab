@@ -1,5 +1,4 @@
 import {
-  makeColiseumWave,
   coliseumSettings,
   coliseumVersion,
   type ColiseumEntry,
@@ -8,6 +7,7 @@ import {
   coliseumCatalog,
   coliseumCatalogVersion,
 } from "../../../packages/fixtures/src/coliseum.ts";
+import { makeColiseumWave } from "../../../packages/fixtures/src/current-coliseum.ts";
 import {
   runAutomaticEncounter,
   startTacticalEncounter,

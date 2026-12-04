@@ -4,6 +4,7 @@ import { testPlaytestCommerceHttp } from "./test-playtest-commerce-http.ts";
 import { testPlaytestRewardsHttp } from "./test-playtest-rewards-http.ts";
 import { testPlayableLoop } from "./test-playable-loop.ts";
 import { testPlaytestEncountersHttp } from "./test-playtest-encounters-http.ts";
+import { testCombatVigorPersistence } from "./test-combat-vigor-persistence.ts";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import type postgres from "postgres";
@@ -54,6 +55,16 @@ export async function testPlaytestStorage(
       },
       body: JSON.stringify(body),
     });
+  }
+  if (process.argv.includes("--vigor-only")) {
+    await testCombatVigorPersistence({
+      origin,
+      cookie: await login(),
+      sql,
+      get,
+      post,
+    });
+    return;
   }
   assert.equal((await fetch(url)).status, 401);
   for (const path of [
@@ -310,6 +321,13 @@ export async function testPlaytestStorage(
   });
   await testPlaytestRewardsHttp({ cookie: await login(), sql, get, post });
   await testPlayableLoop({ origin, password, sql });
+  await testCombatVigorPersistence({
+    origin,
+    cookie: await login(),
+    sql,
+    get,
+    post,
+  });
   const logout = await fetch(origin + "/api/session", {
     method: "DELETE",
     headers: { Origin: origin, Cookie: first },

@@ -18,6 +18,8 @@ import {
   playerProfileKey,
   createdSessionListKey,
   initialPlayerProfiles,
+  currentPlayerPresetId,
+  includeCurrentPlayerPreset,
   profileFromCreation,
   profileFromEntry,
   restorePlayerProfiles,
@@ -45,7 +47,7 @@ export function usePlayerProfiles(shared: boolean) {
     profiles: PlayerProfile[];
   }>(() => ({
     version: 1,
-    active: "preset:vigia",
+    active: currentPlayerPresetId,
     profiles: initialPlayerProfiles(),
   }));
   const [ready, setReady] = useState(false),
@@ -99,7 +101,8 @@ export function usePlayerProfiles(shared: boolean) {
   useEffect(() => {
     try {
       const text = localStorage.getItem(playerProfileKey);
-      if (text) setStore(restorePlayerProfiles(text));
+      if (text)
+        setStore(includeCurrentPlayerPreset(restorePlayerProfiles(text)));
     } catch {
       setError(
         "No se pudo recuperar el perfil anterior. Podés volver a elegir tu personaje.",

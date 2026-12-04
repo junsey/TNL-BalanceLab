@@ -11,8 +11,10 @@ import { seedRng, rollDie } from "../../engine/src/rng.ts";
 import { currentCreatureCatalog } from "./coliseum.ts";
 import { weapons, armors } from "./index.ts";
 import { playtestShields } from "./playtest-equipment.ts";
+import { withCombatVigor } from "./combat-vigor.ts";
 
-export const playtestEncounterProviderVersion = "playtest-presets-v4";
+export const playtestEncounterProviderVersion =
+  "playtest-presets-v5-combat-vigor";
 // Only the first three existing one-character minor-fauna presets are compatible.
 // Do not invent levels4/5 or call this sequence balanced difficulty.
 export const playtestLevelCatalog = Array.from({ length: 5 }, (_, i) =>
@@ -65,7 +67,7 @@ export const playtestEncounterProvider: PlaytestEncounterProvider = {
         zone: positions[i]!,
       };
     });
-    return {
+    return withCombatVigor({
       schemaVersion: 1,
       seed,
       rngStreams: "isolated-streams-v2",
@@ -94,6 +96,6 @@ export const playtestEncounterProvider: PlaytestEncounterProvider = {
         equipmentWear: false,
         defenseOverflow: false,
       },
-    };
+    });
   },
 };

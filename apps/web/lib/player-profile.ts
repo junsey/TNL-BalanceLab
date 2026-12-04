@@ -9,7 +9,7 @@ import {
 import { coreResistance } from "../../../packages/engine/src/skills.ts";
 import { resistanceExperiment } from "../../../packages/engine/src/resistance.ts";
 import { stateHash } from "../../../packages/engine/src/state.ts";
-import { tacticalDemo } from "../../../packages/fixtures/src/tactical-demo.ts";
+import { currentCombatFixture } from "../../../packages/fixtures/src/current-combat.ts";
 import { coliseumHuman } from "../../../packages/fixtures/src/coliseum.ts";
 import { creationCatalogData } from "../../../packages/fixtures/src/creation-catalog.ts";
 import { weapons, armors } from "../../../packages/fixtures/src/index.ts";
@@ -24,6 +24,7 @@ import {
 import type { ColiseumEntry } from "../../../packages/engine/src/coliseum.ts";
 
 export const playerProfileKey = "tnl-player-profiles-v1";
+export const currentPlayerPresetId = "preset:vigia-current";
 export const createdSessionListKey = "tnl-created-characters-session-v1";
 export type PlayerProfile = {
   id: string;
@@ -86,17 +87,20 @@ export function preparePlayerProfile(profile: PlayerProfile) {
   return { ...profile, record, entry, ownedArmor: entry.fighter.armor };
 }
 export function initialPlayerProfiles(): PlayerProfile[] {
-  const setup = tacticalDemo("player-profile-v1");
+  const setup = currentCombatFixture("player-profile-v2-current");
   const fighter = setup.participants.find(
     (p) => p.fighter.id === setup.player,
   )!.fighter;
   fighter.injections = { medical: 2, stamina: 2 };
   return [
-    profileFromEntry("preset:vigia", {
-      fighter,
-      resistance: coreResistance(fighter, fighter),
-      rolls: [],
-    }),
+    {
+      ...profileFromEntry(currentPlayerPresetId, {
+        fighter,
+        resistance: coreResistance(fighter, fighter),
+        rolls: [],
+      }),
+      name: "Vigía · reglas actuales",
+    },
     ...(["pale_raider", "pale_spearman"] as const).map((id) =>
       profileFromEntry("preset:" + id, coliseumHuman(id, id, false)),
     ),
@@ -107,6 +111,20 @@ const envelope = z.strictObject({
   active: z.string().nullable(),
   profiles: z.array(z.unknown()).max(200),
 });
+/** Add a distinct approved preset to the UI roster, preserving every saved entry and selection. */
+export function includeCurrentPlayerPreset(
+  store: ReturnType<typeof restorePlayerProfiles>,
+) {
+  if (
+    store.profiles.some((p) => p.id === currentPlayerPresetId) ||
+    store.profiles.length >= 200
+  )
+    return store;
+  return {
+    ...store,
+    profiles: [...store.profiles, initialPlayerProfiles()[0]!],
+  };
+}
 export function restorePlayerProfiles(text: string) {
   if (new TextEncoder().encode(text).length > 4 * 1024 * 1024)
     throw Error("El perfil supera el tamaño permitido");

@@ -27,7 +27,6 @@ import {
   sameReportVersions,
   versionWarnings,
   type ReportVersions,
-  makeColiseumWave,
   defaultColiseumSettings,
   type ColiseumEntry,
 } from "../../../packages/engine/src/index.ts";
@@ -53,6 +52,13 @@ import { Coliseum } from "./coliseum";
 import { CharacterCreator } from "./character-creator";
 import { PlayerProfileMenu, usePlayerProfiles } from "./player-profile";
 import { coliseumCatalog } from "../../../packages/fixtures/src/coliseum.ts";
+import { currentCombatFixture } from "../../../packages/fixtures/src/current-combat.ts";
+import { withCombatVigor } from "../../../packages/fixtures/src/combat-vigor.ts";
+import { currentCalculationVersion } from "../../../packages/engine/src/current-rules.ts";
+import {
+  makeColiseumWave,
+  newColiseumSettings,
+} from "../../../packages/fixtures/src/current-coliseum.ts";
 
 type Event = ReturnType<typeof resolveAction>["event"] & { reason?: string };
 type Session = {
@@ -107,26 +113,37 @@ function newSession(
   roundLimit?: number,
   active?: ColiseumEntry | null,
 ): Session {
-  const setup = tacticalDemo(seed, map);
-  const { state } = startTacticalEncounter({
-    ...setup,
-    maneuvers: { version: 1, sneakVigor: 1, kickVigor: 1, sweepSurcharge: 1 },
-    participants: setup.participants.map((entry) =>
-      entry.fighter.id === setup.player
-        ? {
-            ...entry,
-            fighter: {
-              ...(active?.fighter ?? {
-                ...entry.fighter,
-                injections: { stamina: 2, medical: 2 },
-              }),
-              id: setup.player,
-            },
-          }
-        : entry,
-    ),
-    roundLimit: roundLimit ?? setup.roundLimit,
-  });
+  const historical = tacticalDemo(seed, map);
+  const setup =
+    active && active.fighter.rulesVersion !== currentCalculationVersion
+      ? historical
+      : {
+          ...currentCombatFixture(seed),
+          zones: historical.zones,
+          mapLabel: historical.mapLabel,
+          roundLimit: historical.roundLimit,
+        };
+  const { state } = startTacticalEncounter(
+    withCombatVigor({
+      ...setup,
+      maneuvers: { version: 1, sneakVigor: 1, kickVigor: 1, sweepSurcharge: 1 },
+      participants: setup.participants.map((entry) =>
+        entry.fighter.id === setup.player
+          ? {
+              ...entry,
+              fighter: {
+                ...(active?.fighter ?? {
+                  ...entry.fighter,
+                  injections: { stamina: 2, medical: 2 },
+                }),
+                id: setup.player,
+              },
+            }
+          : entry,
+      ),
+      roundLimit: roundLimit ?? setup.roundLimit,
+    }),
+  );
   return {
     versions: simulationVersions(state.setup, state.engineVersion),
     initial: state,
@@ -376,7 +393,7 @@ export function Lab({
     setSelection("vigia");
     if (scenario) {
       const { state } = startTacticalEncounter(
-        materializeScenario(scenario, encounterSeed),
+        withCombatVigor(materializeScenario(scenario, encounterSeed)),
       );
       setSession({
         versions: simulationVersions(state.setup, state.engineVersion),
@@ -538,9 +555,13 @@ export function Lab({
       return;
     }
     const setup = scenario
-      ? { ...("kind" in scenario ? scenario.base : scenario), seed }
+      ? withCombatVigor({
+          ...("kind" in scenario ? scenario.base : scenario),
+          seed,
+        })
       : {
-          ...tacticalDemo(seed, map),
+          ...newSession(seed, map, general?.roundLimit, createdEntry).initial
+            .setup,
           ...(general && { roundLimit: general.roundLimit }),
         };
     if (!setup.rules.calculationVersion) {
@@ -984,7 +1005,10 @@ export function Lab({
             const wave = makeColiseumWave(
               1,
               [entry],
-              { ...defaultColiseumSettings, seed: encounterSeed },
+              newColiseumSettings(
+                { ...defaultColiseumSettings, seed: encounterSeed },
+                [entry],
+              ),
               coliseumCatalog,
             );
             const { state } = startTacticalEncounter(wave.setup);
@@ -1007,7 +1031,11 @@ export function Lab({
       ) : mode === "coliseum" ? (
         <Coliseum
           skipSavedRun={freshColiseum}
-          initialExisting={!!createdEntry}
+          initialExisting={
+            !!createdEntry ||
+            session.state.setup.rules.calculationVersion ===
+              currentCalculationVersion
+          }
           existing={(() => {
             if (createdEntry) return createdEntry;
             const fighter = session.state.actors.find(
@@ -1075,7 +1103,7 @@ export function Lab({
           onScenario={(input, origin) => {
             const source = tacticalScenarioSchema.parse(input);
             const { state } = startTacticalEncounter(
-              materializeScenario(source),
+              withCombatVigor(materializeScenario(source)),
             );
             setScenario(source);
             setInitiativeOpen(true);
