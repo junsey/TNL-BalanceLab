@@ -31,8 +31,9 @@ try {
     const zoom = width === 720 ? 2 : 1;
     const profile = watchmanPlaytestFixture(),
       c = profile.characters[0]!,
-      weapon = c.equipment.mainHand;
+      equipment = structuredClone(c.equipment);
     c.equipment.mainHand = null;
+    c.equipment.offHand = null;
     const context = await browser.newContext({
         viewport: { width, height: 900 / zoom },
         deviceScaleFactor: zoom,
@@ -95,7 +96,7 @@ try {
     );
     await p.screenshot({ path: `${folder}/equipment-required-${width}.png` });
     assert.equal(profile.activeEncounterId, null);
-    c.equipment.mainHand = weapon;
+    c.equipment = equipment;
     c.revision++;
     profile.revision++;
     await p.reload();
