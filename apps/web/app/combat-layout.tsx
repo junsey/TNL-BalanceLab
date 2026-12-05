@@ -56,8 +56,22 @@ export function CombatLayout({
         manual={commands.manual}
         onAction={commands.onAction}
       />
+      {basic && commandDock && (
+        <PartyBar
+          single
+          roleLabel={roleLabel}
+          actors={actors}
+          state={state}
+          name={name}
+          onSheet={onSheet}
+          selected={active}
+          paused={paused}
+        >
+          {null}
+        </PartyBar>
+      )}
       <PartyBar
-        single={basic}
+        single={basic && !commandDock}
         roleLabel={roleLabel}
         actors={actors}
         state={state}
@@ -67,13 +81,11 @@ export function CombatLayout({
         selected={active}
         paused={paused}
       >
-        {!commandDock && (
-          <CommandMenu
-            key={active + ":" + state.sequence}
-            {...commands}
-            state={state}
-          />
-        )}
+        <CommandMenu
+          key={active + ":" + state.sequence}
+          {...commands}
+          state={state}
+        />
       </PartyBar>
       <div className="combat-center">
         {state.setup.rules.calculationVersion === currentCalculationVersion &&
@@ -98,15 +110,6 @@ export function CombatLayout({
         active={active}
         onSelect={onActor}
       />
-      {commandDock && (
-        <footer className="pt-command-footer" aria-label="Comandos de combate">
-          <CommandMenu
-            key={active + ":" + state.sequence}
-            {...commands}
-            state={state}
-          />
-        </footer>
-      )}
     </div>
   );
 }

@@ -200,15 +200,13 @@ try {
         ).toBeVisible();
       } else if (kind === "paired") {
         await page.getByRole("button", { name: "Ataque", exact: true }).click();
-        await page
-          .getByRole("button", { name: /Atacar con dos dagas/ })
-          .first()
-          .click();
         await expect(
-          page.getByRole("region", { name: "Perfil de ataque" }),
+          page.getByRole("region", { name: /^Ataques con Daga/ }).first(),
         ).toContainText("Dos golpes independientes");
         await expect(
-          page.getByRole("button", { name: /Preciso 1 Vigor/ }),
+          page
+            .getByRole("button", { name: /Atacar con dos dagas.*1 Vigor/ })
+            .first(),
         ).toBeEnabled();
       } else {
         await page

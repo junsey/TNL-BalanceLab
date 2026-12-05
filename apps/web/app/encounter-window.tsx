@@ -197,7 +197,10 @@ export function EncounterWindow({
     };
     return actor ? (
       <section className={"duel-fighter " + side}>
-        <PixelSprite player={isPlayerTeam(state.setup, actor.fighter.id)} />
+        <PixelSprite
+          player={isPlayerTeam(state.setup, actor.fighter.id)}
+          fighter={actor.fighter}
+        />
         <h3>{name(actor.fighter.id)}</h3>
         <div className="exchange-resource">
           <Resource

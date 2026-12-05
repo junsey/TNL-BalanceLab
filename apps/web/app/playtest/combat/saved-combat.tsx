@@ -15,13 +15,13 @@ import {
 import { currentCreatureCatalog } from "../../../../../packages/fixtures/src/coliseum.ts";
 import { currentCreationCatalogData } from "../../../../../packages/fixtures/src/current-creation-catalog.ts";
 import { CombatLayout } from "../../combat-layout";
-import { CombatActionConfirmation } from "../../combat-action-confirmation";
 import {
   CombatDialog,
   CharacterSheet,
   type CombatAction,
   type Command,
   Initiative,
+  PixelSprite,
 } from "../../combat-view";
 import { CombatLog, LatestResolution } from "../../combat-log";
 import { CombatExchange } from "../../combat-presentation";
@@ -91,56 +91,72 @@ function TurnTracker({
     state.feint?.defender ??
     state.counter?.actor ??
     state.opportunities?.continuation?.waiting[0];
+  const cycle = [
+    ...state.groups.slice(phase).flat(),
+    ...state.groups.slice(0, phase).flat(),
+  ];
+  const alive = cycle.filter((id) =>
+    state.actors.some((a) => a.fighter.id === id && a.fighter.health > 0),
+  );
+  const actingId = state.actors.some(
+    (a) => a.fighter.id === acting && !a.ended && a.fighter.health > 0,
+  )
+    ? acting
+    : undefined;
+  const current = state.outcome
+    ? undefined
+    : (reacting ??
+      actingId ??
+      alive.find(
+        (id) => !state.actors.find((a) => a.fighter.id === id)!.ended,
+      ));
+  const order = [
+    ...new Set([
+      ...(current ? [current] : []),
+      ...alive.filter(
+        (id) =>
+          id !== current &&
+          !state.actors.find((a) => a.fighter.id === id)!.ended,
+      ),
+      ...alive.filter(
+        (id) =>
+          id !== current &&
+          state.actors.find((a) => a.fighter.id === id)!.ended,
+      ),
+    ]),
+  ];
   return (
-    <section className="pt-tracker" aria-label="Orden de fases">
-      <h2>
-        Ronda {state.round} ·{" "}
-        {reacting ? "Reacción de " + name(reacting) : "Orden de fases"}
-      </h2>
-      <p className="pt-muted">
-        Los integrantes de cada grupo pueden intercalar sus acciones.
-      </p>
-      <ol tabIndex={0} aria-label="Grupos de iniciativa">
-        {state.groups.map((ids, index) => (
-          <li key={index} data-current={index === phase}>
-            <strong>
-              {
-                [
-                  "Defensores que anticipan",
-                  "Agresores",
-                  "Restantes defensores",
-                ][index]
-              }
-              {index === phase && !acting && !reacting ? " · En acción" : ""}
-            </strong>
-            <div>
-              {!ids.length && <span>Sin actores</span>}
-              {ids.map((id) => {
-                const a = state.actors.find((a) => a.fighter.id === id)!;
-                const status =
-                  id === reacting
-                    ? "Reacción pendiente"
-                    : a.fighter.health <= 0
-                      ? "Incapacitado"
-                      : id === acting
-                        ? "En acción"
-                        : a.ended
-                          ? "Actuación completada"
-                          : "Disponible";
-                return (
-                  <span
-                    className="pt-turn-token"
-                    data-current={id === (reacting ?? acting)}
-                    key={id}
-                  >
-                    {name(id)}
-                    <small>{status}</small>
-                  </span>
-                );
-              })}
-            </div>
-          </li>
-        ))}
+    <section className="pt-tracker" aria-label="Orden de turnos">
+      <span className="pt-round" aria-live="polite">
+        Ronda {state.round}
+      </span>
+      <ol tabIndex={0} aria-label="Turnos de combate">
+        {order.map((id) => {
+          const actor = state.actors.find((a) => a.fighter.id === id)!;
+          return (
+            <li
+              className="pt-turn-token"
+              key={id}
+              data-actor={id}
+              data-current={id === current}
+              data-completed={actor.ended}
+              aria-current={id === current ? "step" : undefined}
+            >
+              <PixelSprite
+                player={(
+                  state.setup.playerTeam ?? [state.setup.player]
+                ).includes(id)}
+                fighter={actor.fighter}
+              />
+              <span>
+                <strong title={name(id)}>{name(id)}</strong>
+                {id === current && (
+                  <small>{reacting ? "Reacción" : "En turno"}</small>
+                )}
+              </span>
+            </li>
+          );
+        })}
       </ol>
     </section>
   );
@@ -160,7 +176,6 @@ function CombatSession({
       useState<
         import("../../../../../packages/engine/src/index.ts").AttackProfileId
       >(),
-    [confirmation, setConfirmation] = useState<CombatAction | null>(null),
     [weaponId, setWeaponId] = useState<string>(),
     [actionCost, setActionCost] = useState<"minor">(),
     [inspected, setInspected] = useState<string | null>(null),
@@ -231,7 +246,6 @@ function CombatSession({
       );
       setCategory(null);
       setAttackProfile(undefined);
-      setConfirmation(null);
       setWeaponId(undefined);
       setActionCost(undefined);
       setPickup(null);
@@ -274,14 +288,7 @@ function CombatSession({
           a.kind === "throwWeapon") &&
         a.target === id,
     );
-    if (a) {
-      if (
-        d.setup.rules.attackProfilesVersion &&
-        ["attack", "throwWeapon", "feint"].includes(a.kind)
-      )
-        setConfirmation(a);
-      else void take(a);
-    }
+    if (a) void take(a);
   }
   const acting = p.frame?.actor as string | undefined;
   const resultReady = !!e.finalizedAt && cursor === null && !p.frame;
@@ -295,21 +302,10 @@ function CombatSession({
     : cursor;
   return (
     <>
-      {confirmation && (
-        <CombatActionConfirmation
-          state={d}
-          action={confirmation}
-          name={name}
-          blocked={s.busy || !!s.pending}
-          onClose={() => setConfirmation(null)}
-          onConfirm={() => void take(confirmation)}
-        />
-      )}
       <header className="pt-battle-header">
         <div>
           <p className="pt-eyebrow">The Night Land RPG</p>
           <h1>{title}</h1>
-          <p>Ronda {d.round}</p>
         </div>
         <a href="/playtest">Guardar y volver a Home</a>
         {!e.finalizedAt && (
@@ -412,6 +408,10 @@ function CombatSession({
           </section>
         </CombatDialog>
       )}
+      <details className="pt-initiative">
+        <summary>Resultado de iniciativa</summary>
+        <Initiative state={combat.initial} name={name} />
+      </details>
       <TurnTracker
         state={d}
         name={name}
@@ -420,10 +420,6 @@ function CombatSession({
         }
         phase={p.frame ? p.latestEvent!.phase : d.phase}
       />
-      <details className="pt-initiative">
-        <summary>Resultado de iniciativa</summary>
-        <Initiative state={combat.initial} name={name} />
-      </details>
       <CombatLayout
         commandDock
         basic

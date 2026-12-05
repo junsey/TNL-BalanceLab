@@ -60,7 +60,6 @@ import {
 } from "./combat-view";
 import { CombatLog } from "./combat-log";
 import { combatActionName } from "../lib/combat-action-label";
-import { CombatActionConfirmation } from "./combat-action-confirmation";
 import { CombatLayout } from "./combat-layout";
 import { CombatExchange, CombatInitiative } from "./combat-presentation";
 import { useCombatPresentation } from "./use-combat-presentation";
@@ -296,7 +295,6 @@ export function Coliseum({
   const [attackProfile, setAttackProfile] = useState<
     "contained" | "precise" | "special" | undefined
   >();
-  const [confirmation, setConfirmation] = useState<Action | null>(null);
   const [zone, setZone] = useState<string | null>(null);
   const [preview, setPreview] = useState<ColiseumWave | null>(null);
   const [calibration, setCalibration] = useState<{
@@ -436,7 +434,6 @@ export function Coliseum({
       setCategory(null);
       setWeaponId(undefined);
       setAttackProfile(undefined);
-      setConfirmation(null);
       setZone(null);
     } catch (e) {
       setError(String(e));
@@ -769,14 +766,7 @@ export function Coliseum({
   const targetIds = options.flatMap((a) => ("target" in a ? [a.target] : []));
   function target(id: string) {
     const a = options.find((a) => "target" in a && a.target === id);
-    if (a) {
-      if (
-        state?.setup.rules.attackProfilesVersion &&
-        ["attack", "throwWeapon", "feint"].includes(a.kind)
-      )
-        setConfirmation(a);
-      else act(a);
-    }
+    if (a) act(a);
   }
   function actionName(a: Action): string {
     if (a.kind === "attack") {
@@ -1817,15 +1807,6 @@ export function Coliseum({
                   presentation.advance();
                 }}
               />
-              {confirmation && (
-                <CombatActionConfirmation
-                  state={state}
-                  action={confirmation}
-                  name={name}
-                  onClose={() => setConfirmation(null)}
-                  onConfirm={() => act(confirmation)}
-                />
-              )}
               {sheetActor &&
                 state.actors.some((a) => a.fighter.id === sheetActor) && (
                   <CombatDialog

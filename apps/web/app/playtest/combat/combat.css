@@ -3,54 +3,14 @@
 }
 .pt-combat {
   min-width: 0;
-  padding-bottom: min(390px, 46dvh);
+  padding-bottom: 165px;
 }
-.pt-command-footer {
-  position: fixed;
-  bottom: 8px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(1500px, calc(100vw - 24px));
-  z-index: 25;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  box-shadow: 0 -8px 32px #0008;
+html:has(.pt-combat) {
+  scroll-padding-block: 80px 180px;
 }
-.pt-combat .pt-command-footer .dock-commands > .command-pane {
-  height: min(320px, 39dvh);
-  max-height: min(320px, 39dvh);
-  border-radius: 0 0 8px 8px;
-  border: 0;
-  padding: 12px;
-}
-.pt-combat .pt-command-footer .command-shortcuts {
-  gap: 10px;
-  padding: 8px 0 0;
-}
-.pt-combat .pt-command-footer .command-shortcuts button {
-  min-height: 44px;
-  font-size: 0.85rem;
-  padding: 8px 4px;
-}
-.pt-combat .pt-command-footer .command-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 8px;
-}
-.pt-combat .pt-command-footer .command-group:not(:has(button)) {
-  display: none;
-}
-.pt-combat .pt-command-footer .command-list button {
-  padding: 12px;
-  font-size: 0.9rem;
-}
-.pt-combat
-  .pt-command-footer
-  .command-content:has(.command-list):has(.command-detail:not(:empty)) {
-  display: grid;
-  grid-template-columns: minmax(220px, 1fr) minmax(0, 2fr);
-  gap: 16px;
+.pt-combat .enemy-panel button,
+.pt-combat .hex-targets button {
+  scroll-margin-block: 80px 180px;
 }
 .combat-dialog.pt-result-dialog {
   width: min(640px, calc(100vw - 32px));
@@ -64,16 +24,6 @@
   margin: 0;
   border: 0;
   padding: 0;
-}
-@media (max-width: 600px) {
-  .pt-combat .pt-command-footer .command-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .pt-combat
-    .pt-command-footer
-    .command-content:has(.command-list):has(.command-detail:not(:empty)) {
-    display: block;
-  }
 }
 .pt-battle-header {
   display: flex;
@@ -92,50 +42,97 @@
   margin: 0;
 }
 .pt-tracker {
+  width: fit-content;
+  max-width: 100%;
+  margin-left: auto;
+  position: sticky;
+  top: 8px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #101d27f5;
   border: 1px solid var(--line);
   border-radius: 8px;
-  padding: 12px;
+  padding: 6px 10px;
   margin-bottom: 12px;
+  min-width: 0;
+  box-shadow: 0 3px 12px #0003;
 }
-.pt-tracker h2,
-.pt-tracker p {
-  margin: 0 0 6px;
+.pt-round {
+  flex: none;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--cyan);
 }
 .pt-tracker ol {
   display: flex;
-  gap: 12px;
+  gap: 6px;
+  min-width: 0;
   overflow-x: auto;
   list-style: none;
   padding: 0;
   margin: 0;
 }
-.pt-tracker li {
-  flex: 1;
-  min-width: 180px;
-  border-top: 3px solid transparent;
-  padding: 6px;
-}
-.pt-tracker li[data-current="true"] {
-  border-top-color: var(--cyan);
-}
-.pt-tracker li > div {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 6px;
-}
 .pt-turn-token {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 155px;
+  min-height: 42px;
   border: 1px solid var(--line);
-  padding: 6px 10px;
+  padding: 4px 8px;
   border-radius: 5px;
-  font-size: 0.8rem;
+  font-size: 0.72rem;
+  transition:
+    opacity 180ms,
+    background 180ms;
+}
+.pt-turn-token > span:last-child {
+  min-width: 0;
+}
+.pt-turn-token strong {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pt-turn-token .pixel-sprite {
+  width: 24px;
+  height: 28px;
+  flex: none;
 }
 .pt-turn-token small {
   display: block;
+  color: var(--cyan);
+}
+.pt-turn-token[data-completed="true"] {
+  opacity: 0.5;
 }
 .pt-turn-token[data-current="true"] {
-  border-color: #e5c16b;
-  background: #332c1d;
+  border-color: var(--cyan);
+  background: #1a3b41;
+  opacity: 1;
+  animation: pt-turn-arrives 180ms ease-out;
+}
+@keyframes pt-turn-arrives {
+  from {
+    transform: translateY(3px);
+    opacity: 0.5;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pt-turn-token {
+    transition: none;
+  }
+  .pt-turn-token[data-current="true"] {
+    animation: none;
+  }
 }
 .pt-initiative {
   margin-bottom: 12px;
@@ -163,12 +160,11 @@
   margin-top: auto;
   flex: none;
 }
-.pt-combat .dock-commands > .command-pane {
-  position: static;
-  width: 100%;
-  max-height: none;
-  height: 350px;
-  border-width: 1px 0 0;
+.pt-combat .party-bar .dock-commands > .command-pane {
+  position: absolute;
+  width: min(320px, calc(100vw - 24px));
+  height: auto;
+  max-height: min(420px, 55dvh);
 }
 .pt-combat .command-shortcuts {
   gap: 3px;
@@ -176,8 +172,9 @@
 }
 .pt-combat .command-shortcuts button {
   min-width: 0;
-  font-size: 0.64rem;
+  font-size: 0.75rem;
   padding: 5px 2px;
+  min-height: 44px;
 }
 .pt-combat .dock-commands > summary {
   font-size: 0.85rem;
@@ -301,6 +298,9 @@
   }
 }
 @media (max-width: 767px) {
+  .pt-combat {
+    padding-bottom: 230px;
+  }
   .playtest-shell:has(.pt-combat) {
     padding-left: 12px;
     padding-right: 12px;

@@ -25,11 +25,13 @@ import {
 } from "../packages/engine/src/automation.ts";
 
 const origin = process.env.TNL_UI_URL ?? "http://127.0.0.1:3000",
-  folder = process.argv.includes("--rewards")
-    ? "reports/playtest-fixes/rewards/ui"
-    : process.argv.includes("--corrections")
-      ? "reports/playtest-fixes/combat-corrections"
-      : "reports/playtest-v2/combat-ui",
+  folder = process.argv.includes("--compact-dock")
+    ? "reports/combat-compact-dock"
+    : process.argv.includes("--rewards")
+      ? "reports/playtest-fixes/rewards/ui"
+      : process.argv.includes("--corrections")
+        ? "reports/playtest-fixes/combat-corrections"
+        : "reports/playtest-v2/combat-ui",
   now = "2026-11-30T17:00:00.000Z";
 mkdirSync(folder, { recursive: true });
 const browser = await chromium.launch({ channel: "chrome", headless: true }),
@@ -137,12 +139,17 @@ try {
       p.getByRole("button", { name: "Movimiento", exact: true }),
     ).toBeVisible();
     await capture(p, "opening", width);
-    const footer = p.locator(".pt-command-footer");
+    const footer = p.getByRole("complementary", {
+      name: "Barra del grupo",
+      exact: true,
+    });
     await expect(footer).toBeVisible();
-    const dock = await footer.boundingBox();
+    await expect(footer.locator(".party-slot")).toHaveCount(1);
+    await expect(footer.locator(".party-vacant")).toHaveCount(3);
+    const dock = await footer.locator(".command-pane").boundingBox();
     assert.ok(
-      dock && dock.width >= width - 80,
-      "Commands use the full footer width",
+      dock && dock.width <= 322 && dock.height <= 960 * 0.55,
+      "Command popup stays compact above the party bar",
     );
     const shortcuts = await footer
       .locator(".command-shortcuts button")
@@ -171,10 +178,12 @@ try {
       .locator(".combat-layout")
       .screenshot({ path: `${folder}/layout-${width}.png` });
     const rects = await p.locator(".combat-layout").evaluate((el) =>
-      Array.from(el.children).map((c) => {
-        const r = c.getBoundingClientRect();
-        return { x: r.x, width: r.width, y: r.y };
-      }),
+      Array.from(el.children)
+        .filter((c) => !c.matches(".party-bar"))
+        .map((c) => {
+          const r = c.getBoundingClientRect();
+          return { x: r.x, width: r.width, y: r.y };
+        }),
     );
     if (width >= 1100) {
       assert.ok(
@@ -186,10 +195,13 @@ try {
       .locator(".enemy-panel button")
       .filter({ hasText: /^Ver E1/ })
       .first();
+    await footer.locator(".dock-commands > summary").click();
+    await first.evaluate((el) => el.scrollIntoView({ block: "center" }));
     await first.click();
     await expect(
       p.locator('.hex-targets button[aria-pressed="true"]'),
     ).toHaveCount(1);
+    await footer.locator(".dock-commands > summary").click();
     await p.getByRole("button", { name: "Movimiento", exact: true }).click();
     await p.getByRole("button", { name: /Mover/ }).click();
     const move = getLegalActions(

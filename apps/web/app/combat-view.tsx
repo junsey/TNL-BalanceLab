@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AttackProfileOptions } from "./attack-profile-options";
+import { enemySprites, pixelPalette as palette } from "../lib/enemy-sprites";
 import type { AttackProfileId } from "../../../packages/engine/src/index.ts";
 import { weaponControlLabels } from "../lib/combat-action-label";
 export { weaponControlLabels } from "../lib/combat-action-label";
@@ -107,25 +108,25 @@ const sprites = {
     ".iiii.....iiii....",
   ],
 } as const;
-const palette: Record<string, string> = {
-  k: "#263140",
-  m: "#729398",
-  b: "#654953",
-  i: "#101622",
-  t: "#a7e8d4",
-  s: "#d7d7b6",
-  h: "#5b7791",
-  g: "#30616e",
-  v: "#e2c990",
-  r: "#a45157",
-  y: "#ffdc90",
-};
-export function PixelSprite({ player }: { player: boolean }) {
-  const pattern = sprites[player ? "player" : "enemy"];
+export function PixelSprite({
+  player,
+  fighter,
+}: {
+  player: boolean;
+  fighter?: Pick<Fighter, "profileId">;
+}) {
+  const variant = player
+    ? "player"
+    : fighter?.profileId && enemySprites[fighter.profileId]
+      ? fighter.profileId
+      : "enemy";
+  const pattern =
+    enemySprites[variant] ?? sprites[variant === "player" ? "player" : "enemy"];
   const columns = Math.max(...pattern.map((row) => row.length));
   return (
     <span
       className="pixel-sprite"
+      data-sprite={variant}
       aria-hidden="true"
       style={{ gridTemplateColumns: "repeat(" + columns + ",1fr)" }}
     >
@@ -290,6 +291,7 @@ export function TacticalBoard({
                             className={fighter.health <= 0 ? "down" : ""}
                           >
                             <PixelSprite
+                              fighter={fighter}
                               player={isPlayerTeam(state.setup, fighter.id)}
                             />
                             {prepared && "weaponId" in prepared && (
@@ -374,6 +376,7 @@ export function TacticalBoard({
                             }}
                           >
                             <PixelSprite
+                              fighter={fighter}
                               player={isPlayerTeam(state.setup, fighter.id)}
                             />
                           </button>
@@ -507,7 +510,7 @@ export function EnemyPanel({
                 }
               >
                 <div className="combat-identity">
-                  <PixelSprite player={false} />
+                  <PixelSprite player={false} fighter={fighter} />
                   <div>
                     <h3>{name(fighter.id)}</h3>
                     <p>
@@ -764,7 +767,7 @@ export function CommandMenu({
         },
       ]
     : [
-        { label: "Ataque", ids: ["attack", "equipHands", "weaponControl"] },
+        { label: "Ataque", ids: ["attack", "weaponControl", "equipHands"] },
         { label: "Movimiento", ids: ["move", "run", "standUp", "flee"] },
         {
           label: "Habilidades y maniobras",
@@ -836,9 +839,26 @@ export function CommandMenu({
         : "Acción no disponible en este turno")
     );
   };
+  const choosingTarget =
+    (activeCategory === "attack" &&
+      (!state.setup.rules.attackProfilesVersion || !!attackProfile)) ||
+    activeCategory === "throwWeapon" ||
+    activeCategory === "feint";
+  const choosingZone = activeCategory === "move" || activeCategory === "run";
   return (
-    <details className="dock-commands" open key={heading}>
-      <summary>{heading}</summary>
+    <details
+      className="dock-commands"
+      open={!choosingTarget && !choosingZone}
+      key={heading}
+    >
+      <summary>
+        {heading}
+        {choosingTarget
+          ? " · Elegí objetivo"
+          : choosingZone
+            ? " · Elegí destino"
+            : ""}
+      </summary>
       <section className="pane command-pane">
         {manual && !state.outcome && (
           <div className="command-body">
@@ -875,6 +895,12 @@ export function CommandMenu({
                       {(reaction || groupIndex === index) &&
                         commands
                           .filter((item) => group.ids.includes(item.id))
+                          .sort((a, b) =>
+                            group.label === "Ataque"
+                              ? group.ids.indexOf(a.id) -
+                                group.ids.indexOf(b.id)
+                              : 0,
+                          )
                           .map((item) => {
                             const matching = legal.filter(
                               (action) => action.kind === item.id,
@@ -944,6 +970,78 @@ export function CommandMenu({
                                     : []),
                                 ],
                               );
+                              if (state.setup.rules.attackProfilesVersion) {
+                                return (
+                                  <div
+                                    key="flat-attacks"
+                                    className="flat-weapon-attacks"
+                                  >
+                                    {weapons
+                                      .filter(
+                                        (w) =>
+                                          !usesDaggerPair(fighter) ||
+                                          (w.cost === "minor"
+                                            ? handLoadout(fighter).left ===
+                                              "weapon"
+                                              ? !w.id
+                                              : !!w.id
+                                            : handLoadout(fighter).right ===
+                                                "weapon"
+                                              ? !w.id
+                                              : !!w.id),
+                                      )
+                                      .flatMap(({ model, id, cost }) => {
+                                        const modes =
+                                          !id && fighter.energy?.fallback
+                                            ? [
+                                                fighter.energy.fallback,
+                                                fighter.weapon.model,
+                                              ]
+                                            : [model];
+                                        return modes.map((mode) => (
+                                          <AttackProfileOptions
+                                            key={
+                                              mode.id +
+                                              ":" +
+                                              (id ?? "primary") +
+                                              ":" +
+                                              (cost ?? "major")
+                                            }
+                                            compact
+                                            state={state}
+                                            actor={active}
+                                            weaponId={id}
+                                            cost={cost}
+                                            modelOverride={mode}
+                                            selected={
+                                              attackWeaponId === id &&
+                                              attackActionCost === cost
+                                                ? attackProfile
+                                                : undefined
+                                            }
+                                            legal={legal}
+                                            inactiveReason={
+                                              mode.id === model.id
+                                                ? undefined
+                                                : mode.attackProfiles?.mode ===
+                                                    "powered"
+                                                  ? "Requiere encender el Diskos (◇ Menor)"
+                                                  : "Requiere apagar el Diskos (◇ Menor)"
+                                            }
+                                            onSelect={(profile) =>
+                                              onCategory(
+                                                "attack",
+                                                id,
+                                                cost,
+                                                profile,
+                                              )
+                                            }
+                                          />
+                                        ));
+                                      })}
+                                  </div>
+                                );
+                              }
                               const resistance =
                                 state.setup.rules.resistance?.[fighter.id];
                               return weapons
@@ -1370,24 +1468,6 @@ export function CommandMenu({
                       Cancelar
                     </button>
                   </fieldset>
-                ) : activeCategory === "attack" &&
-                  state.setup.rules.attackProfilesVersion ? (
-                  <AttackProfileOptions
-                    state={state}
-                    actor={active}
-                    weaponId={attackWeaponId}
-                    cost={attackActionCost}
-                    selected={attackProfile}
-                    legal={legal}
-                    onSelect={(profile) =>
-                      onCategory(
-                        "attack",
-                        attackWeaponId,
-                        attackActionCost,
-                        profile,
-                      )
-                    }
-                  />
                 ) : activeCategory === "attack" ||
                   activeCategory === "feint" ||
                   activeCategory === "throwWeapon" ? (
@@ -1642,7 +1722,10 @@ export function InitiativeSequence({
   }, [finished, last, step]);
   const portrait = (id: string) => (
     <>
-      <PixelSprite player={isPlayerTeam(state.setup, id)} />
+      <PixelSprite
+        player={isPlayerTeam(state.setup, id)}
+        fighter={state.actors.find((a) => a.fighter.id === id)?.fighter}
+      />
       <strong>
         {name(id)}
         {isPlayerTeam(state.setup, id) ? " (tu grupo)" : ""}

@@ -93,7 +93,7 @@ try {
     ).toBeVisible();
     await expect(
       page.getByRole("button", { name: /Atacar con Diskos apagado/ }),
-    ).toHaveCount(0);
+    ).toBeDisabled();
     const legal = getLegalActions(
       restoreTacticalEncounter(encounter.state),
       profile.activeCharacterId!,

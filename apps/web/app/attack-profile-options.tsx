@@ -5,6 +5,7 @@ import {
   usesDaggerPair,
   type TacticalState,
   type AttackProfileId,
+  type Fighter,
 } from "../../../packages/engine/src/index.ts";
 import type { CombatAction } from "./combat-view";
 export function AttackProfileOptions({
@@ -16,6 +17,9 @@ export function AttackProfileOptions({
   legal,
   onSelect,
   kind = "attack",
+  compact = false,
+  modelOverride,
+  inactiveReason,
 }: {
   state: TacticalState;
   actor: string;
@@ -25,21 +29,39 @@ export function AttackProfileOptions({
   legal: CombatAction[];
   onSelect: (profile: AttackProfileId) => void;
   kind?: "attack" | "prepareReactive";
+  compact?: boolean;
+  modelOverride?: Fighter["weapon"]["model"];
+  inactiveReason?: string;
 }) {
   const current = state.actors.find((a) => a.fighter.id === actor)!;
-  const model = equippedAttacks(current.fighter).find(
-    (w) => w.weaponId === weaponId,
-  )?.item.model;
+  const model =
+    modelOverride ??
+    equippedAttacks(current.fighter).find((w) => w.weaponId === weaponId)?.item
+      .model;
   if (!model?.attackProfiles)
     return <p>Este modelo no tiene perfiles aprobados.</p>;
   const pair = kind === "attack" && usesDaggerPair(current.fighter);
   return (
-    <section className="attack-profile-options" aria-label="Perfil de ataque">
-      <p>
-        {model.label} · Capacidad {attackSkill(current.fighter, model).capacity}
-        %
-      </p>
-      {current.fighter.energy && (
+    <section
+      className={
+        "attack-profile-options" + (compact ? " flat-attack-options" : "")
+      }
+      aria-label={
+        compact
+          ? "Ataques con " +
+            model.label +
+            (cost === "minor" ? " · Menor" : " · Mayor") +
+            (weaponId ? " · Arma secundaria" : " · Arma principal")
+          : "Perfil de ataque"
+      }
+    >
+      {!compact && (
+        <p>
+          {model.label} · Capacidad{" "}
+          {attackSkill(current.fighter, model).capacity}%
+        </p>
+      )}
+      {!compact && current.fighter.energy && (
         <p>
           Modo{" "}
           {current.fighter.energy.mode === "powered" ? "encendido" : "apagado"}{" "}
@@ -48,26 +70,29 @@ export function AttackProfileOptions({
         </p>
       )}
       {model.attackProfiles.profiles.map((profile) => {
-        const available = legal.some(
-          (a) =>
-            a.kind === kind &&
-            a.weaponId === weaponId &&
-            (a.kind !== "attack" || a.actionCost === cost) &&
-            a.profile === profile.id,
-        );
+        const available =
+          !inactiveReason &&
+          legal.some(
+            (a) =>
+              a.kind === kind &&
+              a.weaponId === weaponId &&
+              (a.kind !== "attack" || a.actionCost === cost) &&
+              a.profile === profile.id,
+          );
         const reason = available
           ? null
-          : current.fighter.weapon.remaining === 0
-            ? "Arma inutilizada"
-            : !(cost === "minor" ? current.minor : current.major)
-              ? "Acción utilizada"
-              : current.fighter.vigor < profile.vigorCost
-                ? "Vigor insuficiente"
-                : profile.energyCost > 0 &&
-                    (current.fighter.energy?.remaining ?? 0) <
-                      profile.energyCost
-                  ? "Energía insuficiente"
-                  : "Sin objetivo visible y válido Cerca, o manos incompatibles";
+          : (inactiveReason ??
+            (current.fighter.weapon.remaining === 0
+              ? "Arma inutilizada"
+              : !(cost === "minor" ? current.minor : current.major)
+                ? "Acción utilizada"
+                : current.fighter.vigor < profile.vigorCost
+                  ? "Vigor insuficiente"
+                  : profile.energyCost > 0 &&
+                      (current.fighter.energy?.remaining ?? 0) <
+                        profile.energyCost
+                    ? "Energía insuficiente"
+                    : "Sin objetivo visible y válido Cerca, o manos incompatibles"));
         return (
           <div className="attack-profile-card" key={profile.id}>
             <button
@@ -77,9 +102,21 @@ export function AttackProfileOptions({
               onClick={() => onSelect(profile.id)}
             >
               <strong>
-                {cost === "minor" ? "◇" : "◆"} {profile.label}
+                {cost === "minor" ? "◇" : "◆"}{" "}
+                {compact
+                  ? profile.id === "contained"
+                    ? "Ataque contenido · " +
+                      (pair ? "Dos dagas" : model.label.replace(" apagado", ""))
+                    : "Atacar con " + (pair ? "dos dagas" : model.label)
+                  : profile.label}
               </strong>
               <span>
+                {compact && (
+                  <>
+                    Habilidad {attackSkill(current.fighter, model).capacity}%
+                    ·{" "}
+                  </>
+                )}
                 {profile.vigorCost} Vigor
                 {profile.energyCost > 0
                   ? ` · ${profile.energyCost} Energía`
@@ -104,7 +141,7 @@ export function AttackProfileOptions({
           </div>
         );
       })}
-      {selected && kind === "attack" && (
+      {!compact && selected && kind === "attack" && (
         <p role="status">
           Perfil elegido:{" "}
           {model.attackProfiles.profiles.find((p) => p.id === selected)?.label}.

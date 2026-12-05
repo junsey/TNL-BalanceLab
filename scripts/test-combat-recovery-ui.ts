@@ -48,7 +48,9 @@ function fixture(kind: "profiles" | "feint") {
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 const checks = [];
 try {
-  for (const width of [1440, 1280, 900, 390])
+  for (const width of process.env.TNL_UI_WIDTHS?.split(",").map(Number) ?? [
+    1440, 1280, 900, 390,
+  ])
     for (const kind of ["profiles", "feint"] as const) {
       const session = fixture(kind);
       const context = await browser.newContext({
@@ -74,14 +76,13 @@ try {
       await expect(page.locator(".combat-layout")).toBeVisible();
       if (kind === "profiles") {
         await page.getByRole("button", { name: "Ataque", exact: true }).click();
-        await page
-          .getByRole("button", { name: /Atacar con Diskos apagado/ })
-          .click();
-        const options = page.getByRole("region", { name: "Perfil de ataque" });
+        const options = page.getByRole("region", {
+          name: /^Ataques con Diskos apagado/,
+        });
         await expect(
-          options.getByRole("button", { name: /Preciso/ }),
+          options.getByRole("button", { name: /Atacar con Diskos apagado/ }),
         ).toBeDisabled();
-        await options.getByRole("button", { name: /Contenido/ }).click();
+        await options.getByRole("button", { name: /Ataque contenido/ }).click();
         await page
           .locator(".enemy-panel")
           .getByRole("button", { name: "Elegir objetivo", exact: true })
@@ -90,12 +91,8 @@ try {
           name: "Confirmar ataque",
           exact: true,
         });
-        await expect(confirmation).toBeVisible();
-        await page.screenshot({ path: `${folder}/advanced-zero-${width}.png` });
-        await confirmation
-          .getByRole("button", { name: "Confirmar ataque", exact: true })
-          .click();
         await expect(confirmation).toHaveCount(0);
+        await page.screenshot({ path: `${folder}/advanced-zero-${width}.png` });
         const exchange = page.getByRole("dialog", {
           name: "Resolución del enfrentamiento",
           exact: true,
@@ -161,6 +158,24 @@ try {
       }
       const axe = await new AxeBuilder({ page }).include("main").analyze();
       assert.deepEqual(axe.violations, [], JSON.stringify(axe.violations));
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth > innerWidth + 1,
+      );
+      if (overflow)
+        console.log({
+          width,
+          kind,
+          elements: await page.evaluate(() =>
+            Array.from(document.querySelectorAll("main *"))
+              .filter((e) => e.getBoundingClientRect().right > innerWidth + 1)
+              .slice(0, 12)
+              .map((e) => ({
+                tag: e.tagName,
+                cls: e.className,
+                right: e.getBoundingClientRect().right,
+              })),
+          ),
+        });
       assert.equal(
         await page.evaluate(
           () => document.documentElement.scrollWidth > innerWidth + 1,

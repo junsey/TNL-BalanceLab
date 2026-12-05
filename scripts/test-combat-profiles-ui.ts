@@ -99,17 +99,22 @@ try {
         ).toBeVisible();
         await page.getByRole("button", { name: "Ataque", exact: true }).click();
       }
-      await page
-        .getByRole("button", { name: /Atacar con/ })
-        .first()
-        .click();
-      const profiles = page.getByRole("region", { name: "Perfil de ataque" });
+      const profiles = page
+        .getByRole("region", {
+          name: new RegExp(
+            "Ataques con " +
+              (config.weapon === "daga" ? "Daga" : "Diskos encendido"),
+          ),
+        })
+        .first();
       await expect(profiles).toBeVisible();
       const selected =
-        config.weapon === "daga" ? "Contenido" : "Especial encendido";
+        config.weapon === "daga"
+          ? "Ataque contenido"
+          : "Atacar con Diskos encendido";
       if (config.weapon === "daga") {
         await expect(
-          profiles.getByRole("button", { name: /Preciso/ }),
+          profiles.getByRole("button", { name: /Atacar con Daga/ }),
         ).toBeDisabled();
         await expect(profiles).toContainText("Vigor insuficiente");
         await expect(profiles).toContainText(
@@ -117,6 +122,9 @@ try {
         );
       }
       const count = posts;
+      await page.screenshot({
+        path: `${folder}/${config.weapon}-options-${width}.png`,
+      });
       const choice = profiles.getByRole("button", {
         name: new RegExp(selected),
       });
@@ -133,15 +141,7 @@ try {
         name: "Confirmar ataque",
         exact: true,
       });
-      await expect(dialog).toBeVisible();
-      await expect(dialog).toContainText(selected);
-      assert.equal(posts, count, "Selecting target waits for confirmation");
-      await page.screenshot({
-        path: `${folder}/${config.weapon}-confirm-${width}.png`,
-      });
-      await dialog
-        .getByRole("button", { name: "Confirmar ataque", exact: true })
-        .click();
+      await expect(dialog).toHaveCount(0);
       await expect.poll(() => posts).toBe(count + 1);
       const beforeReload = posts;
       await page.reload();
@@ -188,7 +188,7 @@ try {
   }
   writeFileSync(`${folder}/checks.json`, JSON.stringify(checks, null, 2));
   console.log(
-    "Profile UI:0Vigor, exact confirmation, Diskos mode/Energy, reload and accessibility OK",
+    "Attack UI: flat variants, zero Vigor, immediate target attack, Diskos mode/Energy, reload and accessibility OK",
     checks,
   );
 } finally {

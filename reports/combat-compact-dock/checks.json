@@ -1,0 +1,173 @@
+{
+  "checks": [
+    {
+      "width": 1440,
+      "posts": 2,
+      "outcome": "won_encounter",
+      "events": 70,
+      "reward": {
+        "version": "playtest-rewards-v1",
+        "rngVersion": "mulberry32-utf8-v1",
+        "status": "awarded",
+        "reason": null,
+        "tableId": "coliseum-3",
+        "row": 5,
+        "goldTokens": 30,
+        "crystals": {
+          "small": 0,
+          "medium": 1,
+          "large": 0
+        },
+        "encounterId": "454eb523-79bd-422d-8fd7-9e1d71a05795",
+        "characterId": "e501c57c-e326-44e8-aaa2-59158aaa16d2",
+        "eventSequence": 70,
+        "victoryEventHash": "aa496e06c52366c13ed4ca7f30de4d947df9d302566c1e1e0fa5a3221a8cebea"
+      },
+      "axe": 0,
+      "columns": [
+        {
+          "x": 24,
+          "width": 220,
+          "y": 80
+        },
+        {
+          "x": 258,
+          "width": 924,
+          "y": 80
+        },
+        {
+          "x": 1196,
+          "width": 220,
+          "y": 80
+        }
+      ]
+    },
+    {
+      "width": 1280,
+      "posts": 2,
+      "outcome": "won_encounter",
+      "events": 70,
+      "reward": {
+        "version": "playtest-rewards-v1",
+        "rngVersion": "mulberry32-utf8-v1",
+        "status": "awarded",
+        "reason": null,
+        "tableId": "coliseum-3",
+        "row": 6,
+        "goldTokens": 35,
+        "crystals": {
+          "small": 0,
+          "medium": 0,
+          "large": 0
+        },
+        "encounterId": "fee96e23-0c50-4ca3-976b-a3e9e4a84da9",
+        "characterId": "88e457bd-da99-4bc8-9692-61b1a01fede5",
+        "eventSequence": 70,
+        "victoryEventHash": "d509f24528c7a5702affde458d41aded02d4c84e67ff6179ecd35d2571549986"
+      },
+      "axe": 0,
+      "columns": [
+        {
+          "x": 24,
+          "width": 220,
+          "y": 80
+        },
+        {
+          "x": 258,
+          "width": 764,
+          "y": 80
+        },
+        {
+          "x": 1036,
+          "width": 220,
+          "y": 80
+        }
+      ]
+    },
+    {
+      "width": 900,
+      "posts": 2,
+      "outcome": "won_encounter",
+      "events": 70,
+      "reward": {
+        "version": "playtest-rewards-v1",
+        "rngVersion": "mulberry32-utf8-v1",
+        "status": "awarded",
+        "reason": null,
+        "tableId": "coliseum-3",
+        "row": 6,
+        "goldTokens": 35,
+        "crystals": {
+          "small": 0,
+          "medium": 0,
+          "large": 0
+        },
+        "encounterId": "fdadbb4e-694b-4098-b39b-4d267710e088",
+        "characterId": "8bd18195-5f01-4ff8-9285-851a6d847005",
+        "eventSequence": 70,
+        "victoryEventHash": "57274353a961e4977ff81b65a64d4651bff48f2d803c7f5141a6e73044517a34"
+      },
+      "axe": 0,
+      "columns": [
+        {
+          "x": 24,
+          "width": 220,
+          "y": 80
+        },
+        {
+          "x": 258,
+          "width": 618,
+          "y": 80
+        },
+        {
+          "x": 24,
+          "width": 852,
+          "y": 808
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "posts": 2,
+      "outcome": "won_encounter",
+      "events": 70,
+      "reward": {
+        "version": "playtest-rewards-v1",
+        "rngVersion": "mulberry32-utf8-v1",
+        "status": "awarded",
+        "reason": null,
+        "tableId": "coliseum-3",
+        "row": 4,
+        "goldTokens": 18,
+        "crystals": {
+          "small": 0,
+          "medium": 2,
+          "large": 0
+        },
+        "encounterId": "6122652d-3d32-42ee-bb8b-7da111b27af4",
+        "characterId": "4912e41d-fbc2-4f32-a98a-aae50744bfb0",
+        "eventSequence": 70,
+        "victoryEventHash": "4d7770efc9252b1be1850efd444ecd4b512af2dd4338d951e4558ec3cae4ac15"
+      },
+      "axe": 0,
+      "columns": [
+        {
+          "x": 0,
+          "width": 0,
+          "y": 0
+        },
+        {
+          "x": 12,
+          "width": 366,
+          "y": 371.390625
+        },
+        {
+          "x": 12,
+          "width": 366,
+          "y": 997.390625
+        }
+      ]
+    }
+  ],
+  "errors": []
+}

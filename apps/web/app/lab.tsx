@@ -37,7 +37,6 @@ import {
 import { Library } from "./library";
 import { CharacterSheet, CombatDialog, type Command } from "./combat-view";
 import { CombatLog } from "./combat-log";
-import { CombatActionConfirmation } from "./combat-action-confirmation";
 import { CombatLayout } from "./combat-layout";
 import { useCombatPresentation } from "./use-combat-presentation";
 import { CombatExchange, CombatInitiative } from "./combat-presentation";
@@ -222,7 +221,6 @@ export function Lab({
   const [attackWeaponId, setAttackWeaponId] = useState<string | undefined>();
   const [attackProfile, setAttackProfile] =
     useState<import("../../../packages/engine/src/index.ts").AttackProfileId>();
-  const [confirmation, setConfirmation] = useState<Action | null>(null);
   const [pickupSlot, setPickupSlot] = useState<"weapon" | "reserve" | null>(
     null,
   );
@@ -498,7 +496,6 @@ export function Lab({
     setPickupSlot(null);
     setAttackWeaponId(undefined);
     setAttackProfile(undefined);
-    setConfirmation(null);
   }
   function save() {
     try {
@@ -823,14 +820,7 @@ export function Lab({
           item.kind === "throwWeapon") &&
         item.target === id,
     );
-    if (action) {
-      if (
-        displayed.setup.rules.attackProfilesVersion &&
-        ["attack", "throwWeapon", "feint"].includes(action.kind)
-      )
-        setConfirmation(action);
-      else take(action);
-    }
+    if (action) take(action);
   }
   const sheet = displayed.actors.find(
     (actor) => actor.fighter.id === sheetActor,
@@ -850,15 +840,6 @@ export function Lab({
           : "")
       }
     >
-      {confirmation && (
-        <CombatActionConfirmation
-          state={displayed}
-          action={confirmation}
-          name={name}
-          onClose={() => setConfirmation(null)}
-          onConfirm={() => take(confirmation)}
-        />
-      )}
       <header className="mast">
         {homeHref && (
           <a

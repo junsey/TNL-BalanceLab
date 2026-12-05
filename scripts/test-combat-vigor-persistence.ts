@@ -169,23 +169,17 @@ export async function testCombatVigorPersistence(ctx: {
       );
       await page.goto(ctx.origin + "/playtest/combat/" + e.id);
       await page.getByRole("button", { name: "Ataque", exact: true }).click();
-      await page
-        .getByRole("button", { name: /Atacar con/ })
-        .first()
-        .click();
-      const profiles = page.getByRole("region", { name: "Perfil de ataque" });
+      const profiles = page
+        .getByRole("region", {
+          name: new RegExp(
+            "Ataques con " +
+              (config.weapon === "daga" ? "Daga" : "Diskos apagado"),
+          ),
+        })
+        .first();
       await expect(
-        profiles.getByRole("button", { name: /Preciso/ }),
+        profiles.getByRole("button", { name: /Atacar con/ }),
       ).toBeDisabled();
-      await profiles.getByRole("button", { name: /Contenido/ }).click();
-      await page
-        .locator(".enemy-panel")
-        .getByRole("button", { name: "Elegir objetivo", exact: true })
-        .click();
-      const dialog = page.getByRole("dialog", {
-        name: "Confirmar ataque",
-        exact: true,
-      });
       const before = await ctx.get(ctx.cookie);
       for (const width of [1440, 1280, 900, 390]) {
         await page.setViewportSize({ width, height: 960 });
@@ -200,7 +194,7 @@ export async function testCombatVigorPersistence(ctx: {
           false,
         );
         await page.screenshot({
-          path: `${folder}/${config.weapon}-zero-confirm-${width}.png`,
+          path: `${folder}/${config.weapon}-zero-options-${width}.png`,
         });
       }
       assert.deepEqual(
@@ -213,10 +207,20 @@ export async function testCombatVigorPersistence(ctx: {
           r.url() === ctx.origin + "/api/playtest" &&
           r.request().method() === "POST",
       );
-      await dialog
-        .getByRole("button", { name: "Confirmar ataque", exact: true })
+      await profiles.getByRole("button", { name: /Ataque contenido/ }).click();
+      assert.deepEqual(
+        await ctx.get(ctx.cookie),
+        before,
+        "Selecting a variant does not spend resources",
+      );
+      await page
+        .locator(".enemy-panel")
+        .getByRole("button", { name: "Elegir objetivo", exact: true })
         .click();
       assert.equal((await response).status(), 200);
+      await expect(
+        page.getByRole("dialog", { name: "Confirmar ataque", exact: true }),
+      ).toHaveCount(0);
       e = await live();
       decodePlaytestCombat(e);
       assert.ok(
@@ -525,7 +529,7 @@ export async function testCombatVigorPersistence(ctx: {
     assert.deepEqual(errors, []);
     writeFileSync(`${folder}/checks.json`, JSON.stringify(checks, null, 2));
     console.log(
-      "Vigor HTTP/SQL/browser: paid attacks, zero-cost attacks, paired daggers, Guard, exact confirmation, reload and idempotence OK",
+      "Vigor HTTP/SQL/browser: paid attacks, zero-cost attacks, paired daggers, Guard, immediate target attack, reload and idempotence OK",
       checks,
     );
   } finally {
