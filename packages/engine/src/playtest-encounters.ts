@@ -15,6 +15,12 @@ import { simulationVersions } from "./versions.ts";
 import { seedRng, rollDie } from "./rng.ts";
 import { stateHash } from "./state.ts";
 import {
+  coliseumAttempt,
+  coliseumWavesVersion,
+  carryWaveFighter,
+  type WavePlan,
+} from "./coliseum-waves.ts";
+import {
   findOwnedCharacter,
   requirePlaytestRest,
   retryPlaytestOperation,
@@ -61,6 +67,11 @@ export const playtestLevel = z.strictObject({
 });
 export type PlaytestLevel = z.infer<typeof playtestLevel>;
 export type PlaytestEncounterProvider = {
+  createWaves?: (
+    character: OwnedPlaytestCharacter,
+    level: number,
+    seed: string,
+  ) => WavePlan[];
   version: string;
   levels: readonly PlaytestLevel[];
   createSetup: (
@@ -107,6 +118,9 @@ export const abandonPlaytestRequest = z.strictObject({
   encounterId: z.uuid(),
   expectedRevision: revision,
   confirmed: z.literal(true),
+});
+export const continueWaveRequest = abandonPlaytestRequest.omit({
+  confirmed: true,
 });
 type Encounter = PlaytestProfile["encounters"][number];
 function json(value: unknown): z.infer<ReturnType<typeof z.json>> {
@@ -165,7 +179,20 @@ export function finalizePlaytestEncounter(
   const state = restoreTacticalEncounter(e.state);
   if (!state.outcome && !abandoned)
     throw new PlaytestConflict("El encuentro todavía está activo");
+  if (
+    !abandoned &&
+    e.waves &&
+    e.waves.current < e.waves.total &&
+    state.outcome === "won_encounter"
+  )
+    throw new PlaytestConflict("El nivel todavía tiene oleadas pendientes");
   const c = findOwnedCharacter(profile, e.characterId);
+  if (e.waves)
+    e.waves.phase = abandoned
+      ? "abandoned"
+      : state.outcome === "won_encounter"
+        ? "completed"
+        : "failed";
   const reward = e.rewardPolicy
     ? encounterReward({
         policy: e.rewardPolicy,
@@ -240,6 +267,22 @@ function saveOutcome(
   now: string,
 ) {
   e.state = json(state);
+  if (
+    e.waves &&
+    state.outcome === "won_encounter" &&
+    e.waves.phase === "combat"
+  ) {
+    e.waves.finished.push({
+      index: e.waves.current,
+      initialSnapshot: structuredClone(e.initialSnapshot),
+      state: json(state),
+      events: structuredClone(e.events),
+    });
+    if (e.waves.current < e.waves.total) {
+      e.waves.phase = "between_waves";
+      return;
+    }
+  }
   if (state.outcome) finalizePlaytestEncounter(profile, e.id, now);
 }
 function operation(
@@ -285,12 +328,13 @@ export function startPlaytestEncounter(
     if (level.status === "pending" || !level.pack.length)
       throw new RangeError("Composición pendiente de diseño");
   }
-  const setup = provider.createSetup(
-    c,
-    request.kind,
-    request.level,
-    context.seed,
-  );
+  const plans =
+    request.kind === "coliseum" && provider.createWaves
+      ? provider.createWaves(c, request.level!, context.seed)
+      : undefined;
+  const setup =
+    plans?.[0]?.setup ??
+    provider.createSetup(c, request.kind, request.level, context.seed);
   if (
     setup.player !== c.id ||
     (setup.playerTeam &&
@@ -301,6 +345,19 @@ export function startPlaytestEncounter(
     );
   const initial = startTacticalEncounter(setup).state;
   const e: Encounter = {
+    ...(plans && {
+      waves: coliseumAttempt.parse({
+        version: coliseumWavesVersion,
+        catalogVersion: provider.version,
+        rootSeed: context.seed,
+        total: request.level! + 2,
+        current: 1,
+        phase: "combat",
+        rewardEligible: !c.completedLevels.includes(request.level!),
+        plans: json(plans),
+        finished: [],
+      }),
+    }),
     rewardPolicy: playtestRewardVersion,
     id: context.id,
     ownerId: profile.id,
@@ -354,12 +411,58 @@ export function actPlaytestEncounter(
   )
     throw new PlaytestConflict("El encuentro cambió; recargalo");
   const state = restoreTacticalEncounter(e.state);
+  if (e.waves && e.waves.phase !== "combat")
+    throw new PlaytestConflict(
+      "Confirmá la siguiente oleada o abandoná el intento",
+    );
   if (request.action.actor !== state.setup.player)
     throw new RangeError("Solo controlás tu personaje");
   const next = advanceEnemies(e, recordStep(e, state, request.action));
   e.revision++;
   profile.revision++;
   saveOutcome(profile, e, next, now);
+  return operation(profile, request.operationId, e, hash, e.seed, now);
+}
+export function continuePlaytestWave(
+  profile: PlaytestProfile,
+  raw: z.input<typeof continueWaveRequest>,
+  now: string,
+) {
+  const request = continueWaveRequest.parse(raw),
+    hash = stateHash({ operationKind: "continue-wave", ...request });
+  const prior = retryPlaytestOperation(profile, request.operationId, hash);
+  if (prior) return prior;
+  const e = encounterOwned(profile, request.encounterId);
+  if (
+    e.revision !== request.expectedRevision ||
+    e.finalizedAt ||
+    profile.activeEncounterId !== e.id ||
+    e.waves?.phase !== "between_waves"
+  )
+    throw new PlaytestConflict("La transición cambió; recargá el intento");
+  const previous = restoreTacticalEncounter(e.state);
+  const plan = e.waves.plans[e.waves.current]!;
+  const setup = structuredClone(plan.setup) as unknown as TacticalSetup;
+  setup.participants = setup.participants.map((p) =>
+    p.fighter.id === setup.player
+      ? { fighter: carryWaveFighter(previous), zone: "0,0" }
+      : p,
+  );
+  const initial = startTacticalEncounter(setup).state;
+  const original = e.initialSnapshot as {
+    character: z.infer<ReturnType<typeof z.json>>;
+  };
+  e.initialSnapshot = json({
+    tactical: initial,
+    character: original.character,
+  });
+  e.events = [];
+  e.outcome = null;
+  e.waves.current++;
+  e.waves.phase = "combat";
+  e.revision++;
+  profile.revision++;
+  saveOutcome(profile, e, advanceEnemies(e, initial), now);
   return operation(profile, request.operationId, e, hash, e.seed, now);
 }
 export function abandonPlaytestEncounter(

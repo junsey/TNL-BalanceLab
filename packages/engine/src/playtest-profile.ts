@@ -25,6 +25,7 @@ import type { CreationCatalog } from "./creation-catalog.ts";
 import { catalogProgression } from "./current-learning.ts";
 import { seedRng } from "./rng.ts";
 import { stateHash } from "./state.ts";
+import { coliseumAttempt } from "./coliseum-waves.ts";
 
 const id = z.uuid();
 const revision = z.number().int().positive().safe();
@@ -102,6 +103,7 @@ export const playtestOperation = z.strictObject({
   createdAt: z.iso.datetime(),
 });
 export const playtestEncounter = z.strictObject({
+  waves: coliseumAttempt.optional(),
   rewardPolicy: z.literal(playtestRewardVersion).optional(),
   reward: playtestRewardReceipt.optional(),
   id,

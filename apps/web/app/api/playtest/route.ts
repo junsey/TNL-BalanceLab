@@ -37,6 +37,8 @@ import {
   startPlaytestEncounter,
   actPlaytestEncounter,
   abandonPlaytestEncounter,
+  continueWaveRequest,
+  continuePlaytestWave,
 } from "../../../../../packages/engine/src/playtest-encounters.ts";
 import { restoreTacticalEncounter } from "../../../../../packages/engine/src/tactical.ts";
 import {
@@ -54,6 +56,10 @@ import {
 } from "../../../../../packages/engine/src/playtest-profile.ts";
 
 const command = z.discriminatedUnion("action", [
+  z.strictObject({
+    action: z.literal("continue-wave"),
+    request: continueWaveRequest,
+  }),
   z.strictObject({ action: z.literal("purchase"), request: purchaseRequest }),
   z.strictObject({ action: z.literal("sale"), request: saleRequest }),
   z.strictObject({
@@ -227,6 +233,8 @@ export async function POST(request: Request) {
         return actPlaytestEncounter(profile, action.request, now);
       if (action.action === "abandon")
         return abandonPlaytestEncounter(profile, action.request, now);
+      if (action.action === "continue-wave")
+        return continuePlaytestWave(profile, action.request, now);
       if (action.operationId)
         return selectPlaytestCharacterOperation(
           profile,

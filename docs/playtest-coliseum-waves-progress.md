@@ -21,3 +21,6 @@ Archivos: attack.ts, tactical.ts, combat-vigor.ts y pruebas focales de salida.
 Pendientes generales: etapas 02–08; todavía no se activa proveedor de oleadas.
 
 Verificación 01: cuatro casos focales aprobados (salida, cero Vigor, recarga/replay e históricos). Suite extensa diferida por pedido. Proveedor general v7-zone-exit conserva semilla de composición random anterior.
+
+## 02 — Contrato persistente
+Agregado estricto opcional por encuentro: planes congelados, semillas independientes, historial de oleadas y fases. API continue-wave idempotente conserva recursos, recupera Vigor y recoge armas propias sin ocupar manos automáticamente. No hay restitución Home ni premio en victorias intermedias; random/guardados previos siguen de un encuentro. Proveedor nuevo aún sin activar. Comprobación: tsc y dos pruebas focales de semillas/spawns y conservación aprobadas; circuito SQL/UI diferido.
