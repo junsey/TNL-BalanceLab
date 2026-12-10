@@ -53,6 +53,7 @@ import { canonicalJson, rngState, stateHash } from "./state.ts";
 import { compareResistanceAttack } from "./resistance.ts";
 import { attackSkill, bodyResistance, combatSkill } from "./skills.ts";
 import { applyConsequence, tickConditions } from "./effects.ts";
+import { coilEntry } from "./technology.ts";
 import {
   currentCalculationVersion,
   currentEngineVersion,
@@ -230,6 +231,17 @@ const stateSchema = z.strictObject({
   groups: z.tuple([z.array(id), z.array(id), z.array(id)]),
   actors: z.array(combatant),
   pending: pendingImpact.nullable(),
+  areaAttack: z
+    .strictObject({
+      actor: id,
+      model: fighterState.shape.weapon.shape.model,
+      roll: count.min(1).max(100),
+      capacity: count,
+      remaining: z.array(id).max(64),
+      ranged: z.boolean(),
+    })
+    .nullable()
+    .optional(),
   opportunities: opportunityState.optional(),
   outcome: outcomes.nullable(),
 });
@@ -547,6 +559,7 @@ export function startHistoricalTacticalEncounter(input: unknown) {
       ended: false,
     })),
     pending: null,
+    ...(setup.rules.technologyVersion && { areaAttack: null }),
     ...(setup.rules.preparationsVersion && { feint: null }),
     opportunities: { used: [], continuation: null },
     outcome: null,
@@ -618,10 +631,17 @@ export function restoreTacticalEncounter(input: unknown): TacticalState {
     const {
       reserveWeapon: originalStorage,
       stowedDagger: originalDagger,
+      technology: originalTechnology,
       ...originalStats
     } = original;
     const originalReserve = originalStorage ?? originalDagger;
     const currentReserve = reserveWeapon(fighter);
+    if (
+      fighter.technology &&
+      (!originalTechnology ||
+        fighter.technology.remaining > originalTechnology.remaining)
+    )
+      return true;
     const switched =
       canonicalJson(fighter.weapon.model) !==
       canonicalJson(original.weapon.model);
@@ -654,11 +674,19 @@ export function restoreTacticalEncounter(input: unknown): TacticalState {
       hands,
       groundWeapons,
       injections,
+      technology,
       ...stats
     } = fighter;
     return (
       canonicalJson({
         ...originalStats,
+        ...(originalTechnology && {
+          technology: {
+            ...originalTechnology,
+            remaining: technology?.remaining ?? 0,
+            active: technology?.active ?? false,
+          },
+        }),
         ...(hands && { hands }),
         ...(groundWeapons && { groundWeapons }),
         ...(injections && { injections }),
@@ -702,6 +730,7 @@ export function restoreTacticalEncounter(input: unknown): TacticalState {
       }) !==
       canonicalJson({
         ...stats,
+        ...(technology && { technology }),
         ...(hands && { hands }),
         ...(groundWeapons && { groundWeapons }),
         ...(injections && { injections }),
@@ -814,7 +843,7 @@ export function restoreTacticalEncounter(input: unknown): TacticalState {
         pending.attacker === pending.defender ||
         !striker ||
         !target ||
-        (!pending.thrown && striker.zone !== target.zone) ||
+        (!pending.thrown && !pending.ranged && striker.zone !== target.zone) ||
         !alive(striker.fighter) ||
         !alive(target.fighter) ||
         (!pending.reaction &&
@@ -916,15 +945,17 @@ function unprofiledLegalActions(state: TacticalState, id: string): Action[] {
   }
   if (state.pending) {
     if (state.pending.defender !== id) return [];
-    return legalDefenses(
-      fighter,
-      state.pending.resistance,
-      state.setup.rules,
-    ).map((defense) => ({
-      kind: "defend",
-      actor: id,
-      defense,
-    }));
+    return legalDefenses(fighter, state.pending.resistance, state.setup.rules)
+      .filter(
+        (defense) =>
+          defense !== "parry" ||
+          state.pending!.alternateWeapon?.damageType !== "thermal",
+      )
+      .map((defense) => ({
+        kind: "defend",
+        actor: id,
+        defense,
+      }));
   }
   if (state.counter) {
     if (state.counter.actor !== id) return [];
@@ -975,6 +1006,53 @@ function unprofiledLegalActions(state: TacticalState, id: string): Action[] {
   const actions: Action[] = [{ kind: "end", actor: id }];
   if (fighter.conditions?.some((condition) => condition.blocksActions))
     return actions;
+  if (
+    state.setup.rules.technologyVersion &&
+    fighter.technology &&
+    fighter.technology.durability !== 0
+  ) {
+    const device = fighter.technology;
+    if (device.model.kind === "coil" && actor.minor)
+      actions.push({
+        kind: "technology",
+        actor: id,
+        target: id,
+        mode: device.active ? "deactivate" : "activate",
+      });
+    if (
+      device.model.kind === "dragon" &&
+      actor.major &&
+      fighter.vigor >= 2 &&
+      device.remaining > 0
+    ) {
+      if (
+        device.model.area &&
+        state.actors.some(
+          (a) =>
+            a.fighter.id !== id && alive(a.fighter) && a.zone === actor.zone,
+        )
+      )
+        actions.push({
+          kind: "technology",
+          actor: id,
+          target: id,
+          mode: "projection",
+        });
+      if (device.model.projectile)
+        for (const target of state.actors)
+          if (
+            target.fighter.id !== id &&
+            alive(target.fighter) &&
+            canSee(state, actor.zone, target.zone)
+          )
+            actions.push({
+              kind: "technology",
+              actor: id,
+              mode: "projectile",
+              target: target.fighter.id,
+            });
+    }
+  }
   if (actor.minor && fighter.conditions?.some((c) => c.id === "knocked_down"))
     actions.push({ kind: "standUp", actor: id });
   for (const operation of weaponOperations) {
@@ -1703,6 +1781,42 @@ function reportUnresolved(state: World, details: Detail[], rules: string[]) {
   state.outcome = "failed_engine";
 }
 
+function checkCoilEntry(
+  state: World,
+  mover: World["actors"][number],
+  from: string,
+  details: Detail[],
+) {
+  if (!state.setup.rules.technologyVersion) return;
+  details.push({
+    kind: "ZONE_ENTRY",
+    actor: mover.fighter.id,
+    from,
+    zone: mover.zone,
+  });
+  for (const source of [...state.actors].sort((a, b) =>
+    a.fighter.id.localeCompare(b.fighter.id),
+  )) {
+    if (source === mover || source.zone !== mover.zone) continue;
+    const hit = coilEntry(source.fighter, mover.fighter, state.rng);
+    if (!hit) continue;
+    const before = source.fighter.technology!.remaining;
+    source.fighter.technology!.remaining = hit.remaining;
+    mover.fighter.health -= hit.damage;
+    state.rng = hit.rng;
+    details.push({
+      kind: "COIL_DISCHARGE",
+      actor: source.fighter.id,
+      targetActor: mover.fighter.id,
+      zone: mover.zone,
+      before,
+      remaining: hit.remaining,
+      roll: hit.roll,
+      reduction: hit.reduction,
+      damage: hit.damage,
+    });
+  }
+}
 function finishTrigger(
   state: World,
   trigger: Trigger,
@@ -1793,6 +1907,8 @@ function finishTrigger(
       return;
     }
     actor.zone = trigger.zone;
+    checkCoilEntry(state, actor, from, details);
+    if (!alive(actor.fighter)) return;
     details.push({
       kind: "MOVE",
       actor: trigger.actor,
@@ -1854,6 +1970,9 @@ export function stepTacticalAction(
     ...previous,
     ...(ai && { aiRng: ai.after }),
     actors: structuredClone(previous.actors),
+    ...(previous.areaAttack !== undefined && {
+      areaAttack: structuredClone(previous.areaAttack),
+    }),
     ...(previous.opportunities && {
       opportunities: structuredClone(previous.opportunities),
     }),
@@ -2063,6 +2182,75 @@ export function stepTacticalAction(
   }
 
   switch (decision.kind) {
+    case "technology": {
+      const device = actor.fighter.technology!;
+      if (decision.mode === "activate" || decision.mode === "deactivate") {
+        actor.minor = false;
+        device.active = decision.mode === "activate";
+        details.push({
+          kind: "TECHNOLOGY_CONTROL",
+          actor: decision.actor,
+          active: device.active,
+          remaining: device.remaining,
+        });
+        break;
+      }
+      actor.major = false;
+      actor.prepared = null;
+      actor.fighter.vigor -= 2;
+      device.remaining--;
+      const ranged = decision.mode === "projectile",
+        model = ranged ? device.model.projectile! : device.model.area!;
+      const targets = (
+        ranged
+          ? state.actors.filter((a) => a.fighter.id === decision.target)
+          : state.actors.filter(
+              (a) =>
+                a.zone === actor.zone &&
+                a.fighter.id !== decision.actor &&
+                alive(a.fighter),
+            )
+      )
+        .map((a) => a.fighter.id)
+        .sort();
+      const test = rollPercentile(state.rng);
+      state.rng = test.rng;
+      let capacity = attackSkill(actor.fighter, model).capacity;
+      if (
+        ranged &&
+        actor.preparation &&
+        actor.preparation.aimTurn === actor.preparation.turn
+      ) {
+        const [bonus, next] = rollDie(state.rng, 20);
+        state.rng = next;
+        capacity += bonus;
+        actor.preparation!.aimTurn = null;
+        details.push({
+          kind: "AIM_CONSUMED",
+          actor: decision.actor,
+          roll: bonus,
+        });
+      }
+      state.areaAttack = {
+        actor: decision.actor,
+        model,
+        roll: test.roll,
+        capacity,
+        remaining: targets,
+        ranged,
+      };
+      details.push({
+        kind: "TECHNOLOGY_DECLARED",
+        actor: decision.actor,
+        mode: decision.mode,
+        targets,
+        roll: test.roll,
+        capacity,
+        cost: 2,
+        remaining: device.remaining,
+      });
+      break;
+    }
     case "guard":
     case "aim":
     case "feint": {
@@ -2847,6 +3035,104 @@ export function stepTacticalAction(
       break;
     }
   }
+  while (
+    state.areaAttack &&
+    !state.pending &&
+    !state.counter &&
+    !state.outcome
+  ) {
+    const area = state.areaAttack,
+      source = state.actors.find((a) => a.fighter.id === area.actor)!;
+    const nextId = area.remaining.shift();
+    if (!nextId || !alive(source.fighter)) {
+      state.areaAttack = null;
+      break;
+    }
+    const target = state.actors.find((a) => a.fighter.id === nextId)!;
+    if (!alive(target.fighter)) continue;
+    const result = declareAttack(
+      source.fighter,
+      target.fighter,
+      state.rng,
+      {
+        ...state.setup.rules,
+        attackProfilesVersion: undefined,
+        criticalInjuries:
+          area.model.damageType === "thermal"
+            ? false
+            : state.setup.rules.criticalInjuries,
+      },
+      {
+        model: area.model,
+        roll: area.roll,
+        first: false,
+        surcharge: 0,
+        fullDamage: true,
+        capacity: area.capacity,
+      },
+    );
+    source.fighter = result.attacker;
+    target.fighter = result.defender;
+    state.rng = result.rng;
+    state.pending = result.impact
+      ? { ...result.impact, alternateWeapon: area.model, ranged: area.ranged }
+      : null;
+    details.push({
+      ...result.event,
+      actor: source.fighter.id,
+      targetActor: nextId,
+    });
+    if (!area.remaining.length) state.areaAttack = null;
+  }
+  // Only actual zone changes in this action trigger coils: never initial spawn,
+  // reload, activation, remaining in a zone or moving a coil owner toward others.
+  if (state.setup.rules.technologyVersion)
+    for (const mover of [...state.actors].sort((a, b) =>
+      a.fighter.id.localeCompare(b.fighter.id),
+    )) {
+      if (
+        previous.actors.find((a) => a.fighter.id === mover.fighter.id)?.zone ===
+        mover.zone
+      )
+        continue;
+      if (
+        !details.some(
+          (d) =>
+            d.kind === "ZONE_ENTRY" &&
+            d.actor === mover.fighter.id &&
+            d.zone === mover.zone,
+        )
+      )
+        checkCoilEntry(
+          state,
+          mover,
+          previous.actors.find((a) => a.fighter.id === mover.fighter.id)!.zone,
+          details,
+        );
+    }
+  if (
+    state.pending &&
+    [state.pending.attacker, state.pending.defender].some(
+      (id) => !alive(state.actors.find((a) => a.fighter.id === id)!.fighter),
+    )
+  )
+    state.pending = null;
+  if (
+    state.counter &&
+    [state.counter.actor, state.counter.target].some(
+      (id) => !alive(state.actors.find((a) => a.fighter.id === id)!.fighter),
+    )
+  )
+    state.counter = null;
+  if (
+    state.opportunities?.continuation &&
+    !alive(
+      state.actors.find(
+        (a) => a.fighter.id === state.opportunities!.continuation!.action.actor,
+      )!.fighter,
+    )
+  )
+    state.opportunities.continuation = null;
   state.outcome ??= outcomeFor(state);
   if (!state.pending && !state.counter && state.pairedAttack) {
     const queued = state.pairedAttack;
@@ -2926,6 +3212,7 @@ export function resolveAction(
         rng: state.rng,
         ...(state.aiRng && { aiRng: state.aiRng }),
         pending: state.pending,
+        ...(state.areaAttack !== undefined && { areaAttack: state.areaAttack }),
         ...(state.feint !== undefined && { feint: state.feint }),
         ...(state.counter !== undefined && { counter: state.counter }),
         ...(state.pairedAttack !== undefined && {
@@ -2946,6 +3233,7 @@ const replayEvent = z.object({
   beforeHash: z.string().regex(/^[a-f0-9]{64}$/),
   afterHash: z.string().regex(/^[a-f0-9]{64}$/),
   changes: z.strictObject({
+    areaAttack: stateSchema.shape.areaAttack,
     feint: stateSchema.shape.feint,
     aiRng: rngState.optional(),
     counter: stateSchema.shape.counter,

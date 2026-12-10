@@ -6,6 +6,12 @@ import {
 } from "../../engine/src/playtest-equipment.ts";
 import { currentCreationCatalogData } from "./current-creation-catalog.ts";
 import { stateHash } from "../../engine/src/state.ts";
+import {
+  dragonArea,
+  dragonProjectile,
+  exoskeletonArmor,
+} from "../../engine/src/technology.ts";
+export const playtestArmors = [...armors, exoskeletonArmor];
 export const playtestEquipmentCatalogVersion = "playtest-equipment-v5-unlocks";
 const weaponPrices: Record<string, number> = {
   daga: 15,
@@ -49,6 +55,63 @@ const base = {
   pending: [],
 };
 export const playtestEquipmentCatalog: PlaytestCatalogItem[] = [
+  ...(
+    [
+      {
+        id: "dragon-breath",
+        label: "Aliento de Dragón",
+        price: 180,
+        requiredLevel: 3,
+        device: {
+          kind: "dragon",
+          capacity: 3,
+          area: dragonArea,
+          projectile: dragonProjectile,
+        },
+      },
+      {
+        id: "electric-coil",
+        label: "Bobina Eléctrica",
+        price: 220,
+        requiredLevel: 5,
+        device: { kind: "coil", capacity: 10 },
+      },
+    ] as const
+  ).map((d) =>
+    playtestCatalogItem.parse({
+      ...base,
+      ...d,
+      kind: "device",
+      commercial: true,
+      description:
+        d.id === "dragon-breath"
+          ? "Dispositivo corporal Earth-Current. Proyección: todos los demás Cerca, incluidos aliados; proyectil: un blanco visible. Mayor, 2 Vigor y 1 carga por uso. Recarga solo en Home."
+          : "Dispositivo corporal. Control Menor; cada entrada ajena sin protector consume 1 carga y descarga 1D6 con reducción de armadura. Recarga solo Home.",
+    }),
+  ),
+  playtestCatalogItem.parse({
+    ...base,
+    id: "electric-protector",
+    label: "Protector eléctrico",
+    kind: "accessory",
+    commercial: true,
+    price: 15,
+    accessory: "electric-protector",
+    description:
+      "Accesorio independiente: evita la descarga y consumo de una Bobina compatible; no es inmunidad eléctrica universal.",
+  }),
+  playtestCatalogItem.parse({
+    ...base,
+    id: "exoskeleton",
+    label: exoskeletonArmor.label,
+    kind: "armor",
+    armor: exoskeletonArmor,
+    commercial: true,
+    price: 250,
+    requiredLevel: 4,
+    description:
+      "Pesada: +12 Resistencia, reducción 3, Durabilidad 24. +5 Fuerza/Destreza efectivas (+10 a capacidades asociadas). Reservas naturales sin cambios.",
+  }),
   ...weapons
     .filter((w) => w.id !== "diskos-on")
     .map((w) =>

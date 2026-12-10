@@ -284,6 +284,7 @@ export function LoadoutEditor({
                       slashing: "Cortante",
                       piercing: "Perforante",
                       blunt: "Contundente",
+                      thermal: "Térmico (ensayo)",
                     }[w.model.damageType]
                   }{" "}
                   ·{" "}

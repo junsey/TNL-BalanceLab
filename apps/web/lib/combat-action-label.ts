@@ -24,6 +24,13 @@ export const combatActionName = (
   name = legacyActorName,
 ) => {
   switch (action.kind) {
+    case "technology":
+      return {
+        activate: "Activar Bobina",
+        deactivate: "Desactivar Bobina",
+        projection: "Proyección ígnea",
+        projectile: "Proyectil ígneo",
+      }[action.mode];
     case "defend":
       return defenseNames[action.defense];
     case "opportunity":

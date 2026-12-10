@@ -47,6 +47,7 @@ export const actionCostLabels = {
   none: "Sin acción",
 };
 const damageTypes = {
+  thermal: "Térmico (ensayo)",
   blunt: "Contundente",
   slashing: "Cortante",
   piercing: "Perforante",

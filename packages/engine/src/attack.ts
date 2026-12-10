@@ -64,6 +64,19 @@ const equippedShield = z.strictObject({
   model: shield,
   remaining: count.nullable(),
 });
+export const bodyDevice = z.strictObject({
+  kind: z.enum(["dragon", "coil"]),
+  capacity: count,
+  area: weapon.optional(),
+  projectile: weapon.optional(),
+});
+const equippedDevice = z.strictObject({
+  instanceId: id,
+  model: bodyDevice,
+  remaining: count,
+  active: z.boolean(),
+  durability: count.nullable(),
+});
 const controlCost = z.strictObject({
   action: z.enum(["major", "minor", "none"]),
   vigor: count,
@@ -91,6 +104,8 @@ export const fighterState = z
   .strictObject({
     id,
     schemaVersion: z.union([z.literal(2), z.literal(3)]).optional(),
+    technology: equippedDevice.optional(),
+    electricProtector: z.boolean().optional(),
     rulesVersion: z
       .enum(["core03-sheet-v1", currentCalculationVersion])
       .optional(),
@@ -342,6 +357,14 @@ export const fighterState = z
       });
     const energy = fighter.energy;
     if (
+      fighter.technology &&
+      fighter.technology.remaining > fighter.technology.model.capacity
+    )
+      ctx.addIssue({
+        code: "custom",
+        message: "Cargas corporales fuera de rango",
+      });
+    if (
       energy &&
       ((energy.capacity === null
         ? energy.remaining !== null
@@ -389,6 +412,7 @@ export const fighterState = z
 
 export const untrainedWeaponPolicyVersion = "bonus-plus-domain-v1";
 export const attackRules = z.strictObject({
+  technologyVersion: z.literal("body-technology-v1").optional(),
   vigorAIVersion: z.literal(vigorAIVersion).optional(),
   preparationsVersion: z.literal(activePreparationVersion).optional(),
   attackProfilesVersion: z.literal(profileCombatVersion).optional(),
@@ -413,6 +437,7 @@ export const attackRules = z.strictObject({
 });
 export const pendingImpact = z
   .strictObject({
+    ranged: z.boolean().optional(),
     profile: weaponAttackProfile.optional(),
     reaction: z.literal("talent").optional(),
     actionCost: z.literal("minor").optional(),
@@ -907,6 +932,8 @@ export function declareAttack(
     roll: number;
     first: boolean;
     surcharge: number;
+    fullDamage?: boolean;
+    capacity?: number;
   },
   thrown = false,
   prepaid = false,
@@ -926,14 +953,14 @@ export function declareAttack(
     (rules.attackProfilesVersion &&
       attacker.actorType !== "creature" &&
       ((thrown && profile !== "precise") ||
-        (!!sweep && profile !== "precise"))) ||
+        (!!sweep && !sweep.fullDamage && profile !== "precise"))) ||
     defender.health <= 0 ||
     !preview ||
     (!sweep && !canAttack(attacker, rules, thrown, prepaid, profile))
   )
     throw new RangeError("Ataque ilegal");
   const model = sweep?.model ?? preview!.model;
-  let target = preview.target;
+  let target = sweep?.capacity ?? preview.target;
   const cost = sweep
     ? sweep.first
       ? preview.cost + sweep.surcharge
@@ -961,9 +988,14 @@ export function declareAttack(
   const aimRoll = aim?.[0];
   if (aim) test.rng = aim[1];
   if (aimRoll) target += aimRoll;
+  const capacityBonus = target - preview.target;
   const resistance =
-    preview.resistance && aimRoll
-      ? { ...preview.resistance, capacityBonus: aimRoll }
+    preview.resistance && capacityBonus
+      ? {
+          ...preview.resistance,
+          capacityBonus:
+            (preview.resistance.capacityBonus ?? 0) + capacityBonus,
+        }
       : preview.resistance;
   const check =
     resistance && compareResistanceAttack(resistance, test.roll).initial;
@@ -1018,7 +1050,7 @@ export function declareAttack(
           ? "CORE:alwaysCritical"
           : "BANCO_DE_PRUEBAS:requiresImpact",
       }),
-      ...(sweep && { maneuver: "sweep" }),
+      ...(sweep && { maneuver: sweep.fullDamage ? "area" : "sweep" }),
       weapon: model.label,
       ...(check && resistance
         ? {
@@ -1331,6 +1363,7 @@ export function resolveImpact(
     impact.grade === "critical" &&
     (usesCurrentRules(attacker) ? damage.effective > 0 : damage.residual > 0) &&
     rules.criticalInjuries &&
+    model.damageType !== "thermal" &&
     impact.profile?.criticalInjuries !== false
   ) {
     updated = apply(updated, "critical-injury-" + model.damageType);
@@ -1391,6 +1424,7 @@ export function describeDefense(
           fighter,
           fighter.sheet.attributes.dexterity,
           attackSkill(fighter, weapon.model).mastery,
+          "dexterity",
         )
       : training && fighter.sheet
         ? Math.min(100, fighter.sheet.attributes.dexterity + training.mastery)

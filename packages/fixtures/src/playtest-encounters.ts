@@ -10,7 +10,11 @@ import { currentCalculationVersion } from "../../engine/src/current-rules.ts";
 import { seedRng, rollDie } from "../../engine/src/rng.ts";
 import { currentCreatureCatalog } from "./coliseum.ts";
 import { weapons, armors } from "./index.ts";
-import { playtestShields } from "./playtest-equipment.ts";
+import {
+  playtestShields,
+  playtestArmors,
+  playtestEquipmentCatalog,
+} from "./playtest-equipment.ts";
 import { withCombatVigor } from "./combat-vigor.ts";
 
 export const playtestEncounterProviderVersion = "playtest-presets-v7-zone-exit";
@@ -52,7 +56,12 @@ export const playtestEncounterProvider: PlaytestEncounterProvider = {
     }
     const player = playtestCombatCharacter(
       character,
-      { weapons, armors, shields: playtestShields },
+      {
+        weapons,
+        armors: playtestArmors,
+        shields: playtestShields,
+        devices: playtestEquipmentCatalog,
+      },
       4,
     );
     const positions = playtestSpawnZones(seed, pack.length);

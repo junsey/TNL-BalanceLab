@@ -95,8 +95,12 @@ export function tradePlaytest(
           source: "purchase",
           durability: model?.durability ?? null,
           durabilityMax: model?.durability ?? null,
-          energy: definition.id === "diskos-off" ? 10 : null,
-          energyMax: definition.id === "diskos-off" ? 10 : null,
+          energy:
+            definition.device?.capacity ??
+            (definition.id === "diskos-off" ? 10 : null),
+          energyMax:
+            definition.device?.capacity ??
+            (definition.id === "diskos-off" ? 10 : null),
         }),
     );
     if (

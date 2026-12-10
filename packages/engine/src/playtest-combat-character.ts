@@ -7,6 +7,10 @@ import { commonSkills, attackSkill, fighterSkillValue } from "./skills.ts";
 import type { OwnedPlaytestCharacter } from "./playtest-profile.ts";
 
 export type PlaytestCombatModels = {
+  devices?: readonly {
+    id: string;
+    device?: NonNullable<Fighter["technology"]>["model"];
+  }[];
   weapons: readonly Fighter["weapon"]["model"][];
   armors: readonly NonNullable<Fighter["armor"]>["model"][];
   shields: readonly NonNullable<Fighter["shield"]>["model"][];
@@ -73,6 +77,28 @@ export function playtestCombatCharacter(
             ? "reserve"
             : null;
   const f = fighterState.parse({
+    ...(c.equipment.device &&
+      (() => {
+        const owned = item(c.equipment.device);
+        const definition = models.devices?.find(
+          (d) => d.id === owned?.catalogId,
+        )?.device;
+        if (!owned || !definition)
+          throw new RangeError("Dispositivo sin modelo compatible");
+        return {
+          technology: {
+            instanceId: owned.id,
+            model: definition,
+            remaining: owned.energy ?? definition.capacity,
+            active: false,
+            durability: owned.durability,
+          },
+        };
+      })()),
+    ...(c.equipment.accessory && {
+      electricProtector:
+        item(c.equipment.accessory)?.catalogId === "electric-protector",
+    }),
     id: c.id,
     schemaVersion: 3,
     rulesVersion: currentCalculationVersion,

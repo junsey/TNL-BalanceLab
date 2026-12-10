@@ -13,16 +13,25 @@ export function usesCurrentRules(fighter: Pick<Fighter, "rulesVersion">) {
   return fighter.rulesVersion === currentCalculationVersion;
 }
 export function fighterSkillValue(
-  fighter: Pick<Fighter, "rulesVersion" | "actorType">,
+  fighter: Pick<Fighter, "rulesVersion" | "actorType"> &
+    Partial<Pick<Fighter, "armor">>,
   attribute: number,
   training: number,
+  key?:
+    "strength" | "dexterity" | "perception" | "will" | "knowledge" | "presence",
 ) {
   return fighter.rulesVersion === currentCalculationVersion
-    ? skillCapacity(
-        attribute,
-        training,
-        fighter.actorType === "creature" ? "creature" : "human",
-      )
+    ? (key && fighter.actorType !== "creature" && fighter.armor?.remaining !== 0
+        ? 2 *
+          (fighter.armor?.model.attributeBonuses?.[
+            key as "strength" | "dexterity"
+          ] ?? 0)
+        : 0) +
+        skillCapacity(
+          attribute,
+          training,
+          fighter.actorType === "creature" ? "creature" : "human",
+        )
     : skillValue(attribute, training, fighter.actorType !== "creature");
 }
 
@@ -54,7 +63,7 @@ export function attackSkill(
     return {
       attribute,
       mastery,
-      capacity: fighterSkillValue(fighter, attribute, mastery),
+      capacity: fighterSkillValue(fighter, attribute, mastery, "perception"),
       domain: "throwing",
     };
   }
@@ -82,7 +91,12 @@ export function attackSkill(
   return {
     attribute,
     mastery,
-    capacity: fighterSkillValue(fighter, attribute, mastery),
+    capacity: fighterSkillValue(
+      fighter,
+      attribute,
+      mastery,
+      model.skill.attribute,
+    ),
     domain: model.skill.domain,
   };
 }
@@ -125,6 +139,17 @@ export function coreResistance(
       ? ("resistance-core-v2" as const)
       : ("resistance-experiment-v1" as const),
     associatedAttribute: skill.attribute,
+    ...(usesCurrentRules(attacker) &&
+      attacker.actorType !== "creature" &&
+      attacker.armor?.remaining !== 0 &&
+      model.skill &&
+      ["strength", "dexterity"].includes(model.skill.attribute) && {
+        capacityBonus:
+          2 *
+          (attacker.armor?.model.attributeBonuses?.[
+            model.skill.attribute as "strength" | "dexterity"
+          ] ?? 0),
+      }),
     mastery: skill.mastery,
     ...bodyResistance(defender),
     naturalOne: (usesCurrentRules(attacker)
@@ -138,9 +163,14 @@ export function commonSkills(fighter: Fighter) {
   if (!fighter.sheet) throw new RangeError("Falta ficha de " + fighter.id);
   const { attributes: a, training: t } = fighter.sheet;
   return {
-    dodge: fighterSkillValue(fighter, a.dexterity, t.dodge ?? 0),
+    dodge: fighterSkillValue(fighter, a.dexterity, t.dodge ?? 0, "dexterity"),
     alert: fighterSkillValue(fighter, a.perception, t.alert ?? 0),
-    endurance: fighterSkillValue(fighter, a.strength, t.endurance ?? 0),
+    endurance: fighterSkillValue(
+      fighter,
+      a.strength,
+      t.endurance ?? 0,
+      "strength",
+    ),
     firstAid: fighterSkillValue(fighter, a.knowledge, t.firstAid ?? 0),
   };
 }

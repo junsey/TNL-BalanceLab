@@ -68,7 +68,7 @@ export const weapon = z.strictObject({
   damage: dice,
   halfExtra: dice,
   quarterExtra: dice,
-  damageType: z.enum(["blunt", "slashing", "piercing"]),
+  damageType: z.enum(["blunt", "slashing", "piercing", "thermal"]),
   reach: z.enum(["short", "medium", "long"]),
   extendedReach: z.literal("long").nullable(),
   parryCapacity: count.nullable(),
@@ -80,6 +80,9 @@ export const weapon = z.strictObject({
   status: z.enum(["confirmed", "experimental"]),
 });
 export const armor = z.strictObject({
+  attributeBonuses: z
+    .strictObject({ strength: count.max(5), dexterity: count.max(5) })
+    .optional(),
   weightClass: z.enum(["light", "medium", "heavy"]).optional(),
   ...equipment,
   protection: count,
@@ -139,6 +142,12 @@ export const scenario = z.strictObject({
   stopAtIncapacitation: z.boolean(),
 });
 export const action = z.discriminatedUnion("kind", [
+  z.strictObject({
+    kind: z.literal("technology"),
+    actor: id,
+    mode: z.enum(["activate", "deactivate", "projection", "projectile"]),
+    target: id,
+  }),
   z.strictObject({ kind: z.literal("guard"), actor: id }),
   z.strictObject({ kind: z.literal("aim"), actor: id }),
   z.strictObject({ kind: z.literal("feint"), actor: id, target: id }),

@@ -41,5 +41,6 @@ export function withCombatVigor(input: TacticalSetup): TacticalSetup {
   setup.rules.preparationsVersion = activePreparationVersion;
   setup.rules.vigorAIVersion = vigorAIVersion;
   setup.rules.opportunityTriggerVersion = "zone-exit-opportunity-v2";
+  setup.rules.technologyVersion = "body-technology-v1";
   return setup;
 }

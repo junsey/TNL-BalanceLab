@@ -8,6 +8,8 @@ import type { usePlaytestProfile } from "./use-profile";
 import { WeaponSprite } from "./weapon-sprite";
 import { ItemSprite } from "./item-sprite";
 export const itemKinds = {
+  device: "Tecnología corporal",
+  accessory: "Accesorios",
   weapon: "Armas",
   armor: "Armaduras",
   shield: "Escudos",

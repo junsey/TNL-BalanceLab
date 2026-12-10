@@ -27,3 +27,6 @@ Agregado estricto opcional por encuentro: planes congelados, semillas independie
 
 ## 03 — Lotes y tienda
 Bandas I–VI con dos d10 de servidor, recibos provisionales persistidos y suma con el lote final existente solo al completar; pérdida al fallar/abandonar y sin lotes en repetición. Mantiene random y recibos históricos. Bloqueo comercial servidor/tienda por personaje: avanzada N1, Diskos N2; posesiones previas intactas. Tipado y comprobación focal de las 600 combinaciones de caras aprobados; economía masiva y SQL diferidos. Tecnologías nuevas se incorporan en 04, sin activar oleadas aún.
+
+## 04 — Tecnología corporal
+Slots aditivos de dispositivo/accesorio por instancia, cargas y snapshots; Aliento 3 cargas con área de d100 común, defensas/daño por blanco incluidos aliados y proyectil con Apuntar; Bobina 10 cargas, control Menor y descargas por entradas reales, protector independiente. Tipado térmico explícito sin lesiones inventadas. Exoesqueleto +5/+5 efectivos con capacidades +10, reservas naturales intactas y sin bono roto. Cargas y manos se conservan; solo Home recarga. Catálogo con precios/desbloqueos aprobados, sin duplicar Diskos. Tres pruebas focales pasaron (exo, área con replay, Bobina/protector); tipado del motor correcto y frontend revisado. QA de todas las combinaciones y UI de 07 pendiente.

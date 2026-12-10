@@ -34,7 +34,15 @@ export const playtestInventoryItem = z.strictObject({
   id,
   catalogId: z.string().nullable(),
   label: z.string().min(1),
-  kind: z.enum(["possession", "weapon", "armor", "shield", "consumable"]),
+  kind: z.enum([
+    "possession",
+    "weapon",
+    "armor",
+    "shield",
+    "consumable",
+    "device",
+    "accessory",
+  ]),
   quantity: count.min(1),
   source: z.enum(["origin", "bench", "purchase"]),
   durability: count.nullable(),
@@ -44,6 +52,8 @@ export const playtestInventoryItem = z.strictObject({
   initialQuantity: count.min(1),
 });
 export const playtestEquipment = z.strictObject({
+  device: id.nullable().optional(),
+  accessory: id.nullable().optional(),
   mainHand: id.nullable(),
   offHand: id.nullable(),
   armor: id.nullable(),

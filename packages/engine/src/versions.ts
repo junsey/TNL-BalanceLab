@@ -89,6 +89,9 @@ export function simulationVersions(
       }),
       rulesVersion:
         versions.rulesVersion +
+        (setup.rules.technologyVersion
+          ? "/technology:" + setup.rules.technologyVersion
+          : "") +
         (setup.rules.opportunityTriggerVersion
           ? "/opportunities:" + setup.rules.opportunityTriggerVersion
           : "") +

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { weapon, armor, shield } from "../../schemas/src/index.ts";
+import { bodyDevice } from "./attack.ts";
 import {
   findOwnedCharacter,
   requirePlaytestRest,
@@ -15,7 +16,17 @@ export const playtestCatalogItem = z.strictObject({
   requiredLevel: z.number().int().min(1).max(5).optional(),
   id: z.string().min(1),
   label: z.string().min(1),
-  kind: z.enum(["weapon", "armor", "shield", "consumable", "possession"]),
+  kind: z.enum([
+    "weapon",
+    "armor",
+    "shield",
+    "consumable",
+    "possession",
+    "device",
+    "accessory",
+  ]),
+  device: bodyDevice.optional(),
+  accessory: z.literal("electric-protector").optional(),
   description: z.string().min(1),
   version: z.string().min(1),
   source: z.string().min(1),
@@ -62,7 +73,7 @@ export const equipPlaytestRequest = z.strictObject({
   operationId: z.uuid(),
   characterId: z.uuid(),
   expectedRevision: z.number().int().positive().safe(),
-  slot: z.enum(["mainHand", "offHand", "armor"]),
+  slot: z.enum(["mainHand", "offHand", "armor", "device", "accessory"]),
   itemId: z.uuid().nullable(),
 });
 
@@ -143,6 +154,19 @@ export function validatePlaytestEquipment(
   const main = lookup(c.equipment.mainHand),
     off = lookup(c.equipment.offHand),
     body = lookup(c.equipment.armor);
+  for (const slot of ["device", "accessory"] as const) {
+    const equipped = c.equipment[slot];
+    const owned = lookup(equipped ?? null);
+    if (
+      equipped &&
+      (!owned ||
+        owned.kind !== slot ||
+        !catalog.some(
+          (d) => d.id === owned.catalogId && d.kind === slot && d[slot],
+        ))
+    )
+      throw new RangeError("Ranura corporal incompatible");
+  }
   for (const [id, item] of [
     [c.equipment.mainHand, main],
     [c.equipment.offHand, off],

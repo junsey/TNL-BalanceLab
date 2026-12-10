@@ -156,7 +156,7 @@ export function evaluateAIDirectives(
                 ? a.kind === intent.actionKind
                 : a.kind === "attack"
               : a.kind === "attack") &&
-            (!("target" in a) || ids.has(a.target)),
+            (!("target" in a) || a.target === undefined || ids.has(a.target)),
         );
         if (intent.weaponId)
           pool = pool.filter((a) => {
