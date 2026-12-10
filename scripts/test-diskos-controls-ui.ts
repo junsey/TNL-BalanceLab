@@ -24,19 +24,37 @@ mkdirSync(folder, { recursive: true });
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 try {
   for (const width of [1440, 390]) {
-    const profile = watchmanPlaytestFixture();
-    startPlaytestEncounter(
-      profile,
-      {
-        operationId: randomUUID(),
-        expectedRevision: profile.revision,
-        kind: "random",
-        level: null,
-      },
-      provider,
-      { id: randomUUID(), seed: "controls-ui", now },
-    );
+    let profile = watchmanPlaytestFixture();
+    // An enemy entry can pause the encounter for a reaction. This scene needs
+    // a normal player turn with its Minor still available for the mode control.
+    for (let seed = 0; seed < 100; seed++) {
+      profile = watchmanPlaytestFixture();
+      startPlaytestEncounter(
+        profile,
+        {
+          operationId: randomUUID(),
+          expectedRevision: profile.revision,
+          kind: "random",
+          level: null,
+        },
+        provider,
+        { id: randomUUID(), seed: "controls-ui-" + seed, now },
+      );
+      const state = restoreTacticalEncounter(profile.encounters[0]!.state);
+      if (
+        getLegalActions(state, state.setup.player).some(
+          (a) => a.kind === "weaponControl" && a.operation === "powerOn",
+        )
+      )
+        break;
+    }
     const encounter = profile.encounters[0]!;
+    const initial = restoreTacticalEncounter(encounter.state);
+    assert.ok(
+      getLegalActions(initial, initial.setup.player).some(
+        (a) => a.kind === "weaponControl" && a.operation === "powerOn",
+      ),
+    );
     const context = await browser.newContext({
       viewport: { width, height: 900 },
       reducedMotion: "reduce",
