@@ -273,7 +273,28 @@ export function bestProfileActions(
     if (a.kind === "end") return -5;
     return -4;
   };
-  const scored = actions.map((action) => ({ action, score: score(action) }));
+  const scored = actions.map((action) => ({
+    action,
+    score:
+      score(action) +
+      (profile.style === "raider"
+        ? action.kind === "feint"
+          ? 0.8
+          : action.kind === "attack" && action.profile === "contained"
+            ? 0.3
+            : 0
+        : profile.style === "spearman"
+          ? action.kind === "guard"
+            ? 0.6
+            : action.kind === "prepareReactive"
+              ? 1.3
+              : 0
+          : profile.style === "brute" &&
+              action.kind === "sweep" &&
+              near.length > 1
+            ? 8
+            : 0),
+  }));
   const best = Math.max(...scored.map((a) => a.score));
   return scored
     .filter((a) => Math.abs(a.score - best) < 1e-9)

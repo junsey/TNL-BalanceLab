@@ -16,6 +16,7 @@ const defense = z.enum(["none", "dodge", "parry", "block"]);
 const percent = z.number().int().min(0).max(100);
 export const vigorAIVersion = "combat-ai-vigor-v1";
 export const tacticalProfile = z.strictObject({
+  style: z.enum(["raider", "spearman", "brute"]).optional(),
   heuristicVersion: z.literal(vigorAIVersion).optional(),
   directives: aiDirectives.optional(),
   priorities: z

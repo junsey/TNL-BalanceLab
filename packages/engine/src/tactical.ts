@@ -866,7 +866,15 @@ export function restoreTacticalEncounter(input: unknown): TacticalState {
 }
 
 export function getLegalActions(state: TacticalState, id: string): Action[] {
-  const actions = unprofiledLegalActions(state, id);
+  const actions = unprofiledLegalActions(state, id).filter(
+    (a) =>
+      a.kind !== "attack" ||
+      !state.actors
+        .find((x) => x.fighter.id === id)
+        ?.fighter.creatureActions?.some(
+          (c) => c.area && c.model.id === a.weaponId,
+        ),
+  );
   const actor = state.actors.find((a) => a.fighter.id === id);
   if (
     !state.setup.rules.attackProfilesVersion ||
@@ -1006,6 +1014,21 @@ function unprofiledLegalActions(state: TacticalState, id: string): Action[] {
   const actions: Action[] = [{ kind: "end", actor: id }];
   if (fighter.conditions?.some((condition) => condition.blocksActions))
     return actions;
+  if (
+    state.setup.rules.technologyVersion &&
+    actor.major &&
+    fighter.actorType === "creature" &&
+    state.actors.some(
+      (a) => a.zone === actor.zone && a.fighter.id !== id && alive(a.fighter),
+    )
+  )
+    for (const entry of fighter.creatureActions ?? [])
+      if (entry.area && fighter.vigor >= attackVigorCost(entry.model))
+        actions.push({
+          kind: "creatureArea",
+          actor: id,
+          weaponId: entry.model.id,
+        });
   if (
     state.setup.rules.technologyVersion &&
     fighter.technology &&
@@ -2182,6 +2205,42 @@ export function stepTacticalAction(
   }
 
   switch (decision.kind) {
+    case "creatureArea": {
+      const model = actor.fighter.creatureActions!.find(
+        (a) => a.model.id === decision.weaponId && a.area,
+      )!.model;
+      actor.major = false;
+      actor.prepared = null;
+      actor.fighter.vigor -= attackVigorCost(model);
+      const test = rollPercentile(state.rng);
+      state.rng = test.rng;
+      const targets = state.actors
+        .filter(
+          (a) =>
+            a.zone === actor.zone &&
+            a.fighter.id !== decision.actor &&
+            alive(a.fighter),
+        )
+        .map((a) => a.fighter.id)
+        .sort();
+      state.areaAttack = {
+        actor: decision.actor,
+        model,
+        roll: test.roll,
+        capacity: attackSkill(actor.fighter, model).capacity,
+        remaining: targets,
+        ranged: false,
+      };
+      details.push({
+        kind: "AREA_DECLARED",
+        actor: decision.actor,
+        weapon: model.label,
+        targets,
+        roll: test.roll,
+        cost: attackVigorCost(model),
+      });
+      break;
+    }
     case "technology": {
       const device = actor.fighter.technology!;
       if (decision.mode === "activate" || decision.mode === "deactivate") {

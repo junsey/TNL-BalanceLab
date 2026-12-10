@@ -154,6 +154,7 @@ export const fighterState = z
       .array(
         z.strictObject({
           model: weapon,
+          area: z.boolean().optional(),
           attribute: z.number().int().min(0).max(100).optional(),
           attributeKey: id.optional(),
           value: count.max(50),

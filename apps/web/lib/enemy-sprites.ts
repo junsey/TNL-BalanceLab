@@ -20,6 +20,26 @@ export const pixelPalette: Readonly<Record<string, string>> = {
   u: "#6a5b85",
 };
 export const enemySprites: Readonly<Record<string, readonly string[]>> = {
+  pale_brute: [
+    "..................",
+    ".......iiii.......",
+    "......immmmi......",
+    "......imkkmi......",
+    ".......imii.......",
+    "....iimmhmmii.....",
+    "...immmhhmmmmi....",
+    "...imhhhhhhmmi..i.",
+    "...imhhhhhhmmi.imi",
+    "....imhrrhmi..imi.",
+    "....imhrrhmi.imi..",
+    "....imhhhhmiimi...",
+    ".....immmmiimi....",
+    ".....im..imi......",
+    "....imm..immi.....",
+    "....imm..immi.....",
+    "...ikkk..ikkki....",
+    "..................",
+  ],
   fire_pit_scorpion: [
     "..................",
     "..iii.............",

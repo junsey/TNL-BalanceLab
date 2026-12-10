@@ -24,6 +24,8 @@ export const combatActionName = (
   name = legacyActorName,
 ) => {
   switch (action.kind) {
+    case "creatureArea":
+      return "Rodar · área";
     case "technology":
       return {
         activate: "Activar Bobina",
