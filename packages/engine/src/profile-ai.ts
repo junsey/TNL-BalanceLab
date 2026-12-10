@@ -157,6 +157,25 @@ export function bestProfileActions(
   const recovery = gain * (f.vigor < intenseCost ? 0.8 : 0.12);
   const scarcity = 1 - f.vigor / Math.max(1, f.vigorMax);
   const score = (a: Action): number => {
+    if (a.kind === "technology") {
+      if (a.mode === "activate") return near.length ? 2 : 0.2;
+      if (a.mode === "deactivate")
+        return f.technology?.remaining === 0 ? 0 : -10;
+      if (a.mode === "projection")
+        return state.actors
+          .filter(
+            (t) =>
+              t.zone === actor.zone &&
+              t.fighter.id !== id &&
+              t.fighter.health > 0,
+          )
+          .reduce(
+            (v, t) =>
+              v + (enemies.some((e) => e.fighter.id === t.fighter.id) ? 3 : -5),
+            0,
+          );
+      return enemies.some((e) => e.fighter.id === a.target) ? 2.5 : -10;
+    }
     if (a.kind === "defend") {
       const rank = profile.defenses.indexOf(a.defense);
       return 1000 - (rank < 0 ? 10 : rank);

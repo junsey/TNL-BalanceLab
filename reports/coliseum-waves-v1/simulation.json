@@ -1,0 +1,5361 @@
+{
+  "limitations": "Small initial mechanical sample; no equivalence or economic viability demonstrated",
+  "attempts": 1,
+  "strength": "strong",
+  "levels": [
+    1
+  ],
+  "elapsedMs": 539,
+  "results": [
+    {
+      "version": "waves-mechanical-v1",
+      "seed": "waves-mechanical-v1:strong:1:0",
+      "level": 1,
+      "trial": 0,
+      "profile": "strong",
+      "mode": "full-level",
+      "economy": "Fixed mechanical loadout; prerequisite progress fixture; no claim of paid progression",
+      "gear": [
+        "espada-corta",
+        "ligera"
+      ],
+      "cost": 65,
+      "attributes": {
+        "strength": 24,
+        "dexterity": 24,
+        "perception": 20,
+        "will": 24,
+        "knowledge": 24,
+        "presence": 15
+      },
+      "training": [
+        {
+          "id": "dominio_de_armas_tecnologicas_manuales",
+          "catalogId": "dominio_de_armas_tecnologicas_manuales",
+          "label": "Dominio de Armas Tecnológicas Manuales",
+          "attribute": "dexterity",
+          "training": 34,
+          "trained": true,
+          "seer": false,
+          "specialized": false
+        },
+        {
+          "id": "alerta",
+          "catalogId": "alerta",
+          "label": "Alerta",
+          "attribute": "perception",
+          "training": 24,
+          "trained": false,
+          "seer": false,
+          "specialized": false
+        },
+        {
+          "id": "temple",
+          "catalogId": "temple",
+          "label": "Temple",
+          "attribute": "will",
+          "training": 30,
+          "trained": false,
+          "seer": false,
+          "specialized": false
+        },
+        {
+          "id": "esquivar",
+          "catalogId": "esquivar",
+          "label": "Esquivar",
+          "attribute": "dexterity",
+          "training": 32,
+          "trained": false,
+          "seer": false,
+          "specialized": false
+        },
+        {
+          "id": "aguante",
+          "catalogId": "aguante",
+          "label": "Aguante",
+          "attribute": "strength",
+          "training": 31,
+          "trained": false,
+          "seer": false,
+          "specialized": false
+        },
+        {
+          "id": "supervivencia",
+          "catalogId": "supervivencia",
+          "label": "Supervivencia",
+          "attribute": "knowledge",
+          "training": 22,
+          "trained": false,
+          "seer": false,
+          "specialized": false
+        },
+        {
+          "id": "defensa_psiquica",
+          "catalogId": "defensa_psiquica",
+          "label": "Defensa Psíquica",
+          "attribute": "will",
+          "training": 22,
+          "trained": true,
+          "seer": false,
+          "specialized": false
+        },
+        {
+          "id": "atletismo",
+          "catalogId": "atletismo",
+          "label": "Atletismo",
+          "attribute": "strength",
+          "training": 20,
+          "trained": false,
+          "seer": false,
+          "specialized": false
+        },
+        {
+          "id": "lucha",
+          "catalogId": "lucha",
+          "label": "Lucha",
+          "attribute": "strength",
+          "training": 18,
+          "trained": false,
+          "seer": false,
+          "specialized": false
+        },
+        {
+          "id": "sigilo",
+          "catalogId": "sigilo",
+          "label": "Sigilo",
+          "attribute": "dexterity",
+          "training": 0,
+          "trained": false,
+          "seer": false,
+          "specialized": false
+        },
+        {
+          "id": "acrobacia",
+          "catalogId": "acrobacia",
+          "label": "Acrobacia",
+          "attribute": "dexterity",
+          "training": 0,
+          "trained": false,
+          "seer": false,
+          "specialized": false
+        },
+        {
+          "id": "manipulacion",
+          "catalogId": "manipulacion",
+          "label": "Manipulación",
+          "attribute": "dexterity",
+          "training": 0,
+          "trained": false,
+          "seer": false,
+          "specialized": false
+        },
+        {
+          "id": "rastrear",
+          "catalogId": "rastrear",
+          "label": "Rastrear",
+          "attribute": "perception",
+          "training": 0,
+          "trained": false,
+          "seer": false,
+          "specialized": false
+        },
+        {
+          "id": "orientacion",
+          "catalogId": "orientacion",
+          "label": "Orientación",
+          "attribute": "perception",
+          "training": 0,
+          "trained": false,
+          "seer": false,
+          "specialized": false
+        },
+        {
+          "id": "intuicion",
+          "catalogId": "intuicion",
+          "label": "Intuición",
+          "attribute": "perception",
+          "training": 0,
+          "trained": false,
+          "seer": false,
+          "specialized": false
+        },
+        {
+          "id": "concentracion",
+          "catalogId": "concentracion",
+          "label": "Concentración",
+          "attribute": "will",
+          "training": 0,
+          "trained": false,
+          "seer": false,
+          "specialized": false
+        },
+        {
+          "id": "reparar",
+          "catalogId": "reparar",
+          "label": "Reparar",
+          "attribute": "knowledge",
+          "training": 0,
+          "trained": false,
+          "seer": false,
+          "specialized": false
+        },
+        {
+          "id": "primeros_auxilios",
+          "catalogId": "primeros_auxilios",
+          "label": "Primeros Auxilios",
+          "attribute": "knowledge",
+          "training": 0,
+          "trained": false,
+          "seer": false,
+          "specialized": false
+        },
+        {
+          "id": "instituciones",
+          "catalogId": "instituciones",
+          "label": "Instituciones",
+          "attribute": "knowledge",
+          "training": 0,
+          "trained": false,
+          "seer": false,
+          "specialized": false
+        },
+        {
+          "id": "investigacion",
+          "catalogId": "investigacion",
+          "label": "Investigación",
+          "attribute": "knowledge",
+          "training": 0,
+          "trained": false,
+          "seer": false,
+          "specialized": false
+        },
+        {
+          "id": "persuasion",
+          "catalogId": "persuasion",
+          "label": "Persuasión",
+          "attribute": "presence",
+          "training": 0,
+          "trained": false,
+          "seer": false,
+          "specialized": false
+        },
+        {
+          "id": "engano",
+          "catalogId": "engano",
+          "label": "Engaño",
+          "attribute": "presence",
+          "training": 0,
+          "trained": false,
+          "seer": false,
+          "specialized": false
+        },
+        {
+          "id": "intimidacion",
+          "catalogId": "intimidacion",
+          "label": "Intimidación",
+          "attribute": "presence",
+          "training": 0,
+          "trained": false,
+          "seer": false,
+          "specialized": false
+        },
+        {
+          "id": "etiqueta",
+          "catalogId": "etiqueta",
+          "label": "Etiqueta",
+          "attribute": "presence",
+          "training": 0,
+          "trained": false,
+          "seer": false,
+          "specialized": false
+        },
+        {
+          "id": "interpretacion",
+          "catalogId": "interpretacion",
+          "label": "Interpretación",
+          "attribute": "presence",
+          "training": 0,
+          "trained": false,
+          "seer": false,
+          "specialized": false
+        }
+      ],
+      "result": "won_encounter",
+      "steps": 65,
+      "rewards": [
+        {
+          "version": "coliseum-wave-rewards-v1",
+          "rngVersion": "mulberry32-utf8-v1",
+          "attemptId": "15be09f0-1ead-4c38-8d16-ee653db43288",
+          "characterId": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+          "wave": 1,
+          "band": 1,
+          "seed": "0329dc8b4f3610bd9d6e2687346335134a09f7194ce470c7623f7504f251b7ee",
+          "moneyDie": 10,
+          "crystalDie": 2,
+          "goldTokens": 7,
+          "crystals": {
+            "small": 0,
+            "medium": 0,
+            "large": 0
+          },
+          "victoryHash": "ebf9d8cf3f09075ee1e5af15a6846619f32182a4d66c4decda467146f059d688"
+        },
+        {
+          "version": "coliseum-wave-rewards-v1",
+          "rngVersion": "mulberry32-utf8-v1",
+          "attemptId": "15be09f0-1ead-4c38-8d16-ee653db43288",
+          "characterId": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+          "wave": 2,
+          "band": 1,
+          "seed": "eeed4758af00830cd968b54a702e5dfae0ab684e1e5cd728b6e785a111c485be",
+          "moneyDie": 4,
+          "crystalDie": 6,
+          "goldTokens": 4,
+          "crystals": {
+            "small": 1,
+            "medium": 0,
+            "large": 0
+          },
+          "victoryHash": "d7bce5935ee4a7d183fb86cef0fd66d2dc4ad9df9dd62bbf1dd5af11094f7c29"
+        },
+        {
+          "version": "coliseum-wave-rewards-v1",
+          "rngVersion": "mulberry32-utf8-v1",
+          "attemptId": "15be09f0-1ead-4c38-8d16-ee653db43288",
+          "characterId": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+          "wave": 3,
+          "band": 2,
+          "seed": "5ba9c03066b9926ce91c50a9e0f57a5a1466a43265573439c724bdd2492910ab",
+          "moneyDie": 9,
+          "crystalDie": 7,
+          "goldTokens": 8,
+          "crystals": {
+            "small": 1,
+            "medium": 0,
+            "large": 0
+          },
+          "victoryHash": "35dfa2eaf72ca46ce6969d0b54eb8fa9bd98de75333e7ab08fdebffa0534ff88"
+        }
+      ],
+      "finalReward": {
+        "version": "playtest-rewards-v1",
+        "rngVersion": "mulberry32-utf8-v1",
+        "status": "awarded",
+        "reason": null,
+        "tableId": "coliseum-1",
+        "row": 7,
+        "goldTokens": 29,
+        "crystals": {
+          "small": 4,
+          "medium": 0,
+          "large": 0
+        },
+        "encounterId": "15be09f0-1ead-4c38-8d16-ee653db43288",
+        "characterId": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+        "eventSequence": 118,
+        "victoryEventHash": "35dfa2eaf72ca46ce6969d0b54eb8fa9bd98de75333e7ab08fdebffa0534ff88"
+      },
+      "waves": [
+        {
+          "wave": 1,
+          "plan": {
+            "index": 1,
+            "variant": 2,
+            "pattern": "flanks",
+            "seeds": {
+              "composition": "e4dc654a3bb05f62a0439fb7d46fa2fd58d2bddfd59d35c192ecf9f3a985cfdc",
+              "positions": "37226d1b2c33c1798e3bd0cd7cbf584ec6c7eabb78e967df80e25361aa7d65fe",
+              "generation": "552a2ad165e1d7c61e0fdd45b10e4e97cb0922d44c61f869427cf57d4f25090e",
+              "combat": "499395c3d9134e4660a338a80649895b08d4e807bf9c5d2e28f24422facdd3d0",
+              "rewards": "0329dc8b4f3610bd9d6e2687346335134a09f7194ce470c7623f7504f251b7ee"
+            },
+            "setup": {
+              "schemaVersion": 1,
+              "seed": "499395c3d9134e4660a338a80649895b08d4e807bf9c5d2e28f24422facdd3d0",
+              "rngStreams": "isolated-streams-v2",
+              "mapLabel": "Coliseo · Nivel 1 · Oleada 1/3",
+              "player": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "playerTeam": [
+                "c4b9d39a-ac60-4554-8b58-11600a7da269"
+              ],
+              "aggressor": "enemies",
+              "zones": [
+                {
+                  "id": "-2,0",
+                  "q": -2,
+                  "r": 0
+                },
+                {
+                  "id": "-2,1",
+                  "q": -2,
+                  "r": 1
+                },
+                {
+                  "id": "-2,2",
+                  "q": -2,
+                  "r": 2
+                },
+                {
+                  "id": "-1,-1",
+                  "q": -1,
+                  "r": -1
+                },
+                {
+                  "id": "-1,0",
+                  "q": -1,
+                  "r": 0
+                },
+                {
+                  "id": "-1,1",
+                  "q": -1,
+                  "r": 1
+                },
+                {
+                  "id": "-1,2",
+                  "q": -1,
+                  "r": 2
+                },
+                {
+                  "id": "0,-2",
+                  "q": 0,
+                  "r": -2
+                },
+                {
+                  "id": "0,-1",
+                  "q": 0,
+                  "r": -1
+                },
+                {
+                  "id": "0,0",
+                  "q": 0,
+                  "r": 0
+                },
+                {
+                  "id": "0,1",
+                  "q": 0,
+                  "r": 1
+                },
+                {
+                  "id": "0,2",
+                  "q": 0,
+                  "r": 2
+                },
+                {
+                  "id": "1,-2",
+                  "q": 1,
+                  "r": -2
+                },
+                {
+                  "id": "1,-1",
+                  "q": 1,
+                  "r": -1
+                },
+                {
+                  "id": "1,0",
+                  "q": 1,
+                  "r": 0
+                },
+                {
+                  "id": "1,1",
+                  "q": 1,
+                  "r": 1
+                },
+                {
+                  "id": "2,-2",
+                  "q": 2,
+                  "r": -2
+                },
+                {
+                  "id": "2,-1",
+                  "q": 2,
+                  "r": -1
+                },
+                {
+                  "id": "2,0",
+                  "q": 2,
+                  "r": 0
+                }
+              ],
+              "participants": [
+                {
+                  "fighter": {
+                    "id": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+                    "schemaVersion": 3,
+                    "rulesVersion": "core03-sheet-v2",
+                    "catalogVersion": "creation-catalog-2026-11-24-v3",
+                    "source": {
+                      "sourceDoc": "CORE02 + CORE03 + perfil de ensayo autorizado",
+                      "sourceSection": "creation-resistance-4-v1 · Resistencia provisional del banco",
+                      "status": "BANCO_DE_PRUEBAS"
+                    },
+                    "sheet": {
+                      "name": "Watchman de ensayo",
+                      "role": "watchman",
+                      "attributes": {
+                        "strength": 24,
+                        "dexterity": 24,
+                        "perception": 20,
+                        "will": 24,
+                        "knowledge": 24,
+                        "presence": 15
+                      },
+                      "training": {
+                        "dominio_de_armas_tecnologicas_manuales": 34,
+                        "alerta": 24,
+                        "temple": 30,
+                        "esquivar": 32,
+                        "aguante": 31,
+                        "supervivencia": 22,
+                        "defensa_psiquica": 22,
+                        "atletismo": 20,
+                        "lucha": 18,
+                        "sigilo": 0,
+                        "acrobacia": 0,
+                        "manipulacion": 0,
+                        "rastrear": 0,
+                        "orientacion": 0,
+                        "intuicion": 0,
+                        "concentracion": 0,
+                        "reparar": 0,
+                        "primeros_auxilios": 0,
+                        "instituciones": 0,
+                        "investigacion": 0,
+                        "persuasion": 0,
+                        "engano": 0,
+                        "intimidacion": 0,
+                        "etiqueta": 0,
+                        "interpretacion": 0,
+                        "alert": 24,
+                        "dodge": 32,
+                        "endurance": 31,
+                        "firstAid": 0,
+                        "deception": 0,
+                        "intuition": 0
+                      },
+                      "mastery": {
+                        "swords": 0,
+                        "daggers": 0,
+                        "axes": 0,
+                        "maces": 0,
+                        "heavy": 0,
+                        "sabers": 0,
+                        "spears": 0,
+                        "manualTechnology": 34,
+                        "throwing": 0,
+                        "bows": 0,
+                        "firearms": 0,
+                        "advancedTechnology": 0
+                      }
+                    },
+                    "health": 50,
+                    "healthMax": 50,
+                    "vigor": 9,
+                    "vigorMax": 9,
+                    "naturalResistance": 4,
+                    "mastery": 0,
+                    "dodge": 82,
+                    "parry": 50,
+                    "alert": 66,
+                    "endurance": 81,
+                    "injections": {
+                      "stamina": 0,
+                      "medical": 0
+                    },
+                    "recovery": "none",
+                    "weapon": {
+                      "model": {
+                        "schemaVersion": 1,
+                        "id": "espada-corta",
+                        "revision": 2,
+                        "label": "Espada corta",
+                        "durability": null,
+                        "wear": null,
+                        "category": "light",
+                        "skill": {
+                          "attribute": "strength",
+                          "domain": "swords"
+                        },
+                        "damage": "1d6+1",
+                        "halfExtra": "1d4",
+                        "quarterExtra": "2d4",
+                        "damageType": "slashing",
+                        "reach": "short",
+                        "extendedReach": null,
+                        "parryCapacity": null,
+                        "energyPerAttack": 0,
+                        "perk": "Ágil",
+                        "status": "experimental",
+                        "attackProfiles": {
+                          "version": "weapon-attack-profiles-v1",
+                          "catalogVersion": "core03-weapon-profiles-2026-12-03-v1",
+                          "physicalWeaponId": "espada-corta",
+                          "mode": "physical",
+                          "profiles": [
+                            {
+                              "id": "contained",
+                              "label": "Contenido",
+                              "damage": "1d4",
+                              "halfExtra": "1",
+                              "quarterExtra": "2",
+                              "vigorCost": 0,
+                              "energyCost": 0,
+                              "offensiveEffects": false,
+                              "statuses": false,
+                              "criticalInjuries": false
+                            },
+                            {
+                              "id": "precise",
+                              "label": "Preciso",
+                              "damage": "1d6+1",
+                              "halfExtra": "1d4",
+                              "quarterExtra": "2d4",
+                              "vigorCost": 1,
+                              "energyCost": 0,
+                              "offensiveEffects": true,
+                              "statuses": true,
+                              "criticalInjuries": true
+                            }
+                          ]
+                        }
+                      },
+                      "remaining": null
+                    },
+                    "actorType": "human",
+                    "mentalHealth": 50,
+                    "mentalHealthMax": 50,
+                    "hands": {
+                      "right": "weapon",
+                      "left": null
+                    },
+                    "armor": {
+                      "model": {
+                        "weightClass": "light",
+                        "schemaVersion": 1,
+                        "id": "ligera",
+                        "revision": 1,
+                        "label": "Ligera",
+                        "durability": 8,
+                        "wear": null,
+                        "protection": 3,
+                        "resistanceBonus": 3,
+                        "directReduction": 0,
+                        "status": "experimental"
+                      },
+                      "remaining": 8
+                    },
+                    "shield": null,
+                    "firstAid": 50
+                  },
+                  "zone": "0,0"
+                },
+                {
+                  "fighter": {
+                    "id": "enemy-0",
+                    "schemaVersion": 3,
+                    "rulesVersion": "core03-sheet-v2",
+                    "catalogVersion": "coliseum-operational-v1",
+                    "source": {
+                      "sourceDoc": "The Night Land · W. H. Hodgson · https://www.gutenberg.org/cache/epub/10662/pg10662.html.utf8",
+                      "sourceSection": "Fauna junto a pozos de fuego y seres punzantes sin especie identificada. Nombres y todas las cifras: plan de ensayo 2.1, no canon literario ni CORE.",
+                      "status": "BANCO_DE_PRUEBAS"
+                    },
+                    "health": 10,
+                    "healthMax": 10,
+                    "vigor": 0,
+                    "vigorMax": 0,
+                    "naturalResistance": 1,
+                    "mastery": 10,
+                    "dodge": 0,
+                    "parry": 0,
+                    "alert": 21,
+                    "endurance": 0,
+                    "recovery": "none",
+                    "weapon": {
+                      "model": {
+                        "schemaVersion": 1,
+                        "id": "small_sting",
+                        "revision": 1,
+                        "label": "Picar",
+                        "durability": null,
+                        "wear": null,
+                        "category": "light",
+                        "damage": "1d3",
+                        "halfExtra": "1d2",
+                        "quarterExtra": "2d2",
+                        "damageType": "piercing",
+                        "reach": "short",
+                        "extendedReach": null,
+                        "parryCapacity": null,
+                        "energyPerAttack": 0,
+                        "vigorCost": 0,
+                        "twoHanded": false,
+                        "status": "experimental"
+                      },
+                      "remaining": null
+                    },
+                    "actorType": "creature",
+                    "creatureActions": [
+                      {
+                        "model": {
+                          "schemaVersion": 1,
+                          "id": "small_sting",
+                          "revision": 1,
+                          "label": "Picar",
+                          "durability": null,
+                          "wear": null,
+                          "category": "light",
+                          "damage": "1d3",
+                          "halfExtra": "1d2",
+                          "quarterExtra": "2d2",
+                          "damageType": "piercing",
+                          "reach": "short",
+                          "extendedReach": null,
+                          "parryCapacity": null,
+                          "energyPerAttack": 0,
+                          "vigorCost": 0,
+                          "twoHanded": false,
+                          "status": "experimental"
+                        },
+                        "attributeKey": "strength",
+                        "value": 10
+                      }
+                    ],
+                    "creatureAttributes": {
+                      "strength": 6,
+                      "dexterity": 8,
+                      "perception": 7,
+                      "will": 1,
+                      "intelligence": 1,
+                      "presence": 1,
+                      "instinct": 8
+                    },
+                    "creatureSkills": {
+                      "alert": {
+                        "attributeKey": "perception",
+                        "value": 5
+                      }
+                    },
+                    "vigorAbsent": true,
+                    "mentalHealth": 7,
+                    "mentalHealthMax": 7,
+                    "profileId": "small_stinging_creature",
+                    "unresolvedMechanics": [],
+                    "ai": {
+                      "priorities": [
+                        "attack",
+                        "approach",
+                        "recover",
+                        "end"
+                      ],
+                      "defenses": [
+                        "none"
+                      ],
+                      "objective": "nearest",
+                      "recoverAt": 2,
+                      "fleeAt": null,
+                      "takeOpportunity": true
+                    },
+                    "armor": null,
+                    "shield": null
+                  },
+                  "zone": "0,2"
+                }
+              ],
+              "roundLimit": 100,
+              "stopAtIncapacitation": true,
+              "light": "sufficient",
+              "disabled": {
+                "opportunities": false,
+                "preparedActions": false,
+                "stabilization": false
+              },
+              "maneuvers": {
+                "version": 1,
+                "kickVigor": 1,
+                "sneakVigor": 1,
+                "sweepSurcharge": 1
+              },
+              "rules": {
+                "calculationVersion": "core03-sheet-v2",
+                "combatVersion": "core03-combat-v2",
+                "weaponDomainPolicy": "bonus-plus-domain-v1",
+                "fumbleConsequences": false,
+                "criticalInjuries": false,
+                "dodgeDisplacement": false,
+                "equipmentWear": false,
+                "defenseOverflow": false,
+                "attackProfilesVersion": "core03-combat-vigor-v1",
+                "preparationsVersion": "active-preparations-v1",
+                "vigorAIVersion": "combat-ai-vigor-v1",
+                "opportunityTriggerVersion": "zone-exit-opportunity-v2",
+                "technologyVersion": "body-technology-v1"
+              }
+            }
+          },
+          "outcome": "won_encounter",
+          "round": 4,
+          "actions": 21,
+          "before": {
+            "health": 50,
+            "mental": 50,
+            "vigor": 9,
+            "consumables": {
+              "stamina": 0,
+              "medical": 0
+            },
+            "armor": 8,
+            "weapons": [
+              null,
+              null
+            ]
+          },
+          "after": {
+            "health": 50,
+            "mental": 50,
+            "vigor": 8,
+            "consumables": {
+              "stamina": 0,
+              "medical": 0
+            },
+            "armor": 8,
+            "weapons": [
+              null,
+              null
+            ]
+          },
+          "profiles": [
+            {
+              "kind": "move",
+              "actor": "enemy-0",
+              "zone": "0,1"
+            },
+            {
+              "kind": "run",
+              "actor": "enemy-0",
+              "zone": "0,0"
+            },
+            {
+              "kind": "end",
+              "actor": "enemy-0"
+            },
+            {
+              "kind": "attack",
+              "profile": "precise",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "target": "enemy-0"
+            },
+            {
+              "kind": "breathe",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "end",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "attack",
+              "actor": "enemy-0",
+              "target": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "end",
+              "actor": "enemy-0"
+            },
+            {
+              "kind": "attack",
+              "profile": "precise",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "target": "enemy-0"
+            },
+            {
+              "kind": "breathe",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "end",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "attack",
+              "actor": "enemy-0",
+              "target": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "end",
+              "actor": "enemy-0"
+            },
+            {
+              "kind": "attack",
+              "profile": "precise",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "target": "enemy-0"
+            },
+            {
+              "kind": "defend",
+              "actor": "enemy-0",
+              "defense": "none"
+            },
+            {
+              "kind": "breathe",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "end",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "attack",
+              "actor": "enemy-0",
+              "target": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "end",
+              "actor": "enemy-0"
+            },
+            {
+              "kind": "attack",
+              "profile": "precise",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "target": "enemy-0"
+            },
+            {
+              "kind": "defend",
+              "actor": "enemy-0",
+              "defense": "none"
+            }
+          ],
+          "events": [
+            {
+              "kind": "ZONE_ENTRY",
+              "actor": "enemy-0",
+              "from": "0,2",
+              "zone": "0,1"
+            },
+            {
+              "kind": "MOVE",
+              "actor": "enemy-0",
+              "from": "0,2",
+              "zone": "0,1"
+            },
+            {
+              "kind": "ZONE_ENTRY",
+              "actor": "enemy-0",
+              "from": "0,1",
+              "zone": "0,0"
+            },
+            {
+              "kind": "MOVE",
+              "actor": "enemy-0",
+              "from": "0,1",
+              "zone": "0,0"
+            },
+            {
+              "kind": "ATTACK_FAILED",
+              "roll": 69,
+              "target": 50,
+              "grade": "miss",
+              "cost": 1,
+              "profile": {
+                "id": "precise",
+                "label": "Preciso",
+                "damage": "1d6+1",
+                "halfExtra": "1d4",
+                "quarterExtra": "2d4",
+                "vigorCost": 1,
+                "energyCost": 0,
+                "offensiveEffects": true,
+                "statuses": true,
+                "criticalInjuries": true
+              },
+              "calculationVersion": "core03-sheet-v2",
+              "naturalOnePolicy": "CORE:alwaysCritical",
+              "weapon": "Espada corta",
+              "associatedAttribute": 24,
+              "mastery": 0,
+              "resistance": 1,
+              "modifiedRoll": 70,
+              "naturalResistance": 1,
+              "armorResistance": 0,
+              "thresholds": {
+                "normal": 50,
+                "half": 25,
+                "quarter": 12
+              },
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "targetActor": "enemy-0"
+            },
+            {
+              "kind": "RECOVERY",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "amount": 1,
+              "roll": null,
+              "method": "breathe"
+            },
+            {
+              "kind": "ATTACK_FAILED",
+              "roll": 18,
+              "target": 24,
+              "grade": "miss",
+              "cost": 0,
+              "calculationVersion": "core03-sheet-v2",
+              "naturalOnePolicy": "CORE:alwaysCritical",
+              "weapon": "Picar",
+              "associatedAttribute": 6,
+              "mastery": 10,
+              "resistance": 7,
+              "modifiedRoll": 25,
+              "naturalResistance": 4,
+              "armorResistance": 3,
+              "thresholds": {
+                "normal": 24,
+                "half": 12,
+                "quarter": 6
+              },
+              "actor": "enemy-0",
+              "targetActor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "ATTACK_FAILED",
+              "roll": 76,
+              "target": 50,
+              "grade": "miss",
+              "cost": 1,
+              "profile": {
+                "id": "precise",
+                "label": "Preciso",
+                "damage": "1d6+1",
+                "halfExtra": "1d4",
+                "quarterExtra": "2d4",
+                "vigorCost": 1,
+                "energyCost": 0,
+                "offensiveEffects": true,
+                "statuses": true,
+                "criticalInjuries": true
+              },
+              "calculationVersion": "core03-sheet-v2",
+              "naturalOnePolicy": "CORE:alwaysCritical",
+              "weapon": "Espada corta",
+              "associatedAttribute": 24,
+              "mastery": 0,
+              "resistance": 1,
+              "modifiedRoll": 77,
+              "naturalResistance": 1,
+              "armorResistance": 0,
+              "thresholds": {
+                "normal": 50,
+                "half": 25,
+                "quarter": 12
+              },
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "targetActor": "enemy-0"
+            },
+            {
+              "kind": "RECOVERY",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "amount": 1,
+              "roll": null,
+              "method": "breathe"
+            },
+            {
+              "kind": "ATTACK_FAILED",
+              "roll": 32,
+              "target": 24,
+              "grade": "miss",
+              "cost": 0,
+              "calculationVersion": "core03-sheet-v2",
+              "naturalOnePolicy": "CORE:alwaysCritical",
+              "weapon": "Picar",
+              "associatedAttribute": 6,
+              "mastery": 10,
+              "resistance": 7,
+              "modifiedRoll": 39,
+              "naturalResistance": 4,
+              "armorResistance": 3,
+              "thresholds": {
+                "normal": 24,
+                "half": 12,
+                "quarter": 6
+              },
+              "actor": "enemy-0",
+              "targetActor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "IMPACT",
+              "roll": 24,
+              "target": 50,
+              "grade": "half",
+              "cost": 1,
+              "profile": {
+                "id": "precise",
+                "label": "Preciso",
+                "damage": "1d6+1",
+                "halfExtra": "1d4",
+                "quarterExtra": "2d4",
+                "vigorCost": 1,
+                "energyCost": 0,
+                "offensiveEffects": true,
+                "statuses": true,
+                "criticalInjuries": true
+              },
+              "calculationVersion": "core03-sheet-v2",
+              "naturalOnePolicy": "CORE:alwaysCritical",
+              "weapon": "Espada corta",
+              "associatedAttribute": 24,
+              "mastery": 0,
+              "resistance": 1,
+              "modifiedRoll": 25,
+              "naturalResistance": 1,
+              "armorResistance": 0,
+              "thresholds": {
+                "normal": 50,
+                "half": 25,
+                "quarter": 12
+              },
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "targetActor": "enemy-0"
+            },
+            {
+              "kind": "DEFENSE",
+              "actor": "enemy-0",
+              "attacker": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "profile": {
+                "id": "precise",
+                "label": "Preciso",
+                "damage": "1d6+1",
+                "halfExtra": "1d4",
+                "quarterExtra": "2d4",
+                "vigorCost": 1,
+                "energyCost": 0,
+                "offensiveEffects": true,
+                "statuses": true,
+                "criticalInjuries": true
+              },
+              "defense": "none",
+              "cost": 0,
+              "roll": null,
+              "target": null,
+              "grade": null,
+              "success": false,
+              "damage": {
+                "intercepted": 0,
+                "residual": 7,
+                "effective": 7,
+                "reduction": 0,
+                "dice": [
+                  {
+                    "expression": "1d6+1",
+                    "faces": [
+                      4
+                    ],
+                    "total": 5
+                  },
+                  {
+                    "expression": "1d4",
+                    "faces": [
+                      2
+                    ],
+                    "total": 2
+                  }
+                ]
+              },
+              "consequences": []
+            },
+            {
+              "kind": "RECOVERY",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "amount": 1,
+              "roll": null,
+              "method": "breathe"
+            },
+            {
+              "kind": "ATTACK_FAILED",
+              "roll": 18,
+              "target": 24,
+              "grade": "miss",
+              "cost": 0,
+              "calculationVersion": "core03-sheet-v2",
+              "naturalOnePolicy": "CORE:alwaysCritical",
+              "weapon": "Picar",
+              "associatedAttribute": 6,
+              "mastery": 10,
+              "resistance": 7,
+              "modifiedRoll": 25,
+              "naturalResistance": 4,
+              "armorResistance": 3,
+              "thresholds": {
+                "normal": 24,
+                "half": 12,
+                "quarter": 6
+              },
+              "actor": "enemy-0",
+              "targetActor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "IMPACT",
+              "roll": 6,
+              "target": 50,
+              "grade": "quarter",
+              "cost": 1,
+              "profile": {
+                "id": "precise",
+                "label": "Preciso",
+                "damage": "1d6+1",
+                "halfExtra": "1d4",
+                "quarterExtra": "2d4",
+                "vigorCost": 1,
+                "energyCost": 0,
+                "offensiveEffects": true,
+                "statuses": true,
+                "criticalInjuries": true
+              },
+              "calculationVersion": "core03-sheet-v2",
+              "naturalOnePolicy": "CORE:alwaysCritical",
+              "weapon": "Espada corta",
+              "associatedAttribute": 24,
+              "mastery": 0,
+              "resistance": 1,
+              "modifiedRoll": 7,
+              "naturalResistance": 1,
+              "armorResistance": 0,
+              "thresholds": {
+                "normal": 50,
+                "half": 25,
+                "quarter": 12
+              },
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "targetActor": "enemy-0"
+            },
+            {
+              "kind": "DEFENSE",
+              "actor": "enemy-0",
+              "attacker": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "profile": {
+                "id": "precise",
+                "label": "Preciso",
+                "damage": "1d6+1",
+                "halfExtra": "1d4",
+                "quarterExtra": "2d4",
+                "vigorCost": 1,
+                "energyCost": 0,
+                "offensiveEffects": true,
+                "statuses": true,
+                "criticalInjuries": true
+              },
+              "defense": "none",
+              "cost": 0,
+              "roll": null,
+              "target": null,
+              "grade": null,
+              "success": false,
+              "damage": {
+                "intercepted": 0,
+                "residual": 11,
+                "effective": 11,
+                "reduction": 0,
+                "dice": [
+                  {
+                    "expression": "1d6+1",
+                    "faces": [
+                      4
+                    ],
+                    "total": 5
+                  },
+                  {
+                    "expression": "2d4",
+                    "faces": [
+                      3,
+                      3
+                    ],
+                    "total": 6
+                  }
+                ]
+              },
+              "consequences": []
+            }
+          ]
+        },
+        {
+          "wave": 2,
+          "plan": {
+            "index": 2,
+            "variant": 2,
+            "pattern": "frontal",
+            "seeds": {
+              "composition": "30d8ae85d08dd5377c7bed2a37bd33d0b0a9bd07f104e9da0b73bda656a16a3d",
+              "positions": "f075a3ab1e4a482278a309d0119b953fd04d775e7a899ccb17cf0b5286cb3b2b",
+              "generation": "dbc801c7cb92b1c9887b76036c50a7946e749c3e5e4e78ca39bc06ab75410bcb",
+              "combat": "574b08c43b065bc7f53a33c6ba90988fec29f50ee672eed1df285f18e5ea5b96",
+              "rewards": "eeed4758af00830cd968b54a702e5dfae0ab684e1e5cd728b6e785a111c485be"
+            },
+            "setup": {
+              "schemaVersion": 1,
+              "seed": "574b08c43b065bc7f53a33c6ba90988fec29f50ee672eed1df285f18e5ea5b96",
+              "rngStreams": "isolated-streams-v2",
+              "mapLabel": "Coliseo · Nivel 1 · Oleada 2/3",
+              "player": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "playerTeam": [
+                "c4b9d39a-ac60-4554-8b58-11600a7da269"
+              ],
+              "aggressor": "enemies",
+              "zones": [
+                {
+                  "id": "-2,0",
+                  "q": -2,
+                  "r": 0
+                },
+                {
+                  "id": "-2,1",
+                  "q": -2,
+                  "r": 1
+                },
+                {
+                  "id": "-2,2",
+                  "q": -2,
+                  "r": 2
+                },
+                {
+                  "id": "-1,-1",
+                  "q": -1,
+                  "r": -1
+                },
+                {
+                  "id": "-1,0",
+                  "q": -1,
+                  "r": 0
+                },
+                {
+                  "id": "-1,1",
+                  "q": -1,
+                  "r": 1
+                },
+                {
+                  "id": "-1,2",
+                  "q": -1,
+                  "r": 2
+                },
+                {
+                  "id": "0,-2",
+                  "q": 0,
+                  "r": -2
+                },
+                {
+                  "id": "0,-1",
+                  "q": 0,
+                  "r": -1
+                },
+                {
+                  "id": "0,0",
+                  "q": 0,
+                  "r": 0
+                },
+                {
+                  "id": "0,1",
+                  "q": 0,
+                  "r": 1
+                },
+                {
+                  "id": "0,2",
+                  "q": 0,
+                  "r": 2
+                },
+                {
+                  "id": "1,-2",
+                  "q": 1,
+                  "r": -2
+                },
+                {
+                  "id": "1,-1",
+                  "q": 1,
+                  "r": -1
+                },
+                {
+                  "id": "1,0",
+                  "q": 1,
+                  "r": 0
+                },
+                {
+                  "id": "1,1",
+                  "q": 1,
+                  "r": 1
+                },
+                {
+                  "id": "2,-2",
+                  "q": 2,
+                  "r": -2
+                },
+                {
+                  "id": "2,-1",
+                  "q": 2,
+                  "r": -1
+                },
+                {
+                  "id": "2,0",
+                  "q": 2,
+                  "r": 0
+                }
+              ],
+              "participants": [
+                {
+                  "fighter": {
+                    "id": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+                    "schemaVersion": 3,
+                    "rulesVersion": "core03-sheet-v2",
+                    "catalogVersion": "creation-catalog-2026-11-24-v3",
+                    "source": {
+                      "sourceDoc": "CORE02 + CORE03 + perfil de ensayo autorizado",
+                      "sourceSection": "creation-resistance-4-v1 · Resistencia provisional del banco",
+                      "status": "BANCO_DE_PRUEBAS"
+                    },
+                    "sheet": {
+                      "name": "Watchman de ensayo",
+                      "role": "watchman",
+                      "attributes": {
+                        "strength": 24,
+                        "dexterity": 24,
+                        "perception": 20,
+                        "will": 24,
+                        "knowledge": 24,
+                        "presence": 15
+                      },
+                      "training": {
+                        "dominio_de_armas_tecnologicas_manuales": 34,
+                        "alerta": 24,
+                        "temple": 30,
+                        "esquivar": 32,
+                        "aguante": 31,
+                        "supervivencia": 22,
+                        "defensa_psiquica": 22,
+                        "atletismo": 20,
+                        "lucha": 18,
+                        "sigilo": 0,
+                        "acrobacia": 0,
+                        "manipulacion": 0,
+                        "rastrear": 0,
+                        "orientacion": 0,
+                        "intuicion": 0,
+                        "concentracion": 0,
+                        "reparar": 0,
+                        "primeros_auxilios": 0,
+                        "instituciones": 0,
+                        "investigacion": 0,
+                        "persuasion": 0,
+                        "engano": 0,
+                        "intimidacion": 0,
+                        "etiqueta": 0,
+                        "interpretacion": 0,
+                        "alert": 24,
+                        "dodge": 32,
+                        "endurance": 31,
+                        "firstAid": 0,
+                        "deception": 0,
+                        "intuition": 0
+                      },
+                      "mastery": {
+                        "swords": 0,
+                        "daggers": 0,
+                        "axes": 0,
+                        "maces": 0,
+                        "heavy": 0,
+                        "sabers": 0,
+                        "spears": 0,
+                        "manualTechnology": 34,
+                        "throwing": 0,
+                        "bows": 0,
+                        "firearms": 0,
+                        "advancedTechnology": 0
+                      }
+                    },
+                    "health": 50,
+                    "healthMax": 50,
+                    "vigor": 9,
+                    "vigorMax": 9,
+                    "naturalResistance": 4,
+                    "mastery": 0,
+                    "dodge": 82,
+                    "parry": 50,
+                    "alert": 66,
+                    "endurance": 81,
+                    "injections": {
+                      "stamina": 0,
+                      "medical": 0
+                    },
+                    "recovery": "none",
+                    "weapon": {
+                      "model": {
+                        "schemaVersion": 1,
+                        "id": "espada-corta",
+                        "revision": 2,
+                        "label": "Espada corta",
+                        "durability": null,
+                        "wear": null,
+                        "category": "light",
+                        "skill": {
+                          "attribute": "strength",
+                          "domain": "swords"
+                        },
+                        "damage": "1d6+1",
+                        "halfExtra": "1d4",
+                        "quarterExtra": "2d4",
+                        "damageType": "slashing",
+                        "reach": "short",
+                        "extendedReach": null,
+                        "parryCapacity": null,
+                        "energyPerAttack": 0,
+                        "perk": "Ágil",
+                        "status": "experimental",
+                        "attackProfiles": {
+                          "version": "weapon-attack-profiles-v1",
+                          "catalogVersion": "core03-weapon-profiles-2026-12-03-v1",
+                          "physicalWeaponId": "espada-corta",
+                          "mode": "physical",
+                          "profiles": [
+                            {
+                              "id": "contained",
+                              "label": "Contenido",
+                              "damage": "1d4",
+                              "halfExtra": "1",
+                              "quarterExtra": "2",
+                              "vigorCost": 0,
+                              "energyCost": 0,
+                              "offensiveEffects": false,
+                              "statuses": false,
+                              "criticalInjuries": false
+                            },
+                            {
+                              "id": "precise",
+                              "label": "Preciso",
+                              "damage": "1d6+1",
+                              "halfExtra": "1d4",
+                              "quarterExtra": "2d4",
+                              "vigorCost": 1,
+                              "energyCost": 0,
+                              "offensiveEffects": true,
+                              "statuses": true,
+                              "criticalInjuries": true
+                            }
+                          ]
+                        }
+                      },
+                      "remaining": null
+                    },
+                    "actorType": "human",
+                    "mentalHealth": 50,
+                    "mentalHealthMax": 50,
+                    "hands": {
+                      "right": "weapon",
+                      "left": null
+                    },
+                    "armor": {
+                      "model": {
+                        "weightClass": "light",
+                        "schemaVersion": 1,
+                        "id": "ligera",
+                        "revision": 1,
+                        "label": "Ligera",
+                        "durability": 8,
+                        "wear": null,
+                        "protection": 3,
+                        "resistanceBonus": 3,
+                        "directReduction": 0,
+                        "status": "experimental"
+                      },
+                      "remaining": 8
+                    },
+                    "shield": null,
+                    "firstAid": 50
+                  },
+                  "zone": "0,0"
+                },
+                {
+                  "fighter": {
+                    "id": "enemy-0",
+                    "schemaVersion": 3,
+                    "rulesVersion": "core03-sheet-v2",
+                    "catalogVersion": "coliseum-operational-v1",
+                    "source": {
+                      "sourceDoc": "The Night Land · W. H. Hodgson · https://www.gutenberg.org/cache/epub/10662/pg10662.html.utf8",
+                      "sourceSection": "Fauna junto a pozos de fuego y seres punzantes sin especie identificada. Nombres y todas las cifras: plan de ensayo 2.1, no canon literario ni CORE.",
+                      "status": "BANCO_DE_PRUEBAS"
+                    },
+                    "health": 17,
+                    "healthMax": 17,
+                    "vigor": 0,
+                    "vigorMax": 0,
+                    "naturalResistance": 3,
+                    "mastery": 10,
+                    "dodge": 0,
+                    "parry": 0,
+                    "alert": 19,
+                    "endurance": 0,
+                    "recovery": "none",
+                    "weapon": {
+                      "model": {
+                        "schemaVersion": 1,
+                        "id": "scorpion_sting",
+                        "revision": 1,
+                        "label": "Picadura",
+                        "durability": null,
+                        "wear": null,
+                        "category": "light",
+                        "damage": "1d4",
+                        "halfExtra": "1d2",
+                        "quarterExtra": "2d2",
+                        "damageType": "piercing",
+                        "reach": "short",
+                        "extendedReach": null,
+                        "parryCapacity": null,
+                        "energyPerAttack": 0,
+                        "vigorCost": 0,
+                        "twoHanded": false,
+                        "status": "experimental"
+                      },
+                      "remaining": null
+                    },
+                    "actorType": "creature",
+                    "creatureActions": [
+                      {
+                        "model": {
+                          "schemaVersion": 1,
+                          "id": "scorpion_sting",
+                          "revision": 1,
+                          "label": "Picadura",
+                          "durability": null,
+                          "wear": null,
+                          "category": "light",
+                          "damage": "1d4",
+                          "halfExtra": "1d2",
+                          "quarterExtra": "2d2",
+                          "damageType": "piercing",
+                          "reach": "short",
+                          "extendedReach": null,
+                          "parryCapacity": null,
+                          "energyPerAttack": 0,
+                          "vigorCost": 0,
+                          "twoHanded": false,
+                          "status": "experimental"
+                        },
+                        "attributeKey": "strength",
+                        "value": 10
+                      }
+                    ],
+                    "creatureAttributes": {
+                      "strength": 11,
+                      "dexterity": 7,
+                      "perception": 6,
+                      "will": 8,
+                      "intelligence": 1,
+                      "presence": 1,
+                      "instinct": 6
+                    },
+                    "creatureSkills": {
+                      "alert": {
+                        "attributeKey": "perception",
+                        "value": 5
+                      }
+                    },
+                    "vigorAbsent": true,
+                    "mentalHealth": 14,
+                    "mentalHealthMax": 14,
+                    "profileId": "fire_pit_scorpion",
+                    "unresolvedMechanics": [],
+                    "ai": {
+                      "priorities": [
+                        "attack",
+                        "approach",
+                        "recover",
+                        "end"
+                      ],
+                      "defenses": [
+                        "none"
+                      ],
+                      "objective": "nearest",
+                      "recoverAt": 2,
+                      "fleeAt": null,
+                      "takeOpportunity": true
+                    },
+                    "armor": null,
+                    "shield": null
+                  },
+                  "zone": "-2,2"
+                }
+              ],
+              "roundLimit": 100,
+              "stopAtIncapacitation": true,
+              "light": "sufficient",
+              "disabled": {
+                "opportunities": false,
+                "preparedActions": false,
+                "stabilization": false
+              },
+              "maneuvers": {
+                "version": 1,
+                "kickVigor": 1,
+                "sneakVigor": 1,
+                "sweepSurcharge": 1
+              },
+              "rules": {
+                "calculationVersion": "core03-sheet-v2",
+                "combatVersion": "core03-combat-v2",
+                "weaponDomainPolicy": "bonus-plus-domain-v1",
+                "fumbleConsequences": false,
+                "criticalInjuries": false,
+                "dodgeDisplacement": false,
+                "equipmentWear": false,
+                "defenseOverflow": false,
+                "attackProfilesVersion": "core03-combat-vigor-v1",
+                "preparationsVersion": "active-preparations-v1",
+                "vigorAIVersion": "combat-ai-vigor-v1",
+                "opportunityTriggerVersion": "zone-exit-opportunity-v2",
+                "technologyVersion": "body-technology-v1"
+              }
+            }
+          },
+          "outcome": "won_encounter",
+          "round": 6,
+          "actions": 29,
+          "before": {
+            "health": 50,
+            "mental": 50,
+            "vigor": 9,
+            "consumables": {
+              "stamina": 0,
+              "medical": 0
+            },
+            "armor": 8,
+            "weapons": [
+              null,
+              null
+            ]
+          },
+          "after": {
+            "health": 50,
+            "mental": 50,
+            "vigor": 8,
+            "consumables": {
+              "stamina": 0,
+              "medical": 0
+            },
+            "armor": 8,
+            "weapons": [
+              null,
+              null
+            ]
+          },
+          "profiles": [
+            {
+              "kind": "move",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "zone": "-1,1"
+            },
+            {
+              "kind": "run",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "zone": "-2,2"
+            },
+            {
+              "kind": "end",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "attack",
+              "actor": "enemy-0",
+              "target": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "end",
+              "actor": "enemy-0"
+            },
+            {
+              "kind": "attack",
+              "profile": "precise",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "target": "enemy-0"
+            },
+            {
+              "kind": "breathe",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "end",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "attack",
+              "actor": "enemy-0",
+              "target": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "end",
+              "actor": "enemy-0"
+            },
+            {
+              "kind": "attack",
+              "profile": "precise",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "target": "enemy-0"
+            },
+            {
+              "kind": "defend",
+              "actor": "enemy-0",
+              "defense": "none"
+            },
+            {
+              "kind": "breathe",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "end",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "attack",
+              "actor": "enemy-0",
+              "target": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "end",
+              "actor": "enemy-0"
+            },
+            {
+              "kind": "attack",
+              "profile": "precise",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "target": "enemy-0"
+            },
+            {
+              "kind": "breathe",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "end",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "attack",
+              "actor": "enemy-0",
+              "target": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "end",
+              "actor": "enemy-0"
+            },
+            {
+              "kind": "attack",
+              "profile": "precise",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "target": "enemy-0"
+            },
+            {
+              "kind": "defend",
+              "actor": "enemy-0",
+              "defense": "none"
+            },
+            {
+              "kind": "breathe",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "end",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "attack",
+              "actor": "enemy-0",
+              "target": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "end",
+              "actor": "enemy-0"
+            },
+            {
+              "kind": "attack",
+              "profile": "precise",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "target": "enemy-0"
+            },
+            {
+              "kind": "defend",
+              "actor": "enemy-0",
+              "defense": "none"
+            }
+          ],
+          "events": [
+            {
+              "kind": "ZONE_ENTRY",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "from": "0,0",
+              "zone": "-1,1"
+            },
+            {
+              "kind": "MOVE",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "from": "0,0",
+              "zone": "-1,1"
+            },
+            {
+              "kind": "ZONE_ENTRY",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "from": "-1,1",
+              "zone": "-2,2"
+            },
+            {
+              "kind": "MOVE",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "from": "-1,1",
+              "zone": "-2,2"
+            },
+            {
+              "kind": "ATTACK_FAILED",
+              "roll": 88,
+              "target": 34,
+              "grade": "miss",
+              "cost": 0,
+              "calculationVersion": "core03-sheet-v2",
+              "naturalOnePolicy": "CORE:alwaysCritical",
+              "weapon": "Picadura",
+              "associatedAttribute": 11,
+              "mastery": 10,
+              "resistance": 7,
+              "modifiedRoll": 95,
+              "naturalResistance": 4,
+              "armorResistance": 3,
+              "thresholds": {
+                "normal": 34,
+                "half": 17,
+                "quarter": 8
+              },
+              "actor": "enemy-0",
+              "targetActor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "ATTACK_FAILED",
+              "roll": 97,
+              "target": 50,
+              "grade": "miss",
+              "cost": 1,
+              "profile": {
+                "id": "precise",
+                "label": "Preciso",
+                "damage": "1d6+1",
+                "halfExtra": "1d4",
+                "quarterExtra": "2d4",
+                "vigorCost": 1,
+                "energyCost": 0,
+                "offensiveEffects": true,
+                "statuses": true,
+                "criticalInjuries": true
+              },
+              "calculationVersion": "core03-sheet-v2",
+              "naturalOnePolicy": "CORE:alwaysCritical",
+              "weapon": "Espada corta",
+              "associatedAttribute": 24,
+              "mastery": 0,
+              "resistance": 3,
+              "modifiedRoll": 100,
+              "naturalResistance": 3,
+              "armorResistance": 0,
+              "thresholds": {
+                "normal": 50,
+                "half": 25,
+                "quarter": 12
+              },
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "targetActor": "enemy-0"
+            },
+            {
+              "kind": "RECOVERY",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "amount": 1,
+              "roll": null,
+              "method": "breathe"
+            },
+            {
+              "kind": "ATTACK_FAILED",
+              "roll": 89,
+              "target": 34,
+              "grade": "miss",
+              "cost": 0,
+              "calculationVersion": "core03-sheet-v2",
+              "naturalOnePolicy": "CORE:alwaysCritical",
+              "weapon": "Picadura",
+              "associatedAttribute": 11,
+              "mastery": 10,
+              "resistance": 7,
+              "modifiedRoll": 96,
+              "naturalResistance": 4,
+              "armorResistance": 3,
+              "thresholds": {
+                "normal": 34,
+                "half": 17,
+                "quarter": 8
+              },
+              "actor": "enemy-0",
+              "targetActor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "IMPACT",
+              "roll": 42,
+              "target": 50,
+              "grade": "normal",
+              "cost": 1,
+              "profile": {
+                "id": "precise",
+                "label": "Preciso",
+                "damage": "1d6+1",
+                "halfExtra": "1d4",
+                "quarterExtra": "2d4",
+                "vigorCost": 1,
+                "energyCost": 0,
+                "offensiveEffects": true,
+                "statuses": true,
+                "criticalInjuries": true
+              },
+              "calculationVersion": "core03-sheet-v2",
+              "naturalOnePolicy": "CORE:alwaysCritical",
+              "weapon": "Espada corta",
+              "associatedAttribute": 24,
+              "mastery": 0,
+              "resistance": 3,
+              "modifiedRoll": 45,
+              "naturalResistance": 3,
+              "armorResistance": 0,
+              "thresholds": {
+                "normal": 50,
+                "half": 25,
+                "quarter": 12
+              },
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "targetActor": "enemy-0"
+            },
+            {
+              "kind": "DEFENSE",
+              "actor": "enemy-0",
+              "attacker": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "profile": {
+                "id": "precise",
+                "label": "Preciso",
+                "damage": "1d6+1",
+                "halfExtra": "1d4",
+                "quarterExtra": "2d4",
+                "vigorCost": 1,
+                "energyCost": 0,
+                "offensiveEffects": true,
+                "statuses": true,
+                "criticalInjuries": true
+              },
+              "defense": "none",
+              "cost": 0,
+              "roll": null,
+              "target": null,
+              "grade": null,
+              "success": false,
+              "damage": {
+                "intercepted": 0,
+                "residual": 5,
+                "effective": 5,
+                "reduction": 0,
+                "dice": [
+                  {
+                    "expression": "1d6+1",
+                    "faces": [
+                      4
+                    ],
+                    "total": 5
+                  }
+                ]
+              },
+              "consequences": []
+            },
+            {
+              "kind": "RECOVERY",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "amount": 1,
+              "roll": null,
+              "method": "breathe"
+            },
+            {
+              "kind": "ATTACK_FAILED",
+              "roll": 55,
+              "target": 34,
+              "grade": "miss",
+              "cost": 0,
+              "calculationVersion": "core03-sheet-v2",
+              "naturalOnePolicy": "CORE:alwaysCritical",
+              "weapon": "Picadura",
+              "associatedAttribute": 11,
+              "mastery": 10,
+              "resistance": 7,
+              "modifiedRoll": 62,
+              "naturalResistance": 4,
+              "armorResistance": 3,
+              "thresholds": {
+                "normal": 34,
+                "half": 17,
+                "quarter": 8
+              },
+              "actor": "enemy-0",
+              "targetActor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "ATTACK_FAILED",
+              "roll": 100,
+              "target": 50,
+              "grade": "fumble",
+              "cost": 1,
+              "profile": {
+                "id": "precise",
+                "label": "Preciso",
+                "damage": "1d6+1",
+                "halfExtra": "1d4",
+                "quarterExtra": "2d4",
+                "vigorCost": 1,
+                "energyCost": 0,
+                "offensiveEffects": true,
+                "statuses": true,
+                "criticalInjuries": true
+              },
+              "calculationVersion": "core03-sheet-v2",
+              "naturalOnePolicy": "CORE:alwaysCritical",
+              "weapon": "Espada corta",
+              "associatedAttribute": 24,
+              "mastery": 0,
+              "resistance": 3,
+              "modifiedRoll": 103,
+              "naturalResistance": 3,
+              "armorResistance": 0,
+              "thresholds": {
+                "normal": 50,
+                "half": 25,
+                "quarter": 12
+              },
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "targetActor": "enemy-0"
+            },
+            {
+              "kind": "RECOVERY",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "amount": 1,
+              "roll": null,
+              "method": "breathe"
+            },
+            {
+              "kind": "ATTACK_FAILED",
+              "roll": 85,
+              "target": 34,
+              "grade": "miss",
+              "cost": 0,
+              "calculationVersion": "core03-sheet-v2",
+              "naturalOnePolicy": "CORE:alwaysCritical",
+              "weapon": "Picadura",
+              "associatedAttribute": 11,
+              "mastery": 10,
+              "resistance": 7,
+              "modifiedRoll": 92,
+              "naturalResistance": 4,
+              "armorResistance": 3,
+              "thresholds": {
+                "normal": 34,
+                "half": 17,
+                "quarter": 8
+              },
+              "actor": "enemy-0",
+              "targetActor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "IMPACT",
+              "roll": 11,
+              "target": 50,
+              "grade": "half",
+              "cost": 1,
+              "profile": {
+                "id": "precise",
+                "label": "Preciso",
+                "damage": "1d6+1",
+                "halfExtra": "1d4",
+                "quarterExtra": "2d4",
+                "vigorCost": 1,
+                "energyCost": 0,
+                "offensiveEffects": true,
+                "statuses": true,
+                "criticalInjuries": true
+              },
+              "calculationVersion": "core03-sheet-v2",
+              "naturalOnePolicy": "CORE:alwaysCritical",
+              "weapon": "Espada corta",
+              "associatedAttribute": 24,
+              "mastery": 0,
+              "resistance": 3,
+              "modifiedRoll": 14,
+              "naturalResistance": 3,
+              "armorResistance": 0,
+              "thresholds": {
+                "normal": 50,
+                "half": 25,
+                "quarter": 12
+              },
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "targetActor": "enemy-0"
+            },
+            {
+              "kind": "DEFENSE",
+              "actor": "enemy-0",
+              "attacker": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "profile": {
+                "id": "precise",
+                "label": "Preciso",
+                "damage": "1d6+1",
+                "halfExtra": "1d4",
+                "quarterExtra": "2d4",
+                "vigorCost": 1,
+                "energyCost": 0,
+                "offensiveEffects": true,
+                "statuses": true,
+                "criticalInjuries": true
+              },
+              "defense": "none",
+              "cost": 0,
+              "roll": null,
+              "target": null,
+              "grade": null,
+              "success": false,
+              "damage": {
+                "intercepted": 0,
+                "residual": 7,
+                "effective": 7,
+                "reduction": 0,
+                "dice": [
+                  {
+                    "expression": "1d6+1",
+                    "faces": [
+                      5
+                    ],
+                    "total": 6
+                  },
+                  {
+                    "expression": "1d4",
+                    "faces": [
+                      1
+                    ],
+                    "total": 1
+                  }
+                ]
+              },
+              "consequences": []
+            },
+            {
+              "kind": "RECOVERY",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "amount": 1,
+              "roll": null,
+              "method": "breathe"
+            },
+            {
+              "kind": "ATTACK_FAILED",
+              "roll": 86,
+              "target": 34,
+              "grade": "miss",
+              "cost": 0,
+              "calculationVersion": "core03-sheet-v2",
+              "naturalOnePolicy": "CORE:alwaysCritical",
+              "weapon": "Picadura",
+              "associatedAttribute": 11,
+              "mastery": 10,
+              "resistance": 7,
+              "modifiedRoll": 93,
+              "naturalResistance": 4,
+              "armorResistance": 3,
+              "thresholds": {
+                "normal": 34,
+                "half": 17,
+                "quarter": 8
+              },
+              "actor": "enemy-0",
+              "targetActor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "IMPACT",
+              "roll": 1,
+              "target": 50,
+              "grade": "critical",
+              "cost": 1,
+              "profile": {
+                "id": "precise",
+                "label": "Preciso",
+                "damage": "1d6+1",
+                "halfExtra": "1d4",
+                "quarterExtra": "2d4",
+                "vigorCost": 1,
+                "energyCost": 0,
+                "offensiveEffects": true,
+                "statuses": true,
+                "criticalInjuries": true
+              },
+              "calculationVersion": "core03-sheet-v2",
+              "naturalOnePolicy": "CORE:alwaysCritical",
+              "weapon": "Espada corta",
+              "associatedAttribute": 24,
+              "mastery": 0,
+              "resistance": 3,
+              "modifiedRoll": 4,
+              "naturalResistance": 3,
+              "armorResistance": 0,
+              "thresholds": {
+                "normal": 50,
+                "half": 25,
+                "quarter": 12
+              },
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "targetActor": "enemy-0"
+            },
+            {
+              "kind": "DEFENSE",
+              "actor": "enemy-0",
+              "attacker": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "profile": {
+                "id": "precise",
+                "label": "Preciso",
+                "damage": "1d6+1",
+                "halfExtra": "1d4",
+                "quarterExtra": "2d4",
+                "vigorCost": 1,
+                "energyCost": 0,
+                "offensiveEffects": true,
+                "statuses": true,
+                "criticalInjuries": true
+              },
+              "defense": "none",
+              "cost": 0,
+              "roll": null,
+              "target": null,
+              "grade": null,
+              "success": false,
+              "damage": {
+                "intercepted": 0,
+                "residual": 9,
+                "effective": 9,
+                "reduction": 0,
+                "dice": [
+                  {
+                    "expression": "1d6+1",
+                    "faces": [
+                      2
+                    ],
+                    "total": 3
+                  },
+                  {
+                    "expression": "2d4",
+                    "faces": [
+                      2,
+                      4
+                    ],
+                    "total": 6
+                  }
+                ]
+              },
+              "consequences": []
+            }
+          ]
+        },
+        {
+          "wave": 3,
+          "plan": {
+            "index": 3,
+            "variant": 1,
+            "pattern": "frontal",
+            "seeds": {
+              "composition": "ad1d4e1e282e52165e24d6e55aa922c8faaeaa576187f9eb34732d8df7efa996",
+              "positions": "fbea3e8e5c5d543ae5c0263d619957331d528d11540283325a18a00dbc3759ab",
+              "generation": "75661e123aa1b11d012ae663738a79531274681d5897b92034784d1be6351f39",
+              "combat": "9e40ba233da1aa183bd45556618947bea71234f04b0f208e3ae8b77b84bd6714",
+              "rewards": "5ba9c03066b9926ce91c50a9e0f57a5a1466a43265573439c724bdd2492910ab"
+            },
+            "setup": {
+              "schemaVersion": 1,
+              "seed": "9e40ba233da1aa183bd45556618947bea71234f04b0f208e3ae8b77b84bd6714",
+              "rngStreams": "isolated-streams-v2",
+              "mapLabel": "Coliseo · Nivel 1 · Oleada 3/3",
+              "player": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "playerTeam": [
+                "c4b9d39a-ac60-4554-8b58-11600a7da269"
+              ],
+              "aggressor": "enemies",
+              "zones": [
+                {
+                  "id": "-2,0",
+                  "q": -2,
+                  "r": 0
+                },
+                {
+                  "id": "-2,1",
+                  "q": -2,
+                  "r": 1
+                },
+                {
+                  "id": "-2,2",
+                  "q": -2,
+                  "r": 2
+                },
+                {
+                  "id": "-1,-1",
+                  "q": -1,
+                  "r": -1
+                },
+                {
+                  "id": "-1,0",
+                  "q": -1,
+                  "r": 0
+                },
+                {
+                  "id": "-1,1",
+                  "q": -1,
+                  "r": 1
+                },
+                {
+                  "id": "-1,2",
+                  "q": -1,
+                  "r": 2
+                },
+                {
+                  "id": "0,-2",
+                  "q": 0,
+                  "r": -2
+                },
+                {
+                  "id": "0,-1",
+                  "q": 0,
+                  "r": -1
+                },
+                {
+                  "id": "0,0",
+                  "q": 0,
+                  "r": 0
+                },
+                {
+                  "id": "0,1",
+                  "q": 0,
+                  "r": 1
+                },
+                {
+                  "id": "0,2",
+                  "q": 0,
+                  "r": 2
+                },
+                {
+                  "id": "1,-2",
+                  "q": 1,
+                  "r": -2
+                },
+                {
+                  "id": "1,-1",
+                  "q": 1,
+                  "r": -1
+                },
+                {
+                  "id": "1,0",
+                  "q": 1,
+                  "r": 0
+                },
+                {
+                  "id": "1,1",
+                  "q": 1,
+                  "r": 1
+                },
+                {
+                  "id": "2,-2",
+                  "q": 2,
+                  "r": -2
+                },
+                {
+                  "id": "2,-1",
+                  "q": 2,
+                  "r": -1
+                },
+                {
+                  "id": "2,0",
+                  "q": 2,
+                  "r": 0
+                }
+              ],
+              "participants": [
+                {
+                  "fighter": {
+                    "id": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+                    "schemaVersion": 3,
+                    "rulesVersion": "core03-sheet-v2",
+                    "catalogVersion": "creation-catalog-2026-11-24-v3",
+                    "source": {
+                      "sourceDoc": "CORE02 + CORE03 + perfil de ensayo autorizado",
+                      "sourceSection": "creation-resistance-4-v1 · Resistencia provisional del banco",
+                      "status": "BANCO_DE_PRUEBAS"
+                    },
+                    "sheet": {
+                      "name": "Watchman de ensayo",
+                      "role": "watchman",
+                      "attributes": {
+                        "strength": 24,
+                        "dexterity": 24,
+                        "perception": 20,
+                        "will": 24,
+                        "knowledge": 24,
+                        "presence": 15
+                      },
+                      "training": {
+                        "dominio_de_armas_tecnologicas_manuales": 34,
+                        "alerta": 24,
+                        "temple": 30,
+                        "esquivar": 32,
+                        "aguante": 31,
+                        "supervivencia": 22,
+                        "defensa_psiquica": 22,
+                        "atletismo": 20,
+                        "lucha": 18,
+                        "sigilo": 0,
+                        "acrobacia": 0,
+                        "manipulacion": 0,
+                        "rastrear": 0,
+                        "orientacion": 0,
+                        "intuicion": 0,
+                        "concentracion": 0,
+                        "reparar": 0,
+                        "primeros_auxilios": 0,
+                        "instituciones": 0,
+                        "investigacion": 0,
+                        "persuasion": 0,
+                        "engano": 0,
+                        "intimidacion": 0,
+                        "etiqueta": 0,
+                        "interpretacion": 0,
+                        "alert": 24,
+                        "dodge": 32,
+                        "endurance": 31,
+                        "firstAid": 0,
+                        "deception": 0,
+                        "intuition": 0
+                      },
+                      "mastery": {
+                        "swords": 0,
+                        "daggers": 0,
+                        "axes": 0,
+                        "maces": 0,
+                        "heavy": 0,
+                        "sabers": 0,
+                        "spears": 0,
+                        "manualTechnology": 34,
+                        "throwing": 0,
+                        "bows": 0,
+                        "firearms": 0,
+                        "advancedTechnology": 0
+                      }
+                    },
+                    "health": 50,
+                    "healthMax": 50,
+                    "vigor": 9,
+                    "vigorMax": 9,
+                    "naturalResistance": 4,
+                    "mastery": 0,
+                    "dodge": 82,
+                    "parry": 50,
+                    "alert": 66,
+                    "endurance": 81,
+                    "injections": {
+                      "stamina": 0,
+                      "medical": 0
+                    },
+                    "recovery": "none",
+                    "weapon": {
+                      "model": {
+                        "schemaVersion": 1,
+                        "id": "espada-corta",
+                        "revision": 2,
+                        "label": "Espada corta",
+                        "durability": null,
+                        "wear": null,
+                        "category": "light",
+                        "skill": {
+                          "attribute": "strength",
+                          "domain": "swords"
+                        },
+                        "damage": "1d6+1",
+                        "halfExtra": "1d4",
+                        "quarterExtra": "2d4",
+                        "damageType": "slashing",
+                        "reach": "short",
+                        "extendedReach": null,
+                        "parryCapacity": null,
+                        "energyPerAttack": 0,
+                        "perk": "Ágil",
+                        "status": "experimental",
+                        "attackProfiles": {
+                          "version": "weapon-attack-profiles-v1",
+                          "catalogVersion": "core03-weapon-profiles-2026-12-03-v1",
+                          "physicalWeaponId": "espada-corta",
+                          "mode": "physical",
+                          "profiles": [
+                            {
+                              "id": "contained",
+                              "label": "Contenido",
+                              "damage": "1d4",
+                              "halfExtra": "1",
+                              "quarterExtra": "2",
+                              "vigorCost": 0,
+                              "energyCost": 0,
+                              "offensiveEffects": false,
+                              "statuses": false,
+                              "criticalInjuries": false
+                            },
+                            {
+                              "id": "precise",
+                              "label": "Preciso",
+                              "damage": "1d6+1",
+                              "halfExtra": "1d4",
+                              "quarterExtra": "2d4",
+                              "vigorCost": 1,
+                              "energyCost": 0,
+                              "offensiveEffects": true,
+                              "statuses": true,
+                              "criticalInjuries": true
+                            }
+                          ]
+                        }
+                      },
+                      "remaining": null
+                    },
+                    "actorType": "human",
+                    "mentalHealth": 50,
+                    "mentalHealthMax": 50,
+                    "hands": {
+                      "right": "weapon",
+                      "left": null
+                    },
+                    "armor": {
+                      "model": {
+                        "weightClass": "light",
+                        "schemaVersion": 1,
+                        "id": "ligera",
+                        "revision": 1,
+                        "label": "Ligera",
+                        "durability": 8,
+                        "wear": null,
+                        "protection": 3,
+                        "resistanceBonus": 3,
+                        "directReduction": 0,
+                        "status": "experimental"
+                      },
+                      "remaining": 8
+                    },
+                    "shield": null,
+                    "firstAid": 50
+                  },
+                  "zone": "0,0"
+                },
+                {
+                  "fighter": {
+                    "id": "enemy-0",
+                    "schemaVersion": 3,
+                    "rulesVersion": "core03-sheet-v2",
+                    "catalogVersion": "coliseum-operational-v1",
+                    "source": {
+                      "sourceDoc": "The Night Land · W. H. Hodgson · https://www.gutenberg.org/cache/epub/10662/pg10662.html.utf8",
+                      "sourceSection": "Fauna junto a pozos de fuego y seres punzantes sin especie identificada. Nombres y todas las cifras: plan de ensayo 2.1, no canon literario ni CORE.",
+                      "status": "BANCO_DE_PRUEBAS"
+                    },
+                    "health": 18,
+                    "healthMax": 18,
+                    "vigor": 0,
+                    "vigorMax": 0,
+                    "naturalResistance": 2,
+                    "mastery": 10,
+                    "dodge": 0,
+                    "parry": 0,
+                    "alert": 19,
+                    "endurance": 0,
+                    "recovery": "none",
+                    "weapon": {
+                      "model": {
+                        "schemaVersion": 1,
+                        "id": "scorpion_sting",
+                        "revision": 1,
+                        "label": "Picadura",
+                        "durability": null,
+                        "wear": null,
+                        "category": "light",
+                        "damage": "1d4",
+                        "halfExtra": "1d2",
+                        "quarterExtra": "2d2",
+                        "damageType": "piercing",
+                        "reach": "short",
+                        "extendedReach": null,
+                        "parryCapacity": null,
+                        "energyPerAttack": 0,
+                        "vigorCost": 0,
+                        "twoHanded": false,
+                        "status": "experimental"
+                      },
+                      "remaining": null
+                    },
+                    "actorType": "creature",
+                    "creatureActions": [
+                      {
+                        "model": {
+                          "schemaVersion": 1,
+                          "id": "scorpion_sting",
+                          "revision": 1,
+                          "label": "Picadura",
+                          "durability": null,
+                          "wear": null,
+                          "category": "light",
+                          "damage": "1d4",
+                          "halfExtra": "1d2",
+                          "quarterExtra": "2d2",
+                          "damageType": "piercing",
+                          "reach": "short",
+                          "extendedReach": null,
+                          "parryCapacity": null,
+                          "energyPerAttack": 0,
+                          "vigorCost": 0,
+                          "twoHanded": false,
+                          "status": "experimental"
+                        },
+                        "attributeKey": "strength",
+                        "value": 10
+                      }
+                    ],
+                    "creatureAttributes": {
+                      "strength": 11,
+                      "dexterity": 10,
+                      "perception": 6,
+                      "will": 8,
+                      "intelligence": 2,
+                      "presence": 2,
+                      "instinct": 6
+                    },
+                    "creatureSkills": {
+                      "alert": {
+                        "attributeKey": "perception",
+                        "value": 5
+                      }
+                    },
+                    "vigorAbsent": true,
+                    "mentalHealth": 13,
+                    "mentalHealthMax": 13,
+                    "profileId": "fire_pit_scorpion",
+                    "unresolvedMechanics": [],
+                    "ai": {
+                      "priorities": [
+                        "attack",
+                        "approach",
+                        "recover",
+                        "end"
+                      ],
+                      "defenses": [
+                        "none"
+                      ],
+                      "objective": "nearest",
+                      "recoverAt": 2,
+                      "fleeAt": null,
+                      "takeOpportunity": true
+                    },
+                    "armor": null,
+                    "shield": null
+                  },
+                  "zone": "-2,2"
+                },
+                {
+                  "fighter": {
+                    "id": "enemy-1",
+                    "schemaVersion": 3,
+                    "rulesVersion": "core03-sheet-v2",
+                    "catalogVersion": "coliseum-operational-v1",
+                    "source": {
+                      "sourceDoc": "The Night Land · W. H. Hodgson · https://www.gutenberg.org/cache/epub/10662/pg10662.html.utf8",
+                      "sourceSection": "Fauna junto a pozos de fuego y seres punzantes sin especie identificada. Nombres y todas las cifras: plan de ensayo 2.1, no canon literario ni CORE.",
+                      "status": "BANCO_DE_PRUEBAS"
+                    },
+                    "health": 19,
+                    "healthMax": 19,
+                    "vigor": 0,
+                    "vigorMax": 0,
+                    "naturalResistance": 3,
+                    "mastery": 10,
+                    "dodge": 0,
+                    "parry": 0,
+                    "alert": 29,
+                    "endurance": 0,
+                    "recovery": "none",
+                    "weapon": {
+                      "model": {
+                        "schemaVersion": 1,
+                        "id": "scorpion_sting",
+                        "revision": 1,
+                        "label": "Picadura",
+                        "durability": null,
+                        "wear": null,
+                        "category": "light",
+                        "damage": "1d4",
+                        "halfExtra": "1d2",
+                        "quarterExtra": "2d2",
+                        "damageType": "piercing",
+                        "reach": "short",
+                        "extendedReach": null,
+                        "parryCapacity": null,
+                        "energyPerAttack": 0,
+                        "vigorCost": 0,
+                        "twoHanded": false,
+                        "status": "experimental"
+                      },
+                      "remaining": null
+                    },
+                    "actorType": "creature",
+                    "creatureActions": [
+                      {
+                        "model": {
+                          "schemaVersion": 1,
+                          "id": "scorpion_sting",
+                          "revision": 1,
+                          "label": "Picadura",
+                          "durability": null,
+                          "wear": null,
+                          "category": "light",
+                          "damage": "1d4",
+                          "halfExtra": "1d2",
+                          "quarterExtra": "2d2",
+                          "damageType": "piercing",
+                          "reach": "short",
+                          "extendedReach": null,
+                          "parryCapacity": null,
+                          "energyPerAttack": 0,
+                          "vigorCost": 0,
+                          "twoHanded": false,
+                          "status": "experimental"
+                        },
+                        "attributeKey": "strength",
+                        "value": 10
+                      }
+                    ],
+                    "creatureAttributes": {
+                      "strength": 13,
+                      "dexterity": 7,
+                      "perception": 11,
+                      "will": 6,
+                      "intelligence": 2,
+                      "presence": 1,
+                      "instinct": 7
+                    },
+                    "creatureSkills": {
+                      "alert": {
+                        "attributeKey": "perception",
+                        "value": 5
+                      }
+                    },
+                    "vigorAbsent": true,
+                    "mentalHealth": 12,
+                    "mentalHealthMax": 12,
+                    "profileId": "fire_pit_scorpion",
+                    "unresolvedMechanics": [],
+                    "ai": {
+                      "priorities": [
+                        "attack",
+                        "approach",
+                        "recover",
+                        "end"
+                      ],
+                      "defenses": [
+                        "none"
+                      ],
+                      "objective": "nearest",
+                      "recoverAt": 2,
+                      "fleeAt": null,
+                      "takeOpportunity": true
+                    },
+                    "armor": null,
+                    "shield": null
+                  },
+                  "zone": "-1,2"
+                }
+              ],
+              "roundLimit": 100,
+              "stopAtIncapacitation": true,
+              "light": "sufficient",
+              "disabled": {
+                "opportunities": false,
+                "preparedActions": false,
+                "stabilization": false
+              },
+              "maneuvers": {
+                "version": 1,
+                "kickVigor": 1,
+                "sneakVigor": 1,
+                "sweepSurcharge": 1
+              },
+              "rules": {
+                "calculationVersion": "core03-sheet-v2",
+                "combatVersion": "core03-combat-v2",
+                "weaponDomainPolicy": "bonus-plus-domain-v1",
+                "fumbleConsequences": false,
+                "criticalInjuries": false,
+                "dodgeDisplacement": false,
+                "equipmentWear": false,
+                "defenseOverflow": false,
+                "attackProfilesVersion": "core03-combat-vigor-v1",
+                "preparationsVersion": "active-preparations-v1",
+                "vigorAIVersion": "combat-ai-vigor-v1",
+                "opportunityTriggerVersion": "zone-exit-opportunity-v2",
+                "technologyVersion": "body-technology-v1"
+              }
+            }
+          },
+          "outcome": "won_encounter",
+          "round": 17,
+          "actions": 118,
+          "before": {
+            "health": 50,
+            "mental": 50,
+            "vigor": 9,
+            "consumables": {
+              "stamina": 0,
+              "medical": 0
+            },
+            "armor": 8,
+            "weapons": [
+              null,
+              null
+            ]
+          },
+          "after": {
+            "health": 28,
+            "mental": 50,
+            "vigor": 0,
+            "consumables": {
+              "stamina": 0,
+              "medical": 0
+            },
+            "armor": 8,
+            "weapons": [
+              null,
+              null
+            ]
+          },
+          "profiles": [
+            {
+              "kind": "move",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "zone": "0,1"
+            },
+            {
+              "kind": "sneak",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "zone": "-2,2"
+            },
+            {
+              "kind": "end",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "attack",
+              "actor": "enemy-0",
+              "target": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "end",
+              "actor": "enemy-0"
+            },
+            {
+              "kind": "move",
+              "actor": "enemy-1",
+              "zone": "-2,2"
+            },
+            {
+              "kind": "attack",
+              "actor": "enemy-1",
+              "target": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "defend",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "defense": "dodge"
+            },
+            {
+              "kind": "end",
+              "actor": "enemy-1"
+            },
+            {
+              "kind": "attack",
+              "profile": "precise",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "target": "enemy-0"
+            },
+            {
+              "kind": "breathe",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "end",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "attack",
+              "actor": "enemy-0",
+              "target": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "end",
+              "actor": "enemy-0"
+            },
+            {
+              "kind": "attack",
+              "actor": "enemy-1",
+              "target": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "defend",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "defense": "dodge"
+            },
+            {
+              "kind": "end",
+              "actor": "enemy-1"
+            },
+            {
+              "kind": "attack",
+              "profile": "precise",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "target": "enemy-0"
+            },
+            {
+              "kind": "defend",
+              "actor": "enemy-0",
+              "defense": "none"
+            },
+            {
+              "kind": "breathe",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "end",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "attack",
+              "actor": "enemy-0",
+              "target": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "defend",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "defense": "dodge"
+            },
+            {
+              "kind": "end",
+              "actor": "enemy-0"
+            },
+            {
+              "kind": "attack",
+              "actor": "enemy-1",
+              "target": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "defend",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "defense": "dodge"
+            },
+            {
+              "kind": "end",
+              "actor": "enemy-1"
+            },
+            {
+              "kind": "breathe",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "attack",
+              "profile": "precise",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "target": "enemy-0"
+            },
+            {
+              "kind": "end",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "attack",
+              "actor": "enemy-0",
+              "target": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "end",
+              "actor": "enemy-0"
+            },
+            {
+              "kind": "attack",
+              "actor": "enemy-1",
+              "target": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "end",
+              "actor": "enemy-1"
+            },
+            {
+              "kind": "breathe",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "attack",
+              "profile": "precise",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "target": "enemy-0"
+            },
+            {
+              "kind": "defend",
+              "actor": "enemy-0",
+              "defense": "none"
+            },
+            {
+              "kind": "end",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "attack",
+              "actor": "enemy-0",
+              "target": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "end",
+              "actor": "enemy-0"
+            },
+            {
+              "kind": "attack",
+              "actor": "enemy-1",
+              "target": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "end",
+              "actor": "enemy-1"
+            },
+            {
+              "kind": "breathe",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "attack",
+              "profile": "precise",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "target": "enemy-0"
+            },
+            {
+              "kind": "defend",
+              "actor": "enemy-0",
+              "defense": "none"
+            },
+            {
+              "kind": "end",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "attack",
+              "actor": "enemy-0",
+              "target": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "defend",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "defense": "none"
+            },
+            {
+              "kind": "end",
+              "actor": "enemy-0"
+            },
+            {
+              "kind": "attack",
+              "actor": "enemy-1",
+              "target": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "defend",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "defense": "none"
+            },
+            {
+              "kind": "end",
+              "actor": "enemy-1"
+            },
+            {
+              "kind": "breathe",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "attack",
+              "profile": "precise",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "target": "enemy-0"
+            },
+            {
+              "kind": "end",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "attack",
+              "actor": "enemy-0",
+              "target": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "end",
+              "actor": "enemy-0"
+            },
+            {
+              "kind": "attack",
+              "actor": "enemy-1",
+              "target": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "end",
+              "actor": "enemy-1"
+            },
+            {
+              "kind": "breathe",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "attack",
+              "profile": "precise",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "target": "enemy-0"
+            },
+            {
+              "kind": "end",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "attack",
+              "actor": "enemy-0",
+              "target": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "end",
+              "actor": "enemy-0"
+            },
+            {
+              "kind": "attack",
+              "actor": "enemy-1",
+              "target": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "end",
+              "actor": "enemy-1"
+            },
+            {
+              "kind": "breathe",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "attack",
+              "profile": "precise",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "target": "enemy-0"
+            },
+            {
+              "kind": "defend",
+              "actor": "enemy-0",
+              "defense": "none"
+            },
+            {
+              "kind": "end",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "attack",
+              "actor": "enemy-1",
+              "target": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "end",
+              "actor": "enemy-1"
+            },
+            {
+              "kind": "breathe",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "attack",
+              "profile": "precise",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "target": "enemy-1"
+            },
+            {
+              "kind": "end",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "attack",
+              "actor": "enemy-1",
+              "target": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "end",
+              "actor": "enemy-1"
+            },
+            {
+              "kind": "breathe",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "attack",
+              "profile": "precise",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "target": "enemy-1"
+            },
+            {
+              "kind": "end",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "attack",
+              "actor": "enemy-1",
+              "target": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "defend",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "defense": "none"
+            },
+            {
+              "kind": "end",
+              "actor": "enemy-1"
+            },
+            {
+              "kind": "breathe",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "attack",
+              "profile": "precise",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "target": "enemy-1"
+            },
+            {
+              "kind": "defend",
+              "actor": "enemy-1",
+              "defense": "none"
+            },
+            {
+              "kind": "end",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "attack",
+              "actor": "enemy-1",
+              "target": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "defend",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "defense": "none"
+            },
+            {
+              "kind": "end",
+              "actor": "enemy-1"
+            },
+            {
+              "kind": "breathe",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "attack",
+              "profile": "precise",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "target": "enemy-1"
+            },
+            {
+              "kind": "defend",
+              "actor": "enemy-1",
+              "defense": "none"
+            },
+            {
+              "kind": "end",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "attack",
+              "actor": "enemy-1",
+              "target": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "defend",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "defense": "none"
+            },
+            {
+              "kind": "end",
+              "actor": "enemy-1"
+            },
+            {
+              "kind": "breathe",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "attack",
+              "profile": "precise",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "target": "enemy-1"
+            },
+            {
+              "kind": "end",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "attack",
+              "actor": "enemy-1",
+              "target": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "defend",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "defense": "none"
+            },
+            {
+              "kind": "end",
+              "actor": "enemy-1"
+            },
+            {
+              "kind": "breathe",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "attack",
+              "profile": "precise",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "target": "enemy-1"
+            },
+            {
+              "kind": "end",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "attack",
+              "actor": "enemy-1",
+              "target": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "end",
+              "actor": "enemy-1"
+            },
+            {
+              "kind": "breathe",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "attack",
+              "profile": "precise",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "target": "enemy-1"
+            },
+            {
+              "kind": "defend",
+              "actor": "enemy-1",
+              "defense": "none"
+            },
+            {
+              "kind": "end",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "attack",
+              "actor": "enemy-1",
+              "target": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "defend",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "defense": "none"
+            },
+            {
+              "kind": "end",
+              "actor": "enemy-1"
+            },
+            {
+              "kind": "breathe",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "attack",
+              "profile": "precise",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "target": "enemy-1"
+            },
+            {
+              "kind": "defend",
+              "actor": "enemy-1",
+              "defense": "none"
+            }
+          ],
+          "events": [
+            {
+              "kind": "ZONE_ENTRY",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "from": "0,0",
+              "zone": "0,1"
+            },
+            {
+              "kind": "MOVE",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "from": "0,0",
+              "zone": "0,1"
+            },
+            {
+              "kind": "SNEAK",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "roll": 98,
+              "target": 82,
+              "grade": "miss",
+              "cost": 1
+            },
+            {
+              "kind": "ZONE_ENTRY",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "from": "0,1",
+              "zone": "-2,2"
+            },
+            {
+              "kind": "MOVE",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "from": "0,1",
+              "zone": "-2,2"
+            },
+            {
+              "kind": "ATTACK_FAILED",
+              "roll": 94,
+              "target": 34,
+              "grade": "miss",
+              "cost": 0,
+              "calculationVersion": "core03-sheet-v2",
+              "naturalOnePolicy": "CORE:alwaysCritical",
+              "weapon": "Picadura",
+              "associatedAttribute": 11,
+              "mastery": 10,
+              "resistance": 7,
+              "modifiedRoll": 101,
+              "naturalResistance": 4,
+              "armorResistance": 3,
+              "thresholds": {
+                "normal": 34,
+                "half": 17,
+                "quarter": 8
+              },
+              "actor": "enemy-0",
+              "targetActor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "ZONE_ENTRY",
+              "actor": "enemy-1",
+              "from": "-1,2",
+              "zone": "-2,2"
+            },
+            {
+              "kind": "MOVE",
+              "actor": "enemy-1",
+              "from": "-1,2",
+              "zone": "-2,2"
+            },
+            {
+              "kind": "IMPACT",
+              "roll": 20,
+              "target": 38,
+              "grade": "normal",
+              "cost": 0,
+              "calculationVersion": "core03-sheet-v2",
+              "naturalOnePolicy": "CORE:alwaysCritical",
+              "weapon": "Picadura",
+              "associatedAttribute": 13,
+              "mastery": 10,
+              "resistance": 7,
+              "modifiedRoll": 27,
+              "naturalResistance": 4,
+              "armorResistance": 3,
+              "thresholds": {
+                "normal": 38,
+                "half": 19,
+                "quarter": 9
+              },
+              "actor": "enemy-1",
+              "targetActor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "DEFENSE",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "attacker": "enemy-1",
+              "defense": "dodge",
+              "cost": 2,
+              "roll": 20,
+              "target": 82,
+              "grade": "quarter",
+              "success": true,
+              "damage": null
+            },
+            {
+              "kind": "ATTACK_FAILED",
+              "roll": 80,
+              "target": 50,
+              "grade": "miss",
+              "cost": 1,
+              "profile": {
+                "id": "precise",
+                "label": "Preciso",
+                "damage": "1d6+1",
+                "halfExtra": "1d4",
+                "quarterExtra": "2d4",
+                "vigorCost": 1,
+                "energyCost": 0,
+                "offensiveEffects": true,
+                "statuses": true,
+                "criticalInjuries": true
+              },
+              "calculationVersion": "core03-sheet-v2",
+              "naturalOnePolicy": "CORE:alwaysCritical",
+              "weapon": "Espada corta",
+              "associatedAttribute": 24,
+              "mastery": 0,
+              "resistance": 2,
+              "modifiedRoll": 82,
+              "naturalResistance": 2,
+              "armorResistance": 0,
+              "thresholds": {
+                "normal": 50,
+                "half": 25,
+                "quarter": 12
+              },
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "targetActor": "enemy-0"
+            },
+            {
+              "kind": "RECOVERY",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "amount": 1,
+              "roll": null,
+              "method": "breathe"
+            },
+            {
+              "kind": "ATTACK_FAILED",
+              "roll": 29,
+              "target": 34,
+              "grade": "miss",
+              "cost": 0,
+              "calculationVersion": "core03-sheet-v2",
+              "naturalOnePolicy": "CORE:alwaysCritical",
+              "weapon": "Picadura",
+              "associatedAttribute": 11,
+              "mastery": 10,
+              "resistance": 7,
+              "modifiedRoll": 36,
+              "naturalResistance": 4,
+              "armorResistance": 3,
+              "thresholds": {
+                "normal": 34,
+                "half": 17,
+                "quarter": 8
+              },
+              "actor": "enemy-0",
+              "targetActor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "IMPACT",
+              "roll": 24,
+              "target": 38,
+              "grade": "normal",
+              "cost": 0,
+              "calculationVersion": "core03-sheet-v2",
+              "naturalOnePolicy": "CORE:alwaysCritical",
+              "weapon": "Picadura",
+              "associatedAttribute": 13,
+              "mastery": 10,
+              "resistance": 7,
+              "modifiedRoll": 31,
+              "naturalResistance": 4,
+              "armorResistance": 3,
+              "thresholds": {
+                "normal": 38,
+                "half": 19,
+                "quarter": 9
+              },
+              "actor": "enemy-1",
+              "targetActor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "DEFENSE",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "attacker": "enemy-1",
+              "defense": "dodge",
+              "cost": 2,
+              "roll": 74,
+              "target": 82,
+              "grade": "normal",
+              "success": true,
+              "damage": null
+            },
+            {
+              "kind": "IMPACT",
+              "roll": 13,
+              "target": 50,
+              "grade": "half",
+              "cost": 1,
+              "profile": {
+                "id": "precise",
+                "label": "Preciso",
+                "damage": "1d6+1",
+                "halfExtra": "1d4",
+                "quarterExtra": "2d4",
+                "vigorCost": 1,
+                "energyCost": 0,
+                "offensiveEffects": true,
+                "statuses": true,
+                "criticalInjuries": true
+              },
+              "calculationVersion": "core03-sheet-v2",
+              "naturalOnePolicy": "CORE:alwaysCritical",
+              "weapon": "Espada corta",
+              "associatedAttribute": 24,
+              "mastery": 0,
+              "resistance": 2,
+              "modifiedRoll": 15,
+              "naturalResistance": 2,
+              "armorResistance": 0,
+              "thresholds": {
+                "normal": 50,
+                "half": 25,
+                "quarter": 12
+              },
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "targetActor": "enemy-0"
+            },
+            {
+              "kind": "DEFENSE",
+              "actor": "enemy-0",
+              "attacker": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "profile": {
+                "id": "precise",
+                "label": "Preciso",
+                "damage": "1d6+1",
+                "halfExtra": "1d4",
+                "quarterExtra": "2d4",
+                "vigorCost": 1,
+                "energyCost": 0,
+                "offensiveEffects": true,
+                "statuses": true,
+                "criticalInjuries": true
+              },
+              "defense": "none",
+              "cost": 0,
+              "roll": null,
+              "target": null,
+              "grade": null,
+              "success": false,
+              "damage": {
+                "intercepted": 0,
+                "residual": 3,
+                "effective": 3,
+                "reduction": 0,
+                "dice": [
+                  {
+                    "expression": "1d6+1",
+                    "faces": [
+                      1
+                    ],
+                    "total": 2
+                  },
+                  {
+                    "expression": "1d4",
+                    "faces": [
+                      1
+                    ],
+                    "total": 1
+                  }
+                ]
+              },
+              "consequences": []
+            },
+            {
+              "kind": "RECOVERY",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "amount": 1,
+              "roll": null,
+              "method": "breathe"
+            },
+            {
+              "kind": "IMPACT",
+              "roll": 16,
+              "target": 34,
+              "grade": "normal",
+              "cost": 0,
+              "calculationVersion": "core03-sheet-v2",
+              "naturalOnePolicy": "CORE:alwaysCritical",
+              "weapon": "Picadura",
+              "associatedAttribute": 11,
+              "mastery": 10,
+              "resistance": 7,
+              "modifiedRoll": 23,
+              "naturalResistance": 4,
+              "armorResistance": 3,
+              "thresholds": {
+                "normal": 34,
+                "half": 17,
+                "quarter": 8
+              },
+              "actor": "enemy-0",
+              "targetActor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "DEFENSE",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "attacker": "enemy-0",
+              "defense": "dodge",
+              "cost": 2,
+              "roll": 33,
+              "target": 82,
+              "grade": "half",
+              "success": true,
+              "damage": null
+            },
+            {
+              "kind": "IMPACT",
+              "roll": 9,
+              "target": 38,
+              "grade": "half",
+              "cost": 0,
+              "calculationVersion": "core03-sheet-v2",
+              "naturalOnePolicy": "CORE:alwaysCritical",
+              "weapon": "Picadura",
+              "associatedAttribute": 13,
+              "mastery": 10,
+              "resistance": 7,
+              "modifiedRoll": 16,
+              "naturalResistance": 4,
+              "armorResistance": 3,
+              "thresholds": {
+                "normal": 38,
+                "half": 19,
+                "quarter": 9
+              },
+              "actor": "enemy-1",
+              "targetActor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "DEFENSE",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "attacker": "enemy-1",
+              "defense": "dodge",
+              "cost": 2,
+              "roll": 14,
+              "target": 82,
+              "grade": "quarter",
+              "success": true,
+              "damage": null
+            },
+            {
+              "kind": "RECOVERY",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "amount": 1,
+              "roll": null,
+              "method": "breathe"
+            },
+            {
+              "kind": "ATTACK_FAILED",
+              "roll": 74,
+              "target": 50,
+              "grade": "miss",
+              "cost": 1,
+              "profile": {
+                "id": "precise",
+                "label": "Preciso",
+                "damage": "1d6+1",
+                "halfExtra": "1d4",
+                "quarterExtra": "2d4",
+                "vigorCost": 1,
+                "energyCost": 0,
+                "offensiveEffects": true,
+                "statuses": true,
+                "criticalInjuries": true
+              },
+              "calculationVersion": "core03-sheet-v2",
+              "naturalOnePolicy": "CORE:alwaysCritical",
+              "weapon": "Espada corta",
+              "associatedAttribute": 24,
+              "mastery": 0,
+              "resistance": 2,
+              "modifiedRoll": 76,
+              "naturalResistance": 2,
+              "armorResistance": 0,
+              "thresholds": {
+                "normal": 50,
+                "half": 25,
+                "quarter": 12
+              },
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "targetActor": "enemy-0"
+            },
+            {
+              "kind": "ATTACK_FAILED",
+              "roll": 73,
+              "target": 34,
+              "grade": "miss",
+              "cost": 0,
+              "calculationVersion": "core03-sheet-v2",
+              "naturalOnePolicy": "CORE:alwaysCritical",
+              "weapon": "Picadura",
+              "associatedAttribute": 11,
+              "mastery": 10,
+              "resistance": 7,
+              "modifiedRoll": 80,
+              "naturalResistance": 4,
+              "armorResistance": 3,
+              "thresholds": {
+                "normal": 34,
+                "half": 17,
+                "quarter": 8
+              },
+              "actor": "enemy-0",
+              "targetActor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "ATTACK_FAILED",
+              "roll": 44,
+              "target": 38,
+              "grade": "miss",
+              "cost": 0,
+              "calculationVersion": "core03-sheet-v2",
+              "naturalOnePolicy": "CORE:alwaysCritical",
+              "weapon": "Picadura",
+              "associatedAttribute": 13,
+              "mastery": 10,
+              "resistance": 7,
+              "modifiedRoll": 51,
+              "naturalResistance": 4,
+              "armorResistance": 3,
+              "thresholds": {
+                "normal": 38,
+                "half": 19,
+                "quarter": 9
+              },
+              "actor": "enemy-1",
+              "targetActor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "RECOVERY",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "amount": 1,
+              "roll": null,
+              "method": "breathe"
+            },
+            {
+              "kind": "IMPACT",
+              "roll": 45,
+              "target": 50,
+              "grade": "normal",
+              "cost": 1,
+              "profile": {
+                "id": "precise",
+                "label": "Preciso",
+                "damage": "1d6+1",
+                "halfExtra": "1d4",
+                "quarterExtra": "2d4",
+                "vigorCost": 1,
+                "energyCost": 0,
+                "offensiveEffects": true,
+                "statuses": true,
+                "criticalInjuries": true
+              },
+              "calculationVersion": "core03-sheet-v2",
+              "naturalOnePolicy": "CORE:alwaysCritical",
+              "weapon": "Espada corta",
+              "associatedAttribute": 24,
+              "mastery": 0,
+              "resistance": 2,
+              "modifiedRoll": 47,
+              "naturalResistance": 2,
+              "armorResistance": 0,
+              "thresholds": {
+                "normal": 50,
+                "half": 25,
+                "quarter": 12
+              },
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "targetActor": "enemy-0"
+            },
+            {
+              "kind": "DEFENSE",
+              "actor": "enemy-0",
+              "attacker": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "profile": {
+                "id": "precise",
+                "label": "Preciso",
+                "damage": "1d6+1",
+                "halfExtra": "1d4",
+                "quarterExtra": "2d4",
+                "vigorCost": 1,
+                "energyCost": 0,
+                "offensiveEffects": true,
+                "statuses": true,
+                "criticalInjuries": true
+              },
+              "defense": "none",
+              "cost": 0,
+              "roll": null,
+              "target": null,
+              "grade": null,
+              "success": false,
+              "damage": {
+                "intercepted": 0,
+                "residual": 3,
+                "effective": 3,
+                "reduction": 0,
+                "dice": [
+                  {
+                    "expression": "1d6+1",
+                    "faces": [
+                      2
+                    ],
+                    "total": 3
+                  }
+                ]
+              },
+              "consequences": []
+            },
+            {
+              "kind": "ATTACK_FAILED",
+              "roll": 60,
+              "target": 34,
+              "grade": "miss",
+              "cost": 0,
+              "calculationVersion": "core03-sheet-v2",
+              "naturalOnePolicy": "CORE:alwaysCritical",
+              "weapon": "Picadura",
+              "associatedAttribute": 11,
+              "mastery": 10,
+              "resistance": 7,
+              "modifiedRoll": 67,
+              "naturalResistance": 4,
+              "armorResistance": 3,
+              "thresholds": {
+                "normal": 34,
+                "half": 17,
+                "quarter": 8
+              },
+              "actor": "enemy-0",
+              "targetActor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "ATTACK_FAILED",
+              "roll": 58,
+              "target": 38,
+              "grade": "miss",
+              "cost": 0,
+              "calculationVersion": "core03-sheet-v2",
+              "naturalOnePolicy": "CORE:alwaysCritical",
+              "weapon": "Picadura",
+              "associatedAttribute": 13,
+              "mastery": 10,
+              "resistance": 7,
+              "modifiedRoll": 65,
+              "naturalResistance": 4,
+              "armorResistance": 3,
+              "thresholds": {
+                "normal": 38,
+                "half": 19,
+                "quarter": 9
+              },
+              "actor": "enemy-1",
+              "targetActor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "RECOVERY",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "amount": 1,
+              "roll": null,
+              "method": "breathe"
+            },
+            {
+              "kind": "IMPACT",
+              "roll": 8,
+              "target": 50,
+              "grade": "quarter",
+              "cost": 1,
+              "profile": {
+                "id": "precise",
+                "label": "Preciso",
+                "damage": "1d6+1",
+                "halfExtra": "1d4",
+                "quarterExtra": "2d4",
+                "vigorCost": 1,
+                "energyCost": 0,
+                "offensiveEffects": true,
+                "statuses": true,
+                "criticalInjuries": true
+              },
+              "calculationVersion": "core03-sheet-v2",
+              "naturalOnePolicy": "CORE:alwaysCritical",
+              "weapon": "Espada corta",
+              "associatedAttribute": 24,
+              "mastery": 0,
+              "resistance": 2,
+              "modifiedRoll": 10,
+              "naturalResistance": 2,
+              "armorResistance": 0,
+              "thresholds": {
+                "normal": 50,
+                "half": 25,
+                "quarter": 12
+              },
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "targetActor": "enemy-0"
+            },
+            {
+              "kind": "DEFENSE",
+              "actor": "enemy-0",
+              "attacker": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "profile": {
+                "id": "precise",
+                "label": "Preciso",
+                "damage": "1d6+1",
+                "halfExtra": "1d4",
+                "quarterExtra": "2d4",
+                "vigorCost": 1,
+                "energyCost": 0,
+                "offensiveEffects": true,
+                "statuses": true,
+                "criticalInjuries": true
+              },
+              "defense": "none",
+              "cost": 0,
+              "roll": null,
+              "target": null,
+              "grade": null,
+              "success": false,
+              "damage": {
+                "intercepted": 0,
+                "residual": 11,
+                "effective": 11,
+                "reduction": 0,
+                "dice": [
+                  {
+                    "expression": "1d6+1",
+                    "faces": [
+                      6
+                    ],
+                    "total": 7
+                  },
+                  {
+                    "expression": "2d4",
+                    "faces": [
+                      2,
+                      2
+                    ],
+                    "total": 4
+                  }
+                ]
+              },
+              "consequences": []
+            },
+            {
+              "kind": "IMPACT",
+              "roll": 6,
+              "target": 34,
+              "grade": "half",
+              "cost": 0,
+              "calculationVersion": "core03-sheet-v2",
+              "naturalOnePolicy": "CORE:alwaysCritical",
+              "weapon": "Picadura",
+              "associatedAttribute": 11,
+              "mastery": 10,
+              "resistance": 7,
+              "modifiedRoll": 13,
+              "naturalResistance": 4,
+              "armorResistance": 3,
+              "thresholds": {
+                "normal": 34,
+                "half": 17,
+                "quarter": 8
+              },
+              "actor": "enemy-0",
+              "targetActor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "DEFENSE",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "attacker": "enemy-0",
+              "defense": "none",
+              "cost": 0,
+              "roll": null,
+              "target": null,
+              "grade": null,
+              "success": false,
+              "damage": {
+                "intercepted": 0,
+                "residual": 5,
+                "effective": 5,
+                "reduction": 0,
+                "dice": [
+                  {
+                    "expression": "1d4",
+                    "faces": [
+                      4
+                    ],
+                    "total": 4
+                  },
+                  {
+                    "expression": "1d2",
+                    "faces": [
+                      1
+                    ],
+                    "total": 1
+                  }
+                ]
+              },
+              "consequences": []
+            },
+            {
+              "kind": "IMPACT",
+              "roll": 31,
+              "target": 38,
+              "grade": "normal",
+              "cost": 0,
+              "calculationVersion": "core03-sheet-v2",
+              "naturalOnePolicy": "CORE:alwaysCritical",
+              "weapon": "Picadura",
+              "associatedAttribute": 13,
+              "mastery": 10,
+              "resistance": 7,
+              "modifiedRoll": 38,
+              "naturalResistance": 4,
+              "armorResistance": 3,
+              "thresholds": {
+                "normal": 38,
+                "half": 19,
+                "quarter": 9
+              },
+              "actor": "enemy-1",
+              "targetActor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "DEFENSE",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "attacker": "enemy-1",
+              "defense": "none",
+              "cost": 0,
+              "roll": null,
+              "target": null,
+              "grade": null,
+              "success": false,
+              "damage": {
+                "intercepted": 0,
+                "residual": 2,
+                "effective": 2,
+                "reduction": 0,
+                "dice": [
+                  {
+                    "expression": "1d4",
+                    "faces": [
+                      2
+                    ],
+                    "total": 2
+                  }
+                ]
+              },
+              "consequences": []
+            },
+            {
+              "kind": "RECOVERY",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "amount": 1,
+              "roll": null,
+              "method": "breathe"
+            },
+            {
+              "kind": "ATTACK_FAILED",
+              "roll": 83,
+              "target": 50,
+              "grade": "miss",
+              "cost": 1,
+              "profile": {
+                "id": "precise",
+                "label": "Preciso",
+                "damage": "1d6+1",
+                "halfExtra": "1d4",
+                "quarterExtra": "2d4",
+                "vigorCost": 1,
+                "energyCost": 0,
+                "offensiveEffects": true,
+                "statuses": true,
+                "criticalInjuries": true
+              },
+              "calculationVersion": "core03-sheet-v2",
+              "naturalOnePolicy": "CORE:alwaysCritical",
+              "weapon": "Espada corta",
+              "associatedAttribute": 24,
+              "mastery": 0,
+              "resistance": 2,
+              "modifiedRoll": 85,
+              "naturalResistance": 2,
+              "armorResistance": 0,
+              "thresholds": {
+                "normal": 50,
+                "half": 25,
+                "quarter": 12
+              },
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "targetActor": "enemy-0"
+            },
+            {
+              "kind": "ATTACK_FAILED",
+              "roll": 49,
+              "target": 34,
+              "grade": "miss",
+              "cost": 0,
+              "calculationVersion": "core03-sheet-v2",
+              "naturalOnePolicy": "CORE:alwaysCritical",
+              "weapon": "Picadura",
+              "associatedAttribute": 11,
+              "mastery": 10,
+              "resistance": 7,
+              "modifiedRoll": 56,
+              "naturalResistance": 4,
+              "armorResistance": 3,
+              "thresholds": {
+                "normal": 34,
+                "half": 17,
+                "quarter": 8
+              },
+              "actor": "enemy-0",
+              "targetActor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "ATTACK_FAILED",
+              "roll": 55,
+              "target": 38,
+              "grade": "miss",
+              "cost": 0,
+              "calculationVersion": "core03-sheet-v2",
+              "naturalOnePolicy": "CORE:alwaysCritical",
+              "weapon": "Picadura",
+              "associatedAttribute": 13,
+              "mastery": 10,
+              "resistance": 7,
+              "modifiedRoll": 62,
+              "naturalResistance": 4,
+              "armorResistance": 3,
+              "thresholds": {
+                "normal": 38,
+                "half": 19,
+                "quarter": 9
+              },
+              "actor": "enemy-1",
+              "targetActor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "RECOVERY",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "amount": 1,
+              "roll": null,
+              "method": "breathe"
+            },
+            {
+              "kind": "ATTACK_FAILED",
+              "roll": 65,
+              "target": 50,
+              "grade": "miss",
+              "cost": 1,
+              "profile": {
+                "id": "precise",
+                "label": "Preciso",
+                "damage": "1d6+1",
+                "halfExtra": "1d4",
+                "quarterExtra": "2d4",
+                "vigorCost": 1,
+                "energyCost": 0,
+                "offensiveEffects": true,
+                "statuses": true,
+                "criticalInjuries": true
+              },
+              "calculationVersion": "core03-sheet-v2",
+              "naturalOnePolicy": "CORE:alwaysCritical",
+              "weapon": "Espada corta",
+              "associatedAttribute": 24,
+              "mastery": 0,
+              "resistance": 2,
+              "modifiedRoll": 67,
+              "naturalResistance": 2,
+              "armorResistance": 0,
+              "thresholds": {
+                "normal": 50,
+                "half": 25,
+                "quarter": 12
+              },
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "targetActor": "enemy-0"
+            },
+            {
+              "kind": "ATTACK_FAILED",
+              "roll": 87,
+              "target": 34,
+              "grade": "miss",
+              "cost": 0,
+              "calculationVersion": "core03-sheet-v2",
+              "naturalOnePolicy": "CORE:alwaysCritical",
+              "weapon": "Picadura",
+              "associatedAttribute": 11,
+              "mastery": 10,
+              "resistance": 7,
+              "modifiedRoll": 94,
+              "naturalResistance": 4,
+              "armorResistance": 3,
+              "thresholds": {
+                "normal": 34,
+                "half": 17,
+                "quarter": 8
+              },
+              "actor": "enemy-0",
+              "targetActor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "ATTACK_FAILED",
+              "roll": 98,
+              "target": 38,
+              "grade": "miss",
+              "cost": 0,
+              "calculationVersion": "core03-sheet-v2",
+              "naturalOnePolicy": "CORE:alwaysCritical",
+              "weapon": "Picadura",
+              "associatedAttribute": 13,
+              "mastery": 10,
+              "resistance": 7,
+              "modifiedRoll": 105,
+              "naturalResistance": 4,
+              "armorResistance": 3,
+              "thresholds": {
+                "normal": 38,
+                "half": 19,
+                "quarter": 9
+              },
+              "actor": "enemy-1",
+              "targetActor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "RECOVERY",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "amount": 1,
+              "roll": null,
+              "method": "breathe"
+            },
+            {
+              "kind": "IMPACT",
+              "roll": 37,
+              "target": 50,
+              "grade": "normal",
+              "cost": 1,
+              "profile": {
+                "id": "precise",
+                "label": "Preciso",
+                "damage": "1d6+1",
+                "halfExtra": "1d4",
+                "quarterExtra": "2d4",
+                "vigorCost": 1,
+                "energyCost": 0,
+                "offensiveEffects": true,
+                "statuses": true,
+                "criticalInjuries": true
+              },
+              "calculationVersion": "core03-sheet-v2",
+              "naturalOnePolicy": "CORE:alwaysCritical",
+              "weapon": "Espada corta",
+              "associatedAttribute": 24,
+              "mastery": 0,
+              "resistance": 2,
+              "modifiedRoll": 39,
+              "naturalResistance": 2,
+              "armorResistance": 0,
+              "thresholds": {
+                "normal": 50,
+                "half": 25,
+                "quarter": 12
+              },
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "targetActor": "enemy-0"
+            },
+            {
+              "kind": "DEFENSE",
+              "actor": "enemy-0",
+              "attacker": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "profile": {
+                "id": "precise",
+                "label": "Preciso",
+                "damage": "1d6+1",
+                "halfExtra": "1d4",
+                "quarterExtra": "2d4",
+                "vigorCost": 1,
+                "energyCost": 0,
+                "offensiveEffects": true,
+                "statuses": true,
+                "criticalInjuries": true
+              },
+              "defense": "none",
+              "cost": 0,
+              "roll": null,
+              "target": null,
+              "grade": null,
+              "success": false,
+              "damage": {
+                "intercepted": 0,
+                "residual": 2,
+                "effective": 2,
+                "reduction": 0,
+                "dice": [
+                  {
+                    "expression": "1d6+1",
+                    "faces": [
+                      1
+                    ],
+                    "total": 2
+                  }
+                ]
+              },
+              "consequences": []
+            },
+            {
+              "kind": "ATTACK_FAILED",
+              "roll": 75,
+              "target": 38,
+              "grade": "miss",
+              "cost": 0,
+              "calculationVersion": "core03-sheet-v2",
+              "naturalOnePolicy": "CORE:alwaysCritical",
+              "weapon": "Picadura",
+              "associatedAttribute": 13,
+              "mastery": 10,
+              "resistance": 7,
+              "modifiedRoll": 82,
+              "naturalResistance": 4,
+              "armorResistance": 3,
+              "thresholds": {
+                "normal": 38,
+                "half": 19,
+                "quarter": 9
+              },
+              "actor": "enemy-1",
+              "targetActor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "AGONY",
+              "actor": "enemy-0",
+              "roll": 1
+            },
+            {
+              "kind": "RECOVERY",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "amount": 1,
+              "roll": null,
+              "method": "breathe"
+            },
+            {
+              "kind": "ATTACK_FAILED",
+              "roll": 65,
+              "target": 50,
+              "grade": "miss",
+              "cost": 1,
+              "profile": {
+                "id": "precise",
+                "label": "Preciso",
+                "damage": "1d6+1",
+                "halfExtra": "1d4",
+                "quarterExtra": "2d4",
+                "vigorCost": 1,
+                "energyCost": 0,
+                "offensiveEffects": true,
+                "statuses": true,
+                "criticalInjuries": true
+              },
+              "calculationVersion": "core03-sheet-v2",
+              "naturalOnePolicy": "CORE:alwaysCritical",
+              "weapon": "Espada corta",
+              "associatedAttribute": 24,
+              "mastery": 0,
+              "resistance": 3,
+              "modifiedRoll": 68,
+              "naturalResistance": 3,
+              "armorResistance": 0,
+              "thresholds": {
+                "normal": 50,
+                "half": 25,
+                "quarter": 12
+              },
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "targetActor": "enemy-1"
+            },
+            {
+              "kind": "ATTACK_FAILED",
+              "roll": 43,
+              "target": 38,
+              "grade": "miss",
+              "cost": 0,
+              "calculationVersion": "core03-sheet-v2",
+              "naturalOnePolicy": "CORE:alwaysCritical",
+              "weapon": "Picadura",
+              "associatedAttribute": 13,
+              "mastery": 10,
+              "resistance": 7,
+              "modifiedRoll": 50,
+              "naturalResistance": 4,
+              "armorResistance": 3,
+              "thresholds": {
+                "normal": 38,
+                "half": 19,
+                "quarter": 9
+              },
+              "actor": "enemy-1",
+              "targetActor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "AGONY",
+              "actor": "enemy-0",
+              "roll": 3
+            },
+            {
+              "kind": "RECOVERY",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "amount": 1,
+              "roll": null,
+              "method": "breathe"
+            },
+            {
+              "kind": "ATTACK_FAILED",
+              "roll": 76,
+              "target": 50,
+              "grade": "miss",
+              "cost": 1,
+              "profile": {
+                "id": "precise",
+                "label": "Preciso",
+                "damage": "1d6+1",
+                "halfExtra": "1d4",
+                "quarterExtra": "2d4",
+                "vigorCost": 1,
+                "energyCost": 0,
+                "offensiveEffects": true,
+                "statuses": true,
+                "criticalInjuries": true
+              },
+              "calculationVersion": "core03-sheet-v2",
+              "naturalOnePolicy": "CORE:alwaysCritical",
+              "weapon": "Espada corta",
+              "associatedAttribute": 24,
+              "mastery": 0,
+              "resistance": 3,
+              "modifiedRoll": 79,
+              "naturalResistance": 3,
+              "armorResistance": 0,
+              "thresholds": {
+                "normal": 50,
+                "half": 25,
+                "quarter": 12
+              },
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "targetActor": "enemy-1"
+            },
+            {
+              "kind": "IMPACT",
+              "roll": 13,
+              "target": 38,
+              "grade": "normal",
+              "cost": 0,
+              "calculationVersion": "core03-sheet-v2",
+              "naturalOnePolicy": "CORE:alwaysCritical",
+              "weapon": "Picadura",
+              "associatedAttribute": 13,
+              "mastery": 10,
+              "resistance": 7,
+              "modifiedRoll": 20,
+              "naturalResistance": 4,
+              "armorResistance": 3,
+              "thresholds": {
+                "normal": 38,
+                "half": 19,
+                "quarter": 9
+              },
+              "actor": "enemy-1",
+              "targetActor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "DEFENSE",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "attacker": "enemy-1",
+              "defense": "none",
+              "cost": 0,
+              "roll": null,
+              "target": null,
+              "grade": null,
+              "success": false,
+              "damage": {
+                "intercepted": 0,
+                "residual": 2,
+                "effective": 2,
+                "reduction": 0,
+                "dice": [
+                  {
+                    "expression": "1d4",
+                    "faces": [
+                      2
+                    ],
+                    "total": 2
+                  }
+                ]
+              },
+              "consequences": []
+            },
+            {
+              "kind": "RECOVERY",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "amount": 1,
+              "roll": null,
+              "method": "breathe"
+            },
+            {
+              "kind": "IMPACT",
+              "roll": 28,
+              "target": 50,
+              "grade": "normal",
+              "cost": 1,
+              "profile": {
+                "id": "precise",
+                "label": "Preciso",
+                "damage": "1d6+1",
+                "halfExtra": "1d4",
+                "quarterExtra": "2d4",
+                "vigorCost": 1,
+                "energyCost": 0,
+                "offensiveEffects": true,
+                "statuses": true,
+                "criticalInjuries": true
+              },
+              "calculationVersion": "core03-sheet-v2",
+              "naturalOnePolicy": "CORE:alwaysCritical",
+              "weapon": "Espada corta",
+              "associatedAttribute": 24,
+              "mastery": 0,
+              "resistance": 3,
+              "modifiedRoll": 31,
+              "naturalResistance": 3,
+              "armorResistance": 0,
+              "thresholds": {
+                "normal": 50,
+                "half": 25,
+                "quarter": 12
+              },
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "targetActor": "enemy-1"
+            },
+            {
+              "kind": "DEFENSE",
+              "actor": "enemy-1",
+              "attacker": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "profile": {
+                "id": "precise",
+                "label": "Preciso",
+                "damage": "1d6+1",
+                "halfExtra": "1d4",
+                "quarterExtra": "2d4",
+                "vigorCost": 1,
+                "energyCost": 0,
+                "offensiveEffects": true,
+                "statuses": true,
+                "criticalInjuries": true
+              },
+              "defense": "none",
+              "cost": 0,
+              "roll": null,
+              "target": null,
+              "grade": null,
+              "success": false,
+              "damage": {
+                "intercepted": 0,
+                "residual": 4,
+                "effective": 4,
+                "reduction": 0,
+                "dice": [
+                  {
+                    "expression": "1d6+1",
+                    "faces": [
+                      3
+                    ],
+                    "total": 4
+                  }
+                ]
+              },
+              "consequences": []
+            },
+            {
+              "kind": "IMPACT",
+              "roll": 1,
+              "target": 38,
+              "grade": "critical",
+              "cost": 0,
+              "calculationVersion": "core03-sheet-v2",
+              "naturalOnePolicy": "CORE:alwaysCritical",
+              "weapon": "Picadura",
+              "associatedAttribute": 13,
+              "mastery": 10,
+              "resistance": 7,
+              "modifiedRoll": 8,
+              "naturalResistance": 4,
+              "armorResistance": 3,
+              "thresholds": {
+                "normal": 38,
+                "half": 19,
+                "quarter": 9
+              },
+              "actor": "enemy-1",
+              "targetActor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "DEFENSE",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "attacker": "enemy-1",
+              "defense": "none",
+              "cost": 0,
+              "roll": null,
+              "target": null,
+              "grade": null,
+              "success": false,
+              "damage": {
+                "intercepted": 0,
+                "residual": 5,
+                "effective": 5,
+                "reduction": 0,
+                "dice": [
+                  {
+                    "expression": "1d4",
+                    "faces": [
+                      2
+                    ],
+                    "total": 2
+                  },
+                  {
+                    "expression": "2d2",
+                    "faces": [
+                      2,
+                      1
+                    ],
+                    "total": 3
+                  }
+                ]
+              },
+              "consequences": []
+            },
+            {
+              "kind": "RECOVERY",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "amount": 1,
+              "roll": null,
+              "method": "breathe"
+            },
+            {
+              "kind": "IMPACT",
+              "roll": 43,
+              "target": 50,
+              "grade": "normal",
+              "cost": 1,
+              "profile": {
+                "id": "precise",
+                "label": "Preciso",
+                "damage": "1d6+1",
+                "halfExtra": "1d4",
+                "quarterExtra": "2d4",
+                "vigorCost": 1,
+                "energyCost": 0,
+                "offensiveEffects": true,
+                "statuses": true,
+                "criticalInjuries": true
+              },
+              "calculationVersion": "core03-sheet-v2",
+              "naturalOnePolicy": "CORE:alwaysCritical",
+              "weapon": "Espada corta",
+              "associatedAttribute": 24,
+              "mastery": 0,
+              "resistance": 3,
+              "modifiedRoll": 46,
+              "naturalResistance": 3,
+              "armorResistance": 0,
+              "thresholds": {
+                "normal": 50,
+                "half": 25,
+                "quarter": 12
+              },
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "targetActor": "enemy-1"
+            },
+            {
+              "kind": "DEFENSE",
+              "actor": "enemy-1",
+              "attacker": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "profile": {
+                "id": "precise",
+                "label": "Preciso",
+                "damage": "1d6+1",
+                "halfExtra": "1d4",
+                "quarterExtra": "2d4",
+                "vigorCost": 1,
+                "energyCost": 0,
+                "offensiveEffects": true,
+                "statuses": true,
+                "criticalInjuries": true
+              },
+              "defense": "none",
+              "cost": 0,
+              "roll": null,
+              "target": null,
+              "grade": null,
+              "success": false,
+              "damage": {
+                "intercepted": 0,
+                "residual": 2,
+                "effective": 2,
+                "reduction": 0,
+                "dice": [
+                  {
+                    "expression": "1d6+1",
+                    "faces": [
+                      1
+                    ],
+                    "total": 2
+                  }
+                ]
+              },
+              "consequences": []
+            },
+            {
+              "kind": "IMPACT",
+              "roll": 23,
+              "target": 38,
+              "grade": "normal",
+              "cost": 0,
+              "calculationVersion": "core03-sheet-v2",
+              "naturalOnePolicy": "CORE:alwaysCritical",
+              "weapon": "Picadura",
+              "associatedAttribute": 13,
+              "mastery": 10,
+              "resistance": 7,
+              "modifiedRoll": 30,
+              "naturalResistance": 4,
+              "armorResistance": 3,
+              "thresholds": {
+                "normal": 38,
+                "half": 19,
+                "quarter": 9
+              },
+              "actor": "enemy-1",
+              "targetActor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "DEFENSE",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "attacker": "enemy-1",
+              "defense": "none",
+              "cost": 0,
+              "roll": null,
+              "target": null,
+              "grade": null,
+              "success": false,
+              "damage": {
+                "intercepted": 0,
+                "residual": 2,
+                "effective": 2,
+                "reduction": 0,
+                "dice": [
+                  {
+                    "expression": "1d4",
+                    "faces": [
+                      2
+                    ],
+                    "total": 2
+                  }
+                ]
+              },
+              "consequences": []
+            },
+            {
+              "kind": "RECOVERY",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "amount": 1,
+              "roll": null,
+              "method": "breathe"
+            },
+            {
+              "kind": "ATTACK_FAILED",
+              "roll": 98,
+              "target": 50,
+              "grade": "miss",
+              "cost": 1,
+              "profile": {
+                "id": "precise",
+                "label": "Preciso",
+                "damage": "1d6+1",
+                "halfExtra": "1d4",
+                "quarterExtra": "2d4",
+                "vigorCost": 1,
+                "energyCost": 0,
+                "offensiveEffects": true,
+                "statuses": true,
+                "criticalInjuries": true
+              },
+              "calculationVersion": "core03-sheet-v2",
+              "naturalOnePolicy": "CORE:alwaysCritical",
+              "weapon": "Espada corta",
+              "associatedAttribute": 24,
+              "mastery": 0,
+              "resistance": 3,
+              "modifiedRoll": 101,
+              "naturalResistance": 3,
+              "armorResistance": 0,
+              "thresholds": {
+                "normal": 50,
+                "half": 25,
+                "quarter": 12
+              },
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "targetActor": "enemy-1"
+            },
+            {
+              "kind": "IMPACT",
+              "roll": 14,
+              "target": 38,
+              "grade": "normal",
+              "cost": 0,
+              "calculationVersion": "core03-sheet-v2",
+              "naturalOnePolicy": "CORE:alwaysCritical",
+              "weapon": "Picadura",
+              "associatedAttribute": 13,
+              "mastery": 10,
+              "resistance": 7,
+              "modifiedRoll": 21,
+              "naturalResistance": 4,
+              "armorResistance": 3,
+              "thresholds": {
+                "normal": 38,
+                "half": 19,
+                "quarter": 9
+              },
+              "actor": "enemy-1",
+              "targetActor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "DEFENSE",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "attacker": "enemy-1",
+              "defense": "none",
+              "cost": 0,
+              "roll": null,
+              "target": null,
+              "grade": null,
+              "success": false,
+              "damage": {
+                "intercepted": 0,
+                "residual": 2,
+                "effective": 2,
+                "reduction": 0,
+                "dice": [
+                  {
+                    "expression": "1d4",
+                    "faces": [
+                      2
+                    ],
+                    "total": 2
+                  }
+                ]
+              },
+              "consequences": []
+            },
+            {
+              "kind": "RECOVERY",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "amount": 1,
+              "roll": null,
+              "method": "breathe"
+            },
+            {
+              "kind": "ATTACK_FAILED",
+              "roll": 80,
+              "target": 50,
+              "grade": "miss",
+              "cost": 1,
+              "profile": {
+                "id": "precise",
+                "label": "Preciso",
+                "damage": "1d6+1",
+                "halfExtra": "1d4",
+                "quarterExtra": "2d4",
+                "vigorCost": 1,
+                "energyCost": 0,
+                "offensiveEffects": true,
+                "statuses": true,
+                "criticalInjuries": true
+              },
+              "calculationVersion": "core03-sheet-v2",
+              "naturalOnePolicy": "CORE:alwaysCritical",
+              "weapon": "Espada corta",
+              "associatedAttribute": 24,
+              "mastery": 0,
+              "resistance": 3,
+              "modifiedRoll": 83,
+              "naturalResistance": 3,
+              "armorResistance": 0,
+              "thresholds": {
+                "normal": 50,
+                "half": 25,
+                "quarter": 12
+              },
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "targetActor": "enemy-1"
+            },
+            {
+              "kind": "ATTACK_FAILED",
+              "roll": 77,
+              "target": 38,
+              "grade": "miss",
+              "cost": 0,
+              "calculationVersion": "core03-sheet-v2",
+              "naturalOnePolicy": "CORE:alwaysCritical",
+              "weapon": "Picadura",
+              "associatedAttribute": 13,
+              "mastery": 10,
+              "resistance": 7,
+              "modifiedRoll": 84,
+              "naturalResistance": 4,
+              "armorResistance": 3,
+              "thresholds": {
+                "normal": 38,
+                "half": 19,
+                "quarter": 9
+              },
+              "actor": "enemy-1",
+              "targetActor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "RECOVERY",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "amount": 1,
+              "roll": null,
+              "method": "breathe"
+            },
+            {
+              "kind": "IMPACT",
+              "roll": 17,
+              "target": 50,
+              "grade": "half",
+              "cost": 1,
+              "profile": {
+                "id": "precise",
+                "label": "Preciso",
+                "damage": "1d6+1",
+                "halfExtra": "1d4",
+                "quarterExtra": "2d4",
+                "vigorCost": 1,
+                "energyCost": 0,
+                "offensiveEffects": true,
+                "statuses": true,
+                "criticalInjuries": true
+              },
+              "calculationVersion": "core03-sheet-v2",
+              "naturalOnePolicy": "CORE:alwaysCritical",
+              "weapon": "Espada corta",
+              "associatedAttribute": 24,
+              "mastery": 0,
+              "resistance": 3,
+              "modifiedRoll": 20,
+              "naturalResistance": 3,
+              "armorResistance": 0,
+              "thresholds": {
+                "normal": 50,
+                "half": 25,
+                "quarter": 12
+              },
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "targetActor": "enemy-1"
+            },
+            {
+              "kind": "DEFENSE",
+              "actor": "enemy-1",
+              "attacker": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "profile": {
+                "id": "precise",
+                "label": "Preciso",
+                "damage": "1d6+1",
+                "halfExtra": "1d4",
+                "quarterExtra": "2d4",
+                "vigorCost": 1,
+                "energyCost": 0,
+                "offensiveEffects": true,
+                "statuses": true,
+                "criticalInjuries": true
+              },
+              "defense": "none",
+              "cost": 0,
+              "roll": null,
+              "target": null,
+              "grade": null,
+              "success": false,
+              "damage": {
+                "intercepted": 0,
+                "residual": 7,
+                "effective": 7,
+                "reduction": 0,
+                "dice": [
+                  {
+                    "expression": "1d6+1",
+                    "faces": [
+                      5
+                    ],
+                    "total": 6
+                  },
+                  {
+                    "expression": "1d4",
+                    "faces": [
+                      1
+                    ],
+                    "total": 1
+                  }
+                ]
+              },
+              "consequences": []
+            },
+            {
+              "kind": "IMPACT",
+              "roll": 23,
+              "target": 38,
+              "grade": "normal",
+              "cost": 0,
+              "calculationVersion": "core03-sheet-v2",
+              "naturalOnePolicy": "CORE:alwaysCritical",
+              "weapon": "Picadura",
+              "associatedAttribute": 13,
+              "mastery": 10,
+              "resistance": 7,
+              "modifiedRoll": 30,
+              "naturalResistance": 4,
+              "armorResistance": 3,
+              "thresholds": {
+                "normal": 38,
+                "half": 19,
+                "quarter": 9
+              },
+              "actor": "enemy-1",
+              "targetActor": "c4b9d39a-ac60-4554-8b58-11600a7da269"
+            },
+            {
+              "kind": "DEFENSE",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "attacker": "enemy-1",
+              "defense": "none",
+              "cost": 0,
+              "roll": null,
+              "target": null,
+              "grade": null,
+              "success": false,
+              "damage": {
+                "intercepted": 0,
+                "residual": 4,
+                "effective": 4,
+                "reduction": 0,
+                "dice": [
+                  {
+                    "expression": "1d4",
+                    "faces": [
+                      4
+                    ],
+                    "total": 4
+                  }
+                ]
+              },
+              "consequences": []
+            },
+            {
+              "kind": "RECOVERY",
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "amount": 1,
+              "roll": null,
+              "method": "breathe"
+            },
+            {
+              "kind": "IMPACT",
+              "roll": 30,
+              "target": 50,
+              "grade": "normal",
+              "cost": 1,
+              "profile": {
+                "id": "precise",
+                "label": "Preciso",
+                "damage": "1d6+1",
+                "halfExtra": "1d4",
+                "quarterExtra": "2d4",
+                "vigorCost": 1,
+                "energyCost": 0,
+                "offensiveEffects": true,
+                "statuses": true,
+                "criticalInjuries": true
+              },
+              "calculationVersion": "core03-sheet-v2",
+              "naturalOnePolicy": "CORE:alwaysCritical",
+              "weapon": "Espada corta",
+              "associatedAttribute": 24,
+              "mastery": 0,
+              "resistance": 3,
+              "modifiedRoll": 33,
+              "naturalResistance": 3,
+              "armorResistance": 0,
+              "thresholds": {
+                "normal": 50,
+                "half": 25,
+                "quarter": 12
+              },
+              "actor": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "targetActor": "enemy-1"
+            },
+            {
+              "kind": "DEFENSE",
+              "actor": "enemy-1",
+              "attacker": "c4b9d39a-ac60-4554-8b58-11600a7da269",
+              "profile": {
+                "id": "precise",
+                "label": "Preciso",
+                "damage": "1d6+1",
+                "halfExtra": "1d4",
+                "quarterExtra": "2d4",
+                "vigorCost": 1,
+                "energyCost": 0,
+                "offensiveEffects": true,
+                "statuses": true,
+                "criticalInjuries": true
+              },
+              "defense": "none",
+              "cost": 0,
+              "roll": null,
+              "target": null,
+              "grade": null,
+              "success": false,
+              "damage": {
+                "intercepted": 0,
+                "residual": 7,
+                "effective": 7,
+                "reduction": 0,
+                "dice": [
+                  {
+                    "expression": "1d6+1",
+                    "faces": [
+                      6
+                    ],
+                    "total": 7
+                  }
+                ]
+              },
+              "consequences": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

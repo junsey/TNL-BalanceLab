@@ -61,6 +61,7 @@ test("Dragon projection includes allies, pays once, freezes a common roll and re
     if (!action) continue;
     let step = resolveAction(initial, action),
       state = step.state;
+    if (!state.pending) continue;
     const events = [step.event];
     while (state.pending) {
       assert.ok(

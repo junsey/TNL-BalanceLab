@@ -851,8 +851,9 @@ export function restoreTacticalEncounter(input: unknown): TacticalState {
           ((pending.actionCost === "minor" ? striker.minor : striker.major) ||
             striker.ended ||
             !state.groups[state.phase]?.includes(striker.fighter.id))) ||
-        isPlayerTeam(state.setup, striker.fighter.id) ===
-          isPlayerTeam(state.setup, target.fighter.id) ||
+        (!pending.allowFriendly &&
+          isPlayerTeam(state.setup, striker.fighter.id) ===
+            isPlayerTeam(state.setup, target.fighter.id)) ||
         (pending.resistance
           ? compareResistanceAttack(pending.resistance, pending.roll).initial
               .grade
@@ -3134,7 +3135,12 @@ export function stepTacticalAction(
     target.fighter = result.defender;
     state.rng = result.rng;
     state.pending = result.impact
-      ? { ...result.impact, alternateWeapon: area.model, ranged: area.ranged }
+      ? {
+          ...result.impact,
+          alternateWeapon: area.model,
+          ranged: area.ranged,
+          allowFriendly: true,
+        }
       : null;
     details.push({
       ...result.event,

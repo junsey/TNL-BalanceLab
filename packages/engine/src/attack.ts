@@ -439,6 +439,7 @@ export const attackRules = z.strictObject({
 export const pendingImpact = z
   .strictObject({
     ranged: z.boolean().optional(),
+    allowFriendly: z.literal(true).optional(),
     profile: weaponAttackProfile.optional(),
     reaction: z.literal("talent").optional(),
     actionCost: z.literal("minor").optional(),
@@ -1137,7 +1138,11 @@ export function resolveImpact(
     impact.attacker !== attacker.id ||
     (rules.attackProfilesVersion &&
       attacker.actorType !== "creature" &&
-      !impact.profile) ||
+      !impact.profile &&
+      !(
+        rules.technologyVersion &&
+        impact.alternateWeapon?.damageType === "thermal"
+      )) ||
     impact.defender !== defender.id ||
     !legalDefenses(defender, impact.resistance, rules).includes(defense)
   ) {

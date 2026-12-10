@@ -57,6 +57,7 @@ export function playtestSpawnZones(seed: string, count: number) {
   return outer.slice(0, count).map((z) => z.id);
 }
 export const playtestLevel = z.strictObject({
+  waveCount: z.number().int().min(3).max(7).optional(),
   id: z.number().int().min(1).max(5),
   order: z.number().int().min(1).max(5),
   label: z.string().min(1),

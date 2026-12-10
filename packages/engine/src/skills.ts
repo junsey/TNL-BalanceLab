@@ -143,6 +143,9 @@ export function coreResistance(
       attacker.actorType !== "creature" &&
       attacker.armor?.remaining !== 0 &&
       model.skill &&
+      !!attacker.armor?.model.attributeBonuses?.[
+        model.skill.attribute as "strength" | "dexterity"
+      ] &&
       ["strength", "dexterity"].includes(model.skill.attribute) && {
         capacityBonus:
           2 *
