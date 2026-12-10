@@ -158,7 +158,7 @@ const continuation = z.strictObject({
   waiting: z.array(id).max(64),
   prepared: z.array(id).max(64).optional(),
   movementFinished: z.boolean().optional(),
-  reason: z.enum(["zone-entry", "reach-advantage"]).optional(),
+  reason: z.enum(["zone-entry", "zone-exit", "reach-advantage"]).optional(),
   avoidsOpportunity: z.boolean().optional(),
 });
 const opportunityState = z.strictObject({
@@ -1599,7 +1599,8 @@ export function previewOpportunityActors(
   )
     return [];
   if (
-    state.setup.rules.opportunityTriggerVersion &&
+    state.setup.rules.opportunityTriggerVersion ===
+      "zone-entry-opportunity-v1" &&
     trigger.kind !== "attack"
   ) {
     const preview = structuredClone(state);
@@ -1618,7 +1619,8 @@ function opportunityCandidates(
 ) {
   if (state.setup.disabled.opportunities || !state.opportunities) return [];
   if (
-    state.setup.rules.opportunityTriggerVersion &&
+    state.setup.rules.opportunityTriggerVersion ===
+      "zone-entry-opportunity-v1" &&
     !entering &&
     trigger.kind !== "attack"
   )
@@ -1810,7 +1812,8 @@ function finishTrigger(
       )
       .map((other) => other.fighter.id);
     const waiting =
-      state.setup.rules.opportunityTriggerVersion &&
+      state.setup.rules.opportunityTriggerVersion ===
+        "zone-entry-opportunity-v1" &&
       !avoidEntryOpportunity &&
       from !== actor.zone
         ? opportunityCandidates(state, trigger, true)
@@ -2180,10 +2183,12 @@ export function stepTacticalAction(
           waiting,
           prepared,
           ...(avoidOpportunity && { avoidsOpportunity: true }),
-          ...(state.setup.rules.opportunityTriggerVersion &&
-            decision.kind === "attack" && {
-              reason: "reach-advantage" as const,
-            }),
+          ...(state.setup.rules.opportunityTriggerVersion && {
+            reason:
+              decision.kind === "attack"
+                ? ("reach-advantage" as const)
+                : ("zone-exit" as const),
+          }),
         };
         if (waiting.length)
           details.push({
@@ -2733,7 +2738,8 @@ export function stepTacticalAction(
     if (
       !state.pending &&
       queued.movementFinished &&
-      state.setup.rules.opportunityTriggerVersion
+      state.setup.rules.opportunityTriggerVersion ===
+        "zone-entry-opportunity-v1"
     ) {
       const eligible = new Set(
         opportunityCandidates(state, queued.action, true),

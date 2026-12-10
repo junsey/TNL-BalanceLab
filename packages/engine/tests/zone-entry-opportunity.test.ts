@@ -21,6 +21,7 @@ function fixture(separate: boolean, legacy = false) {
         targetCreature: "fire_pit_scorpion",
       }),
     );
+    setup.rules.opportunityTriggerVersion = "zone-entry-opportunity-v1";
     if (legacy) delete setup.rules.opportunityTriggerVersion;
     const enemy = setup.participants.find(
       (p) => p.fighter.id !== setup.player,

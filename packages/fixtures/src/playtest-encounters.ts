@@ -13,8 +13,7 @@ import { weapons, armors } from "./index.ts";
 import { playtestShields } from "./playtest-equipment.ts";
 import { withCombatVigor } from "./combat-vigor.ts";
 
-export const playtestEncounterProviderVersion =
-  "playtest-presets-v6-zone-entry";
+export const playtestEncounterProviderVersion = "playtest-presets-v7-zone-exit";
 // Only the first three existing one-character minor-fauna presets are compatible.
 // Do not invent levels4/5 or call this sequence balanced difficulty.
 export const playtestLevelCatalog = Array.from({ length: 5 }, (_, i) =>
@@ -40,7 +39,7 @@ export const playtestEncounterProvider: PlaytestEncounterProvider = {
     if (kind === "random") {
       const [choice] = rollDie(
         seedRng(
-          JSON.stringify([playtestEncounterProviderVersion, "pack", seed]),
+          JSON.stringify(["playtest-presets-v6-zone-entry", "pack", seed]),
         ),
         3,
       );

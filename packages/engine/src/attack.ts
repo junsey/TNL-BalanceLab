@@ -392,7 +392,9 @@ export const attackRules = z.strictObject({
   vigorAIVersion: z.literal(vigorAIVersion).optional(),
   preparationsVersion: z.literal(activePreparationVersion).optional(),
   attackProfilesVersion: z.literal(profileCombatVersion).optional(),
-  opportunityTriggerVersion: z.literal("zone-entry-opportunity-v1").optional(),
+  opportunityTriggerVersion: z
+    .enum(["zone-entry-opportunity-v1", "zone-exit-opportunity-v2"])
+    .optional(),
   weaponDomainPolicy: z.literal(untrainedWeaponPolicyVersion).optional(),
   gradeEffectsVersion: z.literal(gradeEffectsVersion).optional(),
   statusEffectsVersion: z.literal("approved-status-effects-v1").optional(),
