@@ -78,6 +78,12 @@ try {
     .first();
   await expect(secondary).toBeEnabled();
   await secondary.click();
+  // Selecting an attack folds the popup so the map is available for targeting.
+  await expect(page.locator(".dock-commands[open]")).toHaveCount(0);
+  await expect(page.locator(".dock-commands > summary")).toContainText(
+    "Elegí objetivo",
+  );
+  await page.locator(".dock-commands > summary").click();
   await expect(secondary).toHaveAttribute("aria-pressed", "true");
   mkdirSync("reports/secondary-dagger-ui", { recursive: true });
   await page.screenshot({
