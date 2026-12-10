@@ -14,6 +14,7 @@ import { chooseEnemyAction, standardProfile } from "./automation.ts";
 import { simulationVersions } from "./versions.ts";
 import { seedRng, rollDie } from "./rng.ts";
 import { stateHash } from "./state.ts";
+import { rollWaveReward, waveRewardsVersion } from "./coliseum-wave-rewards.ts";
 import {
   coliseumAttempt,
   coliseumWavesVersion,
@@ -193,7 +194,7 @@ export function finalizePlaytestEncounter(
       : state.outcome === "won_encounter"
         ? "completed"
         : "failed";
-  const reward = e.rewardPolicy
+  let reward = e.rewardPolicy
     ? encounterReward({
         policy: e.rewardPolicy,
         encounterId: e.id,
@@ -207,6 +208,19 @@ export function finalizePlaytestEncounter(
         victoryEventHash: stateHash(e.events.at(-1) ?? state),
       })
     : undefined;
+  if (e.waves) {
+    e.waves.rewardsState =
+      reward?.status === "awarded" ? "credited" : "discarded";
+    if (reward?.status === "awarded") {
+      e.waves.finalReward = structuredClone(reward);
+      reward = structuredClone(reward);
+      for (const lot of e.waves.rewards ?? []) {
+        reward.goldTokens += lot.goldTokens;
+        for (const k of ["small", "medium", "large"] as const)
+          reward.crystals[k] += lot.crystals[k];
+      }
+    }
+  }
   if (reward?.status === "awarded") {
     const gold = c.goldTokens + reward.goldTokens;
     if (!Number.isSafeInteger(gold))
@@ -272,6 +286,20 @@ function saveOutcome(
     state.outcome === "won_encounter" &&
     e.waves.phase === "combat"
   ) {
+    if (e.waves.rewardEligible) {
+      e.waves.rewards ??= [];
+      if (!e.waves.rewards.some((r) => r.wave === e.waves!.current))
+        e.waves.rewards.push(
+          rollWaveReward({
+            attemptId: e.id,
+            characterId: e.characterId,
+            level: e.level!,
+            wave: e.waves.current,
+            seed: e.waves.plans[e.waves.current - 1]!.seeds.rewards,
+            victoryHash: stateHash(e.events.at(-1) ?? state),
+          }),
+        );
+    }
     e.waves.finished.push({
       index: e.waves.current,
       initialSnapshot: structuredClone(e.initialSnapshot),
@@ -369,7 +397,7 @@ export function startPlaytestEncounter(
       ...simulationVersions(setup, initial.engineVersion),
       provider: provider.version,
       encounter: playtestEncounterVersion,
-      rewards: playtestRewardVersion,
+      rewards: plans ? waveRewardsVersion : playtestRewardVersion,
     }),
     seed: context.seed,
     state: json(initial),

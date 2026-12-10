@@ -6,7 +6,7 @@ import {
 } from "../../engine/src/playtest-equipment.ts";
 import { currentCreationCatalogData } from "./current-creation-catalog.ts";
 import { stateHash } from "../../engine/src/state.ts";
-export const playtestEquipmentCatalogVersion = "playtest-equipment-v4";
+export const playtestEquipmentCatalogVersion = "playtest-equipment-v5-unlocks";
 const weaponPrices: Record<string, number> = {
   daga: 15,
   "espada-corta": 30,
@@ -55,6 +55,7 @@ export const playtestEquipmentCatalog: PlaytestCatalogItem[] = [
       playtestCatalogItem.parse({
         ...base,
         id: w.id,
+        ...(w.id === "diskos-off" && { requiredLevel: 2 }),
         label: w.id === "diskos-off" ? "Diskos" : w.label,
         kind: "weapon",
         description:
@@ -91,6 +92,7 @@ export const playtestEquipmentCatalog: PlaytestCatalogItem[] = [
       id: a.id,
       label: a.label,
       kind: "armor",
+      ...(a.id === "avanzada" && { requiredLevel: 1 }),
       description:
         "Modelo de armadura de ensayo existente; no equivale automáticamente a una nightsuit narrativa.",
       armor: a,

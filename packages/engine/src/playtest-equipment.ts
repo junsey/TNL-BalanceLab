@@ -12,6 +12,7 @@ import {
 import { stateHash } from "./state.ts";
 
 export const playtestCatalogItem = z.strictObject({
+  requiredLevel: z.number().int().min(1).max(5).optional(),
   id: z.string().min(1),
   label: z.string().min(1),
   kind: z.enum(["weapon", "armor", "shield", "consumable", "possession"]),

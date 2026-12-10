@@ -24,3 +24,6 @@ Verificación 01: cuatro casos focales aprobados (salida, cero Vigor, recarga/re
 
 ## 02 — Contrato persistente
 Agregado estricto opcional por encuentro: planes congelados, semillas independientes, historial de oleadas y fases. API continue-wave idempotente conserva recursos, recupera Vigor y recoge armas propias sin ocupar manos automáticamente. No hay restitución Home ni premio en victorias intermedias; random/guardados previos siguen de un encuentro. Proveedor nuevo aún sin activar. Comprobación: tsc y dos pruebas focales de semillas/spawns y conservación aprobadas; circuito SQL/UI diferido.
+
+## 03 — Lotes y tienda
+Bandas I–VI con dos d10 de servidor, recibos provisionales persistidos y suma con el lote final existente solo al completar; pérdida al fallar/abandonar y sin lotes en repetición. Mantiene random y recibos históricos. Bloqueo comercial servidor/tienda por personaje: avanzada N1, Diskos N2; posesiones previas intactas. Tipado y comprobación focal de las 600 combinaciones de caras aprobados; economía masiva y SQL diferidos. Tecnologías nuevas se incorporan en 04, sin activar oleadas aún.

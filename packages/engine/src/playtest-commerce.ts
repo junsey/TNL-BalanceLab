@@ -63,6 +63,14 @@ export function tradePlaytest(
     throw new RangeError("Objeto sin venta comercial habilitada");
   if (definition.version !== request.catalogVersion)
     throw new PlaytestConflict("El catálogo cambió; recargá la tienda");
+  if (
+    kind === "purchase" &&
+    definition.requiredLevel &&
+    !c.completedLevels.includes(definition.requiredLevel)
+  )
+    throw new RangeError(
+      `Completá el nivel ${definition.requiredLevel} del Coliseo para comprar este objeto`,
+    );
   const unitPrice =
       kind === "purchase" ? definition.price : Math.floor(definition.price / 2),
     total = unitPrice * request.quantity;

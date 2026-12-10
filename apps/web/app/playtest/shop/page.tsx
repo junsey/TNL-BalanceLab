@@ -313,6 +313,11 @@ export default function ShopPage() {
                 <a href="/playtest/equipment">Desequipar antes de vender</a>
               </p>
             )}
+            {tab === "purchase" &&
+              item.requiredLevel &&
+              !character?.completedLevels.includes(item.requiredLevel) && (
+                <p>Bloqueado · Completá Coliseo nivel {item.requiredLevel}</p>
+              )}
             <button
               id={"catalog-open-" + id}
               aria-expanded={selected === item.id}
@@ -332,7 +337,14 @@ export default function ShopPage() {
               Ver detalles<span className="pt-sr-only"> de {item.label}</span>
             </button>
             <button
-              disabled={locked || !character || equipped}
+              disabled={
+                locked ||
+                !character ||
+                equipped ||
+                (tab === "purchase" &&
+                  !!item.requiredLevel &&
+                  !character.completedLevels.includes(item.requiredLevel))
+              }
               onClick={(e) => open(id, e)}
             >
               {tab === "purchase" ? "Comprar " : "Vender "}

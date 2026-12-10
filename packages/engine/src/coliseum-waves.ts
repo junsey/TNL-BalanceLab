@@ -2,6 +2,8 @@ import { z } from "zod";
 import type { TacticalSetup, TacticalState } from "./tactical.ts";
 import { stateHash } from "./state.ts";
 import { seedRng, rollDie } from "./rng.ts";
+import { waveRewardReceipt } from "./coliseum-wave-rewards.ts";
+import { playtestRewardReceipt } from "./playtest-rewards.ts";
 
 export const coliseumWavesVersion = "coliseum-waves-v1";
 const waveSeeds = z.strictObject({
@@ -23,6 +25,9 @@ export type WavePlan = Omit<z.infer<typeof wavePlan>, "setup"> & {
 };
 export const coliseumAttempt = z
   .strictObject({
+    rewards: z.array(waveRewardReceipt).max(7).optional(),
+    rewardsState: z.enum(["pending", "credited", "discarded"]).optional(),
+    finalReward: playtestRewardReceipt.optional(),
     version: z.literal(coliseumWavesVersion),
     catalogVersion: z.string(),
     rootSeed: z.string(),
