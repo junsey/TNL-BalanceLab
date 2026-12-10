@@ -29,19 +29,30 @@ import { stateHash } from "../src/state.ts";
 
 const now = "2026-11-29T14:00:00.000Z";
 import { watchmanPlaytestFixture } from "./helpers/playtest-character.ts";
+import { terminalFixtureState } from "./helpers/terminal-state.ts";
 test("Playtest: Respirar con Mayor gastada termina el turno, conserva reacción y replay idempotente", () => {
-  const p = watchmanPlaytestFixture();
-  startPlaytestEncounter(
-    p,
-    {
-      operationId: randomUUID(),
-      expectedRevision: p.revision,
-      kind: "random",
-      level: null,
-    },
-    provider,
-    { id: randomUUID(), seed: "spent-breathe", now },
-  );
+  let p = watchmanPlaytestFixture();
+  // Entry reactions can now stop enemy automation before the player's turn.
+  // This fixture specifically needs a normal player turn, not a reaction.
+  for (let seed = 0; seed < 100; seed++) {
+    p = watchmanPlaytestFixture();
+    startPlaytestEncounter(
+      p,
+      {
+        operationId: randomUUID(),
+        expectedRevision: p.revision,
+        kind: "random",
+        level: null,
+      },
+      provider,
+      { id: randomUUID(), seed: "spent-breathe-" + seed, now },
+    );
+    const state = restoreTacticalEncounter(p.encounters[0]!.state);
+    if (
+      getLegalActions(state, state.setup.player).some((a) => a.kind === "end")
+    )
+      break;
+  }
   const e = p.encounters[0]!;
   const before = structuredClone(restoreTacticalEncounter(e.state));
   const actor = before.actors.find(
@@ -242,7 +253,7 @@ test("Playtest: niveles independientes, bloqueados y pendientes; solo victoria d
     begin(1, fixtures);
     const e = p.encounters.at(-1)!;
     e.state = JSON.parse(
-      JSON.stringify({ ...restoreTacticalEncounter(e.state), outcome }),
+      JSON.stringify(terminalFixtureState(e.state, outcome)),
     );
     finalizePlaytestEncounter(p, e.id, now);
     assert.deepEqual(c.completedLevels, outcome === "won_encounter" ? [1] : []);
@@ -250,10 +261,7 @@ test("Playtest: niveles independientes, bloqueados y pendientes; solo victoria d
   begin(1, fixtures);
   let e = p.encounters.at(-1)!;
   e.state = JSON.parse(
-    JSON.stringify({
-      ...restoreTacticalEncounter(e.state),
-      outcome: "won_encounter",
-    }),
+    JSON.stringify(terminalFixtureState(e.state, "won_encounter")),
   );
   finalizePlaytestEncounter(p, e.id, now);
   assert.deepEqual(c.completedLevels, [1]);
@@ -261,10 +269,7 @@ test("Playtest: niveles independientes, bloqueados y pendientes; solo victoria d
     begin(level, fixtures);
     e = p.encounters.at(-1)!;
     e.state = JSON.parse(
-      JSON.stringify({
-        ...restoreTacticalEncounter(e.state),
-        outcome: "won_encounter",
-      }),
+      JSON.stringify(terminalFixtureState(e.state, "won_encounter")),
     );
     finalizePlaytestEncounter(p, e.id, now);
   }

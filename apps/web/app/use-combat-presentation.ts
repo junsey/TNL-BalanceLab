@@ -21,6 +21,7 @@ export function useCombatPresentation({
   playbackPaused,
   initiativeOpen,
   onReplayAdvance,
+  batchPending = false,
 }: {
   initial?: TacticalState;
   state?: TacticalState;
@@ -34,6 +35,7 @@ export function useCombatPresentation({
   playbackPaused: boolean;
   initiativeOpen: boolean;
   onReplayAdvance: (cursor: number) => void;
+  batchPending?: boolean;
 }) {
   const [visual, setVisual] = useState<{
     event: Event;
@@ -182,7 +184,9 @@ export function useCombatPresentation({
     delay,
     pendingManual,
     previousAttack,
+    attackEvent,
     beforeFrame,
+    batchPending,
     setVisual,
     advance,
   };

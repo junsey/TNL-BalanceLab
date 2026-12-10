@@ -1,0 +1,42 @@
+[
+  {
+    "width": 1440,
+    "kind": "profiles",
+    "axe": 0
+  },
+  {
+    "width": 1440,
+    "kind": "feint",
+    "axe": 0
+  },
+  {
+    "width": 1280,
+    "kind": "profiles",
+    "axe": 0
+  },
+  {
+    "width": 1280,
+    "kind": "feint",
+    "axe": 0
+  },
+  {
+    "width": 900,
+    "kind": "profiles",
+    "axe": 0
+  },
+  {
+    "width": 900,
+    "kind": "feint",
+    "axe": 0
+  },
+  {
+    "width": 390,
+    "kind": "profiles",
+    "axe": 0
+  },
+  {
+    "width": 390,
+    "kind": "feint",
+    "axe": 0
+  }
+]

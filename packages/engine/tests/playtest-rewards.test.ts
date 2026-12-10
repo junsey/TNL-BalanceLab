@@ -14,8 +14,8 @@ import {
   startPlaytestEncounter,
   finalizePlaytestEncounter,
 } from "../src/playtest-encounters.ts";
-import { restoreTacticalEncounter } from "../src/tactical.ts";
 import { playtestProfile } from "../src/playtest-profile.ts";
+import { terminalFixtureState } from "./helpers/terminal-state.ts";
 const now = "2026-12-02T12:00:00.000Z";
 test("Recompensas:60 filas aprobadas, una cara uniforme selecciona un lote completo", () => {
   const expected = JSON.parse(
@@ -95,7 +95,7 @@ test("Recompensas: primera victoria por nivel, aleatorio repetible, sin premios 
     const e = p.encounters.at(-1)!;
     if (legacy) delete e.rewardPolicy;
     e.state = JSON.parse(
-      JSON.stringify({ ...restoreTacticalEncounter(e.state), outcome }),
+      JSON.stringify(terminalFixtureState(e.state, outcome)),
     );
     finalizePlaytestEncounter(p, e.id, now, abandoned);
     const after = structuredClone(p);

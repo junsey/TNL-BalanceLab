@@ -89,6 +89,9 @@ export function simulationVersions(
       }),
       rulesVersion:
         versions.rulesVersion +
+        (setup.rules.opportunityTriggerVersion
+          ? "/opportunities:" + setup.rules.opportunityTriggerVersion
+          : "") +
         (setup.rules.vigorAIVersion
           ? "/ai:" + setup.rules.vigorAIVersion
           : "") +

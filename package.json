@@ -62,6 +62,7 @@
     "test:combat-profiles-ui": "node scripts/test-combat-profiles-ui.ts",
     "test:combat-recovery-ui": "node scripts/test-combat-recovery-ui.ts",
     "test:combat-scenes-ui": "node scripts/test-combat-scenes-ui.ts",
+    "test:combat-exchange-stack-ui": "node scripts/test-combat-exchange-stack-ui.ts",
     "test:combat-vigor-entry-ui": "node scripts/test-combat-vigor-entry-ui.ts",
     "test:combat-turns-sprites-ui": "node scripts/test-combat-turns-sprites-ui.ts"
   },

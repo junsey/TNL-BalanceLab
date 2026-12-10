@@ -471,6 +471,16 @@ export function Detail({
             " · " + detail.waiting.map((id) => name(print(id))).join(", ")}
         </p>
       );
+    case "REACH_ADVANTAGE_WINDOW":
+      return (
+        <p>
+          Ventaja de alcance:{" "}
+          {Array.isArray(detail.waiting)
+            ? detail.waiting.map((id) => name(String(id))).join(", ")
+            : ""}{" "}
+          puede atacar primero.
+        </p>
+      );
     case "DAGGER_PAIR":
       return (
         <p>
@@ -498,9 +508,13 @@ export function Detail({
       return (
         <p>
           {name(print(detail.actor))} ·{" "}
-          {detail.accepted
-            ? "Atacó de oportunidad"
-            : "Dejó pasar la oportunidad"}
+          {detail.reason === "reach-advantage"
+            ? detail.accepted
+              ? "Atacó primero por ventaja de alcance"
+              : "Cedió la ventaja de alcance"
+            : detail.accepted
+              ? "Atacó de oportunidad"
+              : "Dejó pasar la oportunidad"}
         </p>
       );
     case "RECOVERY":

@@ -40,5 +40,6 @@ export function withCombatVigor(input: TacticalSetup): TacticalSetup {
   setup.rules.attackProfilesVersion = profileCombatVersion;
   setup.rules.preparationsVersion = activePreparationVersion;
   setup.rules.vigorAIVersion = vigorAIVersion;
+  setup.rules.opportunityTriggerVersion = "zone-entry-opportunity-v1";
   return setup;
 }

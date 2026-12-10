@@ -158,6 +158,7 @@ const continuation = z.strictObject({
   waiting: z.array(id).max(64),
   prepared: z.array(id).max(64).optional(),
   movementFinished: z.boolean().optional(),
+  reason: z.enum(["zone-entry", "reach-advantage"]).optional(),
   avoidsOpportunity: z.boolean().optional(),
 });
 const opportunityState = z.strictObject({
@@ -1597,11 +1598,31 @@ export function previewOpportunityActors(
     )
   )
     return [];
+  if (
+    state.setup.rules.opportunityTriggerVersion &&
+    trigger.kind !== "attack"
+  ) {
+    const preview = structuredClone(state);
+    const moving = preview.actors.find((a) => a.fighter.id === trigger.actor)!;
+    if (moving.zone === trigger.zone) return [];
+    moving.zone = trigger.zone;
+    return opportunityCandidates(preview, trigger, true);
+  }
   return opportunityCandidates(state, trigger);
 }
 
-function opportunityCandidates(state: World, trigger: Trigger) {
+function opportunityCandidates(
+  state: World,
+  trigger: Trigger,
+  entering = false,
+) {
   if (state.setup.disabled.opportunities || !state.opportunities) return [];
+  if (
+    state.setup.rules.opportunityTriggerVersion &&
+    !entering &&
+    trigger.kind !== "attack"
+  )
+    return [];
   const provoking = state.actors.find(
     (actor) => actor.fighter.id === trigger.actor,
   )!;
@@ -1614,6 +1635,14 @@ function opportunityCandidates(state: World, trigger: Trigger) {
         isPlayerTeam(state.setup, fighter.id) !==
           isPlayerTeam(state.setup, trigger.actor) &&
         canAttack(fighter, state.setup.rules) &&
+        (!state.setup.rules.opportunityTriggerVersion ||
+          fighter.actorType === "creature" ||
+          !state.setup.rules.attackProfilesVersion ||
+          attackWeapon(fighter)?.attackProfiles?.profiles.some(
+            (p) =>
+              p.id !== "special" &&
+              canAttack(fighter, state.setup.rules, false, false, p.id),
+          )) &&
         (!state.setup.rules.combatVersion ||
           !!state.setup.rules.attackProfilesVersion ||
           fighter.vigor > 0) &&
@@ -1683,6 +1712,7 @@ function finishTrigger(
     profile?: AttackProfileId,
   ) => void,
   details: Detail[],
+  avoidEntryOpportunity = false,
 ) {
   const actor = state.actors.find(
     (actor) => actor.fighter.id === trigger.actor,
@@ -1779,13 +1809,24 @@ function finishTrigger(
           canSee(state, other.zone, actor.zone),
       )
       .map((other) => other.fighter.id);
-    if (prepared.length && state.opportunities)
+    const waiting =
+      state.setup.rules.opportunityTriggerVersion &&
+      !avoidEntryOpportunity &&
+      from !== actor.zone
+        ? opportunityCandidates(state, trigger, true)
+        : [];
+    if ((prepared.length || waiting.length) && state.opportunities)
       state.opportunities.continuation = {
         action: trigger,
         prepared,
-        waiting: [],
+        waiting,
         movementFinished: true,
+        ...(state.setup.rules.opportunityTriggerVersion && {
+          reason: "zone-entry" as const,
+        }),
       };
+    if (waiting.length)
+      details.push({ kind: "OPPORTUNITY_WINDOW", waiting: [...waiting] });
   }
 }
 
@@ -2139,11 +2180,28 @@ export function stepTacticalAction(
           waiting,
           prepared,
           ...(avoidOpportunity && { avoidsOpportunity: true }),
+          ...(state.setup.rules.opportunityTriggerVersion &&
+            decision.kind === "attack" && {
+              reason: "reach-advantage" as const,
+            }),
         };
         if (waiting.length)
-          details.push({ kind: "OPPORTUNITY_WINDOW", waiting: [...waiting] });
+          details.push({
+            kind:
+              state.setup.rules.opportunityTriggerVersion &&
+              decision.kind === "attack"
+                ? "REACH_ADVANTAGE_WINDOW"
+                : "OPPORTUNITY_WINDOW",
+            waiting: [...waiting],
+          });
       } else {
-        finishTrigger(state, decision, executeAttack, details);
+        finishTrigger(
+          state,
+          decision,
+          executeAttack,
+          details,
+          avoidOpportunity,
+        );
       }
       break;
     }
@@ -2220,6 +2278,7 @@ export function stepTacticalAction(
         kind: "OPPORTUNITY_DECISION",
         actor: decision.actor,
         accepted: decision.accept,
+        ...(queued.reason && { reason: queued.reason }),
       });
       if (decision.accept) {
         opportunities.used.push([decision.actor, target.fighter.id]);
@@ -2671,6 +2730,16 @@ export function stepTacticalAction(
     !state.outcome
   ) {
     const queued = state.opportunities.continuation;
+    if (
+      !state.pending &&
+      queued.movementFinished &&
+      state.setup.rules.opportunityTriggerVersion
+    ) {
+      const eligible = new Set(
+        opportunityCandidates(state, queued.action, true),
+      );
+      queued.waiting = queued.waiting.filter((id) => eligible.has(id));
+    }
     const provoking = state.actors.find(
       (actor) => actor.fighter.id === queued.action.actor,
     )!;
@@ -2761,7 +2830,13 @@ export function stepTacticalAction(
     ) {
       state.opportunities.continuation = null;
       if (!state.outcome && !queued.movementFinished)
-        finishTrigger(state, queued.action, executeAttack, details);
+        finishTrigger(
+          state,
+          queued.action,
+          executeAttack,
+          details,
+          queued.avoidsOpportunity,
+        );
     } else {
       break;
     }

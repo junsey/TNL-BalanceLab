@@ -1,0 +1,24 @@
+
+> test:combat-exchange-stack-ui
+> node scripts/test-combat-exchange-stack-ui.ts
+
+One persistent exchange, accumulated attacks/responses, automatic steps and final acceptance verified [
+  {
+    width: 1440,
+    posts: 3,
+    events: 8,
+    oneDialog: true,
+    stacked: true,
+    finalContinueOnly: true,
+    axe: 0
+  },
+  {
+    width: 390,
+    posts: 3,
+    events: 8,
+    oneDialog: true,
+    stacked: true,
+    finalContinueOnly: true,
+    axe: 0
+  }
+]

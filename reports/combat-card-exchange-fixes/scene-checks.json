@@ -1,0 +1,146 @@
+[
+  {
+    "width": 1440,
+    "kind": "guard",
+    "events": 6,
+    "axe": 0
+  },
+  {
+    "width": 1440,
+    "kind": "aim",
+    "events": 5,
+    "axe": 0
+  },
+  {
+    "width": 1440,
+    "kind": "opportunity",
+    "events": 2,
+    "axe": 0
+  },
+  {
+    "width": 1440,
+    "kind": "reach",
+    "events": 1,
+    "axe": 0
+  },
+  {
+    "width": 1440,
+    "kind": "paired",
+    "events": 0,
+    "axe": 0
+  },
+  {
+    "width": 1440,
+    "kind": "prepare",
+    "events": 0,
+    "axe": 0
+  },
+  {
+    "width": 1280,
+    "kind": "guard",
+    "events": 6,
+    "axe": 0
+  },
+  {
+    "width": 1280,
+    "kind": "aim",
+    "events": 5,
+    "axe": 0
+  },
+  {
+    "width": 1280,
+    "kind": "opportunity",
+    "events": 2,
+    "axe": 0
+  },
+  {
+    "width": 1280,
+    "kind": "reach",
+    "events": 1,
+    "axe": 0
+  },
+  {
+    "width": 1280,
+    "kind": "paired",
+    "events": 0,
+    "axe": 0
+  },
+  {
+    "width": 1280,
+    "kind": "prepare",
+    "events": 0,
+    "axe": 0
+  },
+  {
+    "width": 900,
+    "kind": "guard",
+    "events": 6,
+    "axe": 0
+  },
+  {
+    "width": 900,
+    "kind": "aim",
+    "events": 5,
+    "axe": 0
+  },
+  {
+    "width": 900,
+    "kind": "opportunity",
+    "events": 2,
+    "axe": 0
+  },
+  {
+    "width": 900,
+    "kind": "reach",
+    "events": 1,
+    "axe": 0
+  },
+  {
+    "width": 900,
+    "kind": "paired",
+    "events": 0,
+    "axe": 0
+  },
+  {
+    "width": 900,
+    "kind": "prepare",
+    "events": 0,
+    "axe": 0
+  },
+  {
+    "width": 390,
+    "kind": "guard",
+    "events": 6,
+    "axe": 0
+  },
+  {
+    "width": 390,
+    "kind": "aim",
+    "events": 5,
+    "axe": 0
+  },
+  {
+    "width": 390,
+    "kind": "opportunity",
+    "events": 2,
+    "axe": 0
+  },
+  {
+    "width": 390,
+    "kind": "reach",
+    "events": 1,
+    "axe": 0
+  },
+  {
+    "width": 390,
+    "kind": "paired",
+    "events": 0,
+    "axe": 0
+  },
+  {
+    "width": 390,
+    "kind": "prepare",
+    "events": 0,
+    "axe": 0
+  }
+]

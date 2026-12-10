@@ -108,6 +108,18 @@ try {
         })
         .first();
       await expect(profiles).toBeVisible();
+      await expect(profiles.locator(".pt-weapon-sprite")).toHaveCount(
+        config.weapon === "daga" ? 2 : 1,
+      );
+      if (config.weapon === "diskos-off") {
+        await expect(profiles.locator("svg[data-powered='true']")).toHaveCount(
+          1,
+        );
+        assert.ok(
+          await profiles.locator("rect[fill='#358bff']").count(),
+          "Powered Diskos has an electric blue edge",
+        );
+      }
       const selected =
         config.weapon === "daga"
           ? "Ataque contenido"

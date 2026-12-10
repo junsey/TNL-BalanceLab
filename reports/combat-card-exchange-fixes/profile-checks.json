@@ -1,0 +1,66 @@
+[
+  {
+    "width": 1440,
+    "weapon": "daga",
+    "posts": 1,
+    "events": 2,
+    "axe": 0,
+    "legalActions": 6
+  },
+  {
+    "width": 1440,
+    "weapon": "diskos-off",
+    "posts": 2,
+    "events": 6,
+    "axe": 0,
+    "legalActions": 24
+  },
+  {
+    "width": 1280,
+    "weapon": "daga",
+    "posts": 1,
+    "events": 2,
+    "axe": 0,
+    "legalActions": 6
+  },
+  {
+    "width": 1280,
+    "weapon": "diskos-off",
+    "posts": 2,
+    "events": 6,
+    "axe": 0,
+    "legalActions": 24
+  },
+  {
+    "width": 900,
+    "weapon": "daga",
+    "posts": 1,
+    "events": 2,
+    "axe": 0,
+    "legalActions": 6
+  },
+  {
+    "width": 900,
+    "weapon": "diskos-off",
+    "posts": 2,
+    "events": 6,
+    "axe": 0,
+    "legalActions": 24
+  },
+  {
+    "width": 390,
+    "weapon": "daga",
+    "posts": 1,
+    "events": 2,
+    "axe": 0,
+    "legalActions": 6
+  },
+  {
+    "width": 390,
+    "weapon": "diskos-off",
+    "posts": 2,
+    "events": 6,
+    "axe": 0,
+    "legalActions": 24
+  }
+]

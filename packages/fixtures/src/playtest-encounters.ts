@@ -14,7 +14,7 @@ import { playtestShields } from "./playtest-equipment.ts";
 import { withCombatVigor } from "./combat-vigor.ts";
 
 export const playtestEncounterProviderVersion =
-  "playtest-presets-v5-combat-vigor";
+  "playtest-presets-v6-zone-entry";
 // Only the first three existing one-character minor-fauna presets are compatible.
 // Do not invent levels4/5 or call this sequence balanced difficulty.
 export const playtestLevelCatalog = Array.from({ length: 5 }, (_, i) =>

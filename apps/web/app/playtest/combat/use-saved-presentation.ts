@@ -15,6 +15,8 @@ export function useSavedPresentation(
   const [paused, setPaused] = useState(false);
   const [autoContinue, setAutoContinue] = useState(false);
   const observed = useRef<number | null>(null);
+  const batchPending =
+    observed.current !== null && combat.events.length > observed.current;
   const lastExchange =
     combat.events.findLastIndex(
       (event) =>
@@ -34,7 +36,8 @@ export function useSavedPresentation(
     events: combat.events,
     cursor,
     manual: cursor === null,
-    enabled: initialized && !blocked && !sheetOpen,
+    enabled: initialized && !blocked && !sheetOpen && !batchPending,
+    batchPending,
     animations: true,
     speed,
     // A server response can contain several recorded steps. Play that queue

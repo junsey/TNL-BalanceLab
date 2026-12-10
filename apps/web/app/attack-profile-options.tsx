@@ -8,6 +8,7 @@ import {
   type Fighter,
 } from "../../../packages/engine/src/index.ts";
 import type { CombatAction } from "./combat-view";
+import { WeaponSprite } from "./playtest/weapon-sprite";
 export function AttackProfileOptions({
   state,
   actor,
@@ -93,6 +94,66 @@ export function AttackProfileOptions({
                         profile.energyCost
                     ? "Energía insuficiente"
                     : "Sin objetivo visible y válido Cerca, o manos incompatibles"));
+        const title =
+          profile.id === "contained"
+            ? "Ataque contenido · " +
+              (pair ? "Dos dagas" : model.label.replace(" apagado", ""))
+            : "Atacar con " + (pair ? "dos dagas" : model.label);
+        const damage = `${profile.damage.toUpperCase()} | +${profile.halfExtra.toUpperCase()} | +${profile.quarterExtra.toUpperCase()}`;
+        if (compact)
+          return (
+            <div className="attack-profile-card" key={profile.id}>
+              <button
+                type="button"
+                className="attack-option-button"
+                disabled={!available}
+                aria-pressed={selected === profile.id}
+                onClick={() => onSelect(profile.id)}
+              >
+                <span className="attack-option-heading">
+                  <WeaponSprite
+                    catalogId={model.id}
+                    powered={model.attackProfiles?.mode === "powered"}
+                    size={32}
+                  />
+                  <strong>
+                    {cost === "minor" ? "◇" : "◆"} {title}
+                  </strong>
+                  <span className="attack-option-cost">
+                    {profile.vigorCost} Vigor
+                    {profile.energyCost > 0 && (
+                      <small>+ {profile.energyCost} Energía</small>
+                    )}
+                  </span>
+                </span>
+                <span className="attack-option-info">
+                  <span>
+                    <span className="attack-option-label">Habilidad</span>
+                    <strong>
+                      {attackSkill(current.fighter, model).capacity}%
+                    </strong>
+                  </span>
+                  <span>
+                    <span className="attack-option-label">Daño</span>
+                    <strong>{damage}</strong>
+                  </span>
+                </span>
+                {pair && (
+                  <span className="attack-option-note">
+                    Dos golpes independientes · coste total por pareja
+                  </span>
+                )}
+                {profile.id === "contained" && (
+                  <span className="attack-option-note">
+                    Sin efectos ni lesiones críticas
+                  </span>
+                )}
+              </button>
+              {reason && (
+                <small className="attack-option-reason">{reason}</small>
+              )}
+            </div>
+          );
         return (
           <div className="attack-profile-card" key={profile.id}>
             <button

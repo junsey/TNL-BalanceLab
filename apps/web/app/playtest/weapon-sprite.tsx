@@ -123,11 +123,11 @@ export function WeaponSprite({
             const color =
               radius > 69
                 ? powered
-                  ? "#7cf5df"
+                  ? "#a5edff"
                   : dark
                 : radius > 48
                   ? powered
-                    ? "#34bcae"
+                    ? "#358bff"
                     : light
                   : radius > 9
                     ? shade
@@ -161,6 +161,11 @@ export function WeaponSprite({
       className="pt-weapon-sprite"
       data-weapon={diskos ? "diskos" : catalogId}
       data-powered={powered}
+      style={
+        powered && diskos
+          ? { filter: "drop-shadow(0 0 2px #238bff)" }
+          : undefined
+      }
       width={size}
       height={size}
       viewBox="0 0 32 32"

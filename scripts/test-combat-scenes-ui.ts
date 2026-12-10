@@ -11,14 +11,14 @@ import {
   resolveAction,
 } from "../packages/engine/src/tactical.ts";
 import { simulationVersions } from "../packages/engine/src/versions.ts";
-type Kind = "guard" | "aim" | "opportunity" | "paired" | "prepare";
+type Kind = "guard" | "aim" | "opportunity" | "reach" | "paired" | "prepare";
 const folder = "reports/combat-vigor-v1/ui";
 mkdirSync(folder, { recursive: true });
 function fixture(kind: Kind) {
   for (let seed = 0; seed < 300; seed++) {
     const setup = profileCombatFixture(`scenes:${kind}:${seed}`, {
       series: "vigor",
-      weapon: kind === "opportunity" ? "lanza" : "daga",
+      weapon: kind === "opportunity" || kind === "reach" ? "lanza" : "daga",
       twoDaggers: kind === "paired",
       rangedFixture: kind === "aim",
     });
@@ -34,7 +34,9 @@ function fixture(kind: Kind) {
       enemy.fighter.shield = { model: playtestShields[0]!, remaining: 8 };
       enemy.fighter.hands = { right: "weapon", left: "shield" };
     }
-    if (kind === "opportunity") {
+    if (kind === "opportunity" || kind === "reach") {
+      setup.rules.opportunityTriggerVersion = "zone-entry-opportunity-v1";
+      if (kind === "opportunity") enemy.zone = "1,0";
       enemy.fighter.weapon = {
         model: profiledWeapons.find((w) => w.id === "daga")!,
         remaining: null,
@@ -114,8 +116,10 @@ function fixture(kind: Kind) {
       act(block);
     } else {
       if (end(setup.player)) act(end(setup.player));
-      const attack = legal(enemy.fighter.id).find(
-        (a) => a.kind === "attack" && a.profile === "contained",
+      const attack = legal(enemy.fighter.id).find((a) =>
+        kind === "opportunity"
+          ? a.kind === "move" && a.zone === "0,0"
+          : a.kind === "attack" && a.profile === "contained",
       );
       if (!attack) continue;
       act(attack);
@@ -136,6 +140,7 @@ try {
       "guard",
       "aim",
       "opportunity",
+      "reach",
       "paired",
       "prepare",
     ] as const) {
@@ -189,15 +194,33 @@ try {
         await expect(
           exchange.getByRole("button", { name: "Continuar", exact: true }),
         ).toBeVisible({ timeout: 15000 });
-      } else if (kind === "opportunity") {
+      } else if (kind === "opportunity" || kind === "reach") {
+        await expect(
+          page.getByRole("button", { name: "Reaccionar", exact: true }),
+        ).toHaveCount(0);
+        await expect(
+          page.getByRole("heading", { name: "Reaccionar", exact: true }),
+        ).toHaveCount(0);
         await expect(
           page.getByRole("button", {
-            name: /Atacar de oportunidad.*Contenido/,
+            name:
+              kind === "reach"
+                ? /Atacar primero.*Contenido/
+                : /Atacar de oportunidad.*Contenido/,
           }),
         ).toBeVisible();
         await expect(
-          page.getByRole("button", { name: /Atacar de oportunidad.*Preciso/ }),
+          page.getByRole("button", {
+            name:
+              kind === "reach"
+                ? /Atacar primero.*Preciso/
+                : /Atacar de oportunidad.*Preciso/,
+          }),
         ).toBeVisible();
+        if (kind === "reach")
+          await expect(page.locator(".reaction-context")).toContainText(
+            "Largo > Corto",
+          );
       } else if (kind === "paired") {
         await page.getByRole("button", { name: "Ataque", exact: true }).click();
         await expect(

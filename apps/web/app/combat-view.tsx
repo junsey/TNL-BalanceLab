@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AttackProfileOptions } from "./attack-profile-options";
+import { WeaponSprite } from "./playtest/weapon-sprite";
 import { enemySprites, pixelPalette as palette } from "../lib/enemy-sprites";
 import type { AttackProfileId } from "../../../packages/engine/src/index.ts";
 import { weaponControlLabels } from "../lib/combat-action-label";
@@ -707,6 +708,27 @@ export function CommandMenu({
     !!state.feint ||
     !!state.counter ||
     !!state.opportunities?.continuation;
+  const queuedReaction = state.opportunities?.continuation;
+  const reachAdvantage =
+    !state.counter &&
+    (queuedReaction?.reason === "reach-advantage" ||
+      queuedReaction?.action.kind === "attack");
+  const provoking = state.actors.find(
+    (a) => a.fighter.id === queuedReaction?.action.actor,
+  )?.fighter;
+  const incomingWeaponId =
+    queuedReaction?.action.kind === "attack"
+      ? queuedReaction.action.weaponId
+      : undefined;
+  const incomingWeapon =
+    provoking && queuedReaction?.action.kind === "attack"
+      ? incomingWeaponId
+        ? equippedAttacks(provoking).find(
+            (w) => w.weaponId === incomingWeaponId,
+          )?.item.model
+        : attackWeapon(provoking)
+      : undefined;
+  const reactingWeapon = current && attackWeapon(current.fighter);
   const describeAction = (action: CombatAction) =>
     action.kind === "opportunity" && state.counter
       ? action.accept
@@ -722,7 +744,19 @@ export function CommandMenu({
           ) +
           " Vigor"
         : "Pasar reacción"
-      : actionName(action);
+      : action.kind === "opportunity" && reachAdvantage
+        ? action.accept
+          ? "Atacar primero" +
+            (action.profile
+              ? " · " +
+                {
+                  contained: "Contenido",
+                  precise: "Preciso",
+                  special: "Especial",
+                }[action.profile]
+              : "")
+          : "Ceder ventaja"
+        : actionName(action);
   const activeCategory =
     state.pending || state.feint
       ? "defend"
@@ -862,14 +896,14 @@ export function CommandMenu({
       <section className="pane command-pane">
         {manual && !state.outcome && (
           <div className="command-body">
-            {
+            {!reaction && (
               <p className="command-resources">
                 <span data-used={!current?.major}>◆ Mayor</span>{" "}
                 <span data-used={!current?.minor}>◇ Menor</span>
               </p>
-            }
+            )}
             <div className="command-content">
-              {!editor && (
+              {!editor && !reaction && (
                 <nav className="command-list" aria-label="Comandos">
                   {groups.map((group, index) => (
                     <section key={group.label} className="command-group">
@@ -1474,7 +1508,7 @@ export function CommandMenu({
                   <p>Seleccioná un enemigo en el mapa o en el panel lateral.</p>
                 ) : activeCategory ? (
                   <>
-                    {!editor && (
+                    {!editor && !reaction && (
                       <h2 className="command-detail-heading">
                         {
                           commands.find((item) => item.id === activeCategory)
@@ -1587,65 +1621,103 @@ export function CommandMenu({
                         </button>
                       </fieldset>
                     ) : (
-                      <div className="command-options">
-                        {options.map((action) => {
-                          const cost =
-                            current && action.kind === "weaponControl"
-                              ? weaponControlCost(
-                                  current.fighter,
-                                  action.operation,
-                                )
-                              : null;
-                          const reactionModel =
-                            action.kind === "opportunity" && action.accept
-                              ? equippedAttacks(current!.fighter).find(
-                                  (w) => w.weaponId === state.counter?.weaponId,
-                                )?.item.model
-                              : undefined;
-                          const reactionProfile =
-                            action.kind === "opportunity"
-                              ? reactionModel?.attackProfiles?.profiles.find(
-                                  (p) => p.id === action.profile,
-                                )
-                              : undefined;
-                          return (
-                            <button
-                              type="button"
-                              key={JSON.stringify(action)}
-                              onClick={() => onAction(action)}
-                            >
-                              <ActionIcon
-                                cost={
-                                  cost?.action ??
-                                  commandAction[action.kind as Command]
-                                }
-                              />
-                              {describeAction(action)}
-                              {reactionModel && reactionProfile && (
-                                <small>
-                                  Capacidad{" "}
-                                  {
-                                    attackSkill(current!.fighter, reactionModel)
-                                      .capacity
-                                  }
-                                  % · {reactionProfile.vigorCost} Vigor ·{" "}
-                                  {reactionProfile.damage.toUpperCase()} | +
-                                  {reactionProfile.halfExtra.toUpperCase()} | +
-                                  {reactionProfile.quarterExtra.toUpperCase()}
-                                  {reactionProfile.id === "contained"
-                                    ? " · Sin efectos ni lesiones críticas"
-                                    : ""}
-                                </small>
-                              )}
-                              {cost && (
-                                <small>
-                                  {cost.vigor} Vigor · {cost.energy} Energía
-                                </small>
-                              )}
-                            </button>
-                          );
-                        })}
-                      </div>
+                      <>
+                        {reaction &&
+                          reachAdvantage &&
+                          reactingWeapon &&
+                          incomingWeapon && (
+                            <p className="reaction-context">
+                              <strong>
+                                Ventaja de alcance ·{" "}
+                                {reach[reactingWeapon.reach]} &gt;{" "}
+                                {reach[incomingWeapon.reach]}
+                              </strong>
+                              <small>
+                                {reactingWeapon.label}
+                                {current?.fighter.energy?.extended
+                                  ? " (mango extendido)"
+                                  : ""}{" "}
+                                frente a {incomingWeapon.label}
+                              </small>
+                            </p>
+                          )}
+                        <div
+                          className={
+                            "command-options" +
+                            (reaction ? " reaction-options" : "")
+                          }
+                        >
+                          {options.map((action) => {
+                            const cost =
+                              current && action.kind === "weaponControl"
+                                ? weaponControlCost(
+                                    current.fighter,
+                                    action.operation,
+                                  )
+                                : null;
+                            const reactionModel =
+                              action.kind === "opportunity" && action.accept
+                                ? equippedAttacks(current!.fighter).find(
+                                    (w) =>
+                                      w.weaponId === state.counter?.weaponId,
+                                  )?.item.model
+                                : undefined;
+                            const reactionProfile =
+                              action.kind === "opportunity"
+                                ? reactionModel?.attackProfiles?.profiles.find(
+                                    (p) => p.id === action.profile,
+                                  )
+                                : undefined;
+                            return (
+                              <button
+                                type="button"
+                                key={JSON.stringify(action)}
+                                onClick={() => onAction(action)}
+                              >
+                                <span className="reaction-option-title">
+                                  {reactionModel && (
+                                    <WeaponSprite
+                                      catalogId={reactionModel.id}
+                                      size={24}
+                                    />
+                                  )}
+                                  <ActionIcon
+                                    cost={
+                                      cost?.action ??
+                                      commandAction[action.kind as Command]
+                                    }
+                                  />
+                                  {describeAction(action)}
+                                </span>
+                                {reactionModel && reactionProfile && (
+                                  <small>
+                                    Capacidad{" "}
+                                    {
+                                      attackSkill(
+                                        current!.fighter,
+                                        reactionModel,
+                                      ).capacity
+                                    }
+                                    % · {reactionProfile.vigorCost} Vigor ·{" "}
+                                    {reactionProfile.damage.toUpperCase()} | +
+                                    {reactionProfile.halfExtra.toUpperCase()} |
+                                    +
+                                    {reactionProfile.quarterExtra.toUpperCase()}
+                                    {reactionProfile.id === "contained"
+                                      ? " · Sin efectos ni lesiones críticas"
+                                      : ""}
+                                  </small>
+                                )}
+                                {cost && (
+                                  <small>
+                                    {cost.vigor} Vigor · {cost.energy} Energía
+                                  </small>
+                                )}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </>
                     )}
                   </>
                 ) : null}

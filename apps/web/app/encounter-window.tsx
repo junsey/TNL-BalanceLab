@@ -17,6 +17,17 @@ const labels = {
   parry: "Parar",
   block: "Bloquear",
 };
+export type ExchangeEntry = {
+  key: string;
+  progress: number;
+  sequence: number;
+  state: TacticalState;
+  detail: TacticalDetail;
+  attack?: TacticalDetail;
+  effects: readonly TacticalDetail[];
+  before: readonly TacticalState["actors"][number][];
+  declaration?: string;
+};
 const grades: Record<string, [string, string]> = {
   normal: ["•", "Normal"],
   half: ["◐", "Mitad"],
@@ -64,6 +75,9 @@ export function EncounterWindow({
   speed,
   onSpeed,
   declaration,
+  history = [],
+  embedded = false,
+  sceneBefore,
 }: {
   state: TacticalState;
   detail: TacticalDetail;
@@ -88,11 +102,23 @@ export function EncounterWindow({
   speed: number;
   onSpeed: (speed: number) => void;
   declaration?: string;
+  history?: readonly ExchangeEntry[];
+  embedded?: boolean;
+  sceneBefore?: readonly TacticalState["actors"][number][];
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
-    ref.current?.showModal();
-  }, []);
+    if (!embedded) ref.current?.showModal();
+  }, [embedded]);
+  useEffect(() => {
+    if (embedded) return;
+    const stack = ref.current?.querySelector(".exchange-stack");
+    if (stack)
+      stack.scrollTo({
+        top: stack.scrollHeight,
+        behavior: reduced ? "auto" : "smooth",
+      });
+  }, [embedded, detail, ready, history.length, reduced]);
   const defending = detail.kind === "DEFENSE";
   const attackerId = defending
     ? (detail.attacker ?? attack?.actor)
@@ -182,7 +208,7 @@ export function EncounterWindow({
       ? (before.find((item) => item.fighter.id === current?.fighter.id) ??
         current)
       : current;
-    const prior = before.find(
+    const prior = (sceneBefore ?? before).find(
       (entry) => entry.fighter.id === actor?.fighter.id,
     );
     const delta = (key: "health" | "vigor") => {
@@ -226,6 +252,241 @@ export function EncounterWindow({
     ) : (
       <div />
     );
+  };
+  const results = (
+    <div
+      className="duel-results exchange-results"
+      aria-live={embedded ? "off" : "polite"}
+    >
+      {offense && (
+        <section className="exchange-strip" data-from={attackFrom}>
+          <h3 className="exchange-strip-label">{declaration ?? "Ataque"}</h3>
+          <div className="exchange-strip-info">
+            <strong>{String(offense.weapon ?? "Ataque")}</strong>
+            {profile && <span>Perfil {String(profile.label)}</span>}
+            {typeof offense.mastery === "number" && (
+              <span>
+                Habilidad{" "}
+                {typeof offense.target === "number"
+                  ? offense.target
+                  : typeof offense.associatedAttribute === "number"
+                    ? Math.min(
+                        100,
+                        offense.associatedAttribute + offense.mastery,
+                      )
+                    : offense.mastery}
+                %
+              </span>
+            )}
+            {typeof offense.cost === "number" && (
+              <span>{offense.cost} Vigor</span>
+            )}
+            {typeof offense.energyCost === "number" &&
+              offense.energyCost > 0 && (
+                <span>{offense.energyCost} Energía</span>
+              )}
+            {aim && (
+              <span>
+                d20 Apuntar: {String(aim.roll)} · Capacidad{" "}
+                {String(aim.baseCapacity)} + {String(aim.roll)} ={" "}
+                {String(aim.totalCapacity)}
+              </span>
+            )}
+            {ready && dice.length > 0 && (
+              <span>
+                Dados{" "}
+                {dice.map((die) => die.expression.toUpperCase()).join(" + ")}
+              </span>
+            )}
+          </div>
+          {showAttackRoll && (
+            <div className="exchange-strip-value">
+              <small>Tirada</small>
+              <ExchangeRoll detail={offense} />
+              {typeof offense.modifiedRoll === "number" &&
+                typeof offense.roll === "number" && (
+                  <small>
+                    <b>{String(offense.roll).padStart(2, "0")}</b> resultado
+                    natural
+                  </small>
+                )}
+            </div>
+          )}
+          {ready && dice.length > 0 && (
+            <div className="exchange-strip-value">
+              <small>Daño obtenido</small>
+              <strong className="exchange-damage-value">
+                {typeof damage?.intercepted === "number" &&
+                typeof damage.residual === "number"
+                  ? damage.intercepted + damage.residual
+                  : dice.reduce((sum, die) => sum + Number(die.total), 0)}
+              </strong>
+              <small>{dice.map((die) => die.faces).join(" + ")}</small>
+              {bleeding?.multiplier === 2 && (
+                <small>
+                  Hemorragia: {String(bleeding.baseDamage)} × 2 antes de
+                  armadura
+                </small>
+              )}
+            </div>
+          )}
+        </section>
+      )}
+      {response && (
+        <section
+          className="exchange-strip exchange-defense"
+          data-from={defenseFrom}
+          data-resolved={ready}
+        >
+          <h3 className="exchange-strip-label">Defensa</h3>
+          <div className="exchange-strip-info">
+            <strong>{labels[defense as keyof typeof labels] ?? defense}</strong>
+            {typeof detail.target === "number" && (
+              <span>Habilidad {detail.target}%</span>
+            )}
+            {typeof detail.cost === "number" && (
+              <span>{detail.cost} Vigor</span>
+            )}
+            {guard && (
+              <span>
+                d20 Guardia: {String(guard.roll)} ·{" "}
+                {guard.appliedTo === "shieldResistance"
+                  ? "Resistencia de escudo"
+                  : "Capacidad"}{" "}
+                {String(guard.base)} + {String(guard.roll)} ={" "}
+                {String(guard.total)}
+              </span>
+            )}
+          </div>
+          {ready && (
+            <div className="exchange-strip-value">
+              {detail.shieldCheck &&
+              typeof detail.shieldCheck === "object" &&
+              !Array.isArray(detail.shieldCheck) ? (
+                <>
+                  <small>Tirada ofensiva con escudo</small>
+                  <ExchangeRoll
+                    detail={{
+                      ...detail,
+                      roll: Number(detail.shieldCheck.natural),
+                      modifiedRoll: Number(detail.shieldCheck.modified),
+                      grade: String(detail.shieldCheck.grade),
+                    }}
+                  />
+                  <small>
+                    <b>{String(detail.shieldCheck.natural).padStart(2, "0")}</b>{" "}
+                    resultado natural
+                  </small>
+                </>
+              ) : typeof detail.roll === "number" ? (
+                <>
+                  <small>Tirada</small>
+                  <ExchangeRoll detail={detail} />
+                </>
+              ) : (
+                <strong>
+                  {detail.success
+                    ? "Bloqueo efectivo"
+                    : "El impacto se mantiene"}
+                </strong>
+              )}
+            </div>
+          )}
+        </section>
+      )}
+      {ready && injuries.length > 0 && (
+        <strong className="exchange-injury">Lesión crítica</strong>
+      )}
+      <details className="exchange-log">
+        <summary>Ver log</summary>
+        {offense && <Detail detail={offense} name={name} />}
+        {ready && defending && <Detail detail={detail} name={name} />}
+        {ready &&
+          !waiting &&
+          effects.map((effect, index) => (
+            <Detail key={index} detail={effect} name={name} />
+          ))}
+        {ready &&
+          [attacker, defender].flatMap((actor) => {
+            if (!actor) return [];
+            const prior = before.find(
+              (item) => item.fighter.id === actor.fighter.id,
+            );
+            if (!prior) return [];
+            const delta = changes(prior, actor);
+            return delta.length
+              ? [
+                  <p className="duel-delta" key={actor.fighter.id}>
+                    {name(actor.fighter.id)} · {delta.join(" · ")}
+                  </p>,
+                ]
+              : [];
+          })}
+      </details>
+      {waitingDefense &&
+        ready &&
+        (manual ? (
+          <div className="duel-reactions" aria-label="Reacciones defensivas">
+            {choices.map((action) => {
+              if (action.kind !== "defend" || !defender) return null;
+              const quote = describeDefense(
+                defender.fighter,
+                action.defense,
+                state.setup.rules,
+              );
+              return (
+                <button
+                  type="button"
+                  key={action.defense}
+                  onClick={() => onAction(action)}
+                >
+                  <strong>{labels[action.defense]}</strong>
+                  <small>
+                    {quote.cost} Vigor
+                    {quote.probability !== null
+                      ? " · " + quote.probability + "%"
+                      : action.defense === "block"
+                        ? " · Automático"
+                        : ""}
+                  </small>
+                </button>
+              );
+            })}
+          </div>
+        ) : paused ? (
+          <button type="button" onClick={onResume}>
+            Reanudar IA
+          </button>
+        ) : (
+          <p>La IA elige la defensa.</p>
+        ))}
+    </div>
+  );
+  if (embedded)
+    return (
+      <section className="exchange-history-entry" data-completed="true">
+        <p className="exchange-entry-caption">
+          {typeof attackerId === "string" ? name(attackerId) : ""} →{" "}
+          {typeof defenderId === "string" ? name(defenderId) : ""}
+        </p>
+        {results}
+        <p className="exchange-entry-outcome">{result}</p>
+      </section>
+    );
+  const historyControls = {
+    name,
+    onAction,
+    onSkip,
+    delay: 0,
+    reduced: true,
+    paused: true,
+    playbackPaused: true,
+    onPause,
+    autoContinue: false,
+    onAutoContinue,
+    onResume,
+    speed: 0,
+    onSpeed,
   };
   return (
     <dialog
@@ -275,216 +536,39 @@ export function EncounterWindow({
         {sprite(playerOnLeft ? defender : attacker, "duel-attacker")}
         {sprite(playerOnLeft ? attacker : defender, "duel-defender")}
       </div>
-      <div className="duel-results exchange-results" aria-live="polite">
-        {offense && (
-          <section className="exchange-strip" data-from={attackFrom}>
-            <h3 className="exchange-strip-label">{declaration ?? "Ataque"}</h3>
-            <div className="exchange-strip-info">
-              <strong>{String(offense.weapon ?? "Ataque")}</strong>
-              {profile && <span>Perfil {String(profile.label)}</span>}
-              {typeof offense.mastery === "number" && (
-                <span>
-                  Habilidad{" "}
-                  {typeof offense.target === "number"
-                    ? offense.target
-                    : typeof offense.associatedAttribute === "number"
-                      ? Math.min(
-                          100,
-                          offense.associatedAttribute + offense.mastery,
-                        )
-                      : offense.mastery}
-                  %
-                </span>
-              )}
-              {typeof offense.cost === "number" && (
-                <span>{offense.cost} Vigor</span>
-              )}
-              {typeof offense.energyCost === "number" &&
-                offense.energyCost > 0 && (
-                  <span>{offense.energyCost} Energía</span>
-                )}
-              {aim && (
-                <span>
-                  d20 Apuntar: {String(aim.roll)} · Capacidad{" "}
-                  {String(aim.baseCapacity)} + {String(aim.roll)} ={" "}
-                  {String(aim.totalCapacity)}
-                </span>
-              )}
-              {ready && dice.length > 0 && (
-                <span>
-                  Dados{" "}
-                  {dice.map((die) => die.expression.toUpperCase()).join(" + ")}
-                </span>
-              )}
-            </div>
-            {showAttackRoll && (
-              <div className="exchange-strip-value">
-                <small>Tirada</small>
-                <ExchangeRoll detail={offense} />
-                {typeof offense.modifiedRoll === "number" &&
-                  typeof offense.roll === "number" && (
-                    <small>
-                      <b>{String(offense.roll).padStart(2, "0")}</b> resultado
-                      natural
-                    </small>
-                  )}
-              </div>
-            )}
-            {ready && dice.length > 0 && (
-              <div className="exchange-strip-value">
-                <small>Daño obtenido</small>
-                <strong className="exchange-damage-value">
-                  {typeof damage?.intercepted === "number" &&
-                  typeof damage.residual === "number"
-                    ? damage.intercepted + damage.residual
-                    : dice.reduce((sum, die) => sum + Number(die.total), 0)}
-                </strong>
-                <small>{dice.map((die) => die.faces).join(" + ")}</small>
-                {bleeding?.multiplier === 2 && (
-                  <small>
-                    Hemorragia: {String(bleeding.baseDamage)} × 2 antes de
-                    armadura
-                  </small>
-                )}
-              </div>
-            )}
-          </section>
-        )}
-        {response && (
-          <section
-            className="exchange-strip exchange-defense"
-            data-from={defenseFrom}
-            data-resolved={ready}
-          >
-            <h3 className="exchange-strip-label">Defensa</h3>
-            <div className="exchange-strip-info">
-              <strong>
-                {labels[defense as keyof typeof labels] ?? defense}
-              </strong>
-              {typeof detail.target === "number" && (
-                <span>Habilidad {detail.target}%</span>
-              )}
-              {typeof detail.cost === "number" && (
-                <span>{detail.cost} Vigor</span>
-              )}
-              {guard && (
-                <span>
-                  d20 Guardia: {String(guard.roll)} ·{" "}
-                  {guard.appliedTo === "shieldResistance"
-                    ? "Resistencia de escudo"
-                    : "Capacidad"}{" "}
-                  {String(guard.base)} + {String(guard.roll)} ={" "}
-                  {String(guard.total)}
-                </span>
-              )}
-            </div>
-            {ready && (
-              <div className="exchange-strip-value">
-                {detail.shieldCheck &&
-                typeof detail.shieldCheck === "object" &&
-                !Array.isArray(detail.shieldCheck) ? (
-                  <>
-                    <small>Tirada ofensiva con escudo</small>
-                    <ExchangeRoll
-                      detail={{
-                        ...detail,
-                        roll: Number(detail.shieldCheck.natural),
-                        modifiedRoll: Number(detail.shieldCheck.modified),
-                        grade: String(detail.shieldCheck.grade),
-                      }}
-                    />
-                    <small>
-                      <b>
-                        {String(detail.shieldCheck.natural).padStart(2, "0")}
-                      </b>{" "}
-                      resultado natural
-                    </small>
-                  </>
-                ) : typeof detail.roll === "number" ? (
-                  <>
-                    <small>Tirada</small>
-                    <ExchangeRoll detail={detail} />
-                  </>
-                ) : (
-                  <strong>
-                    {detail.success
-                      ? "Bloqueo efectivo"
-                      : "El impacto se mantiene"}
-                  </strong>
-                )}
-              </div>
-            )}
-          </section>
-        )}
-        {ready && injuries.length > 0 && (
-          <strong className="exchange-injury">Lesión crítica</strong>
-        )}
-        <details className="exchange-log">
-          <summary>Ver log</summary>
-          {offense && <Detail detail={offense} name={name} />}
-          {ready && defending && <Detail detail={detail} name={name} />}
-          {ready &&
-            !waiting &&
-            effects.map((effect, index) => (
-              <Detail key={index} detail={effect} name={name} />
-            ))}
-          {ready &&
-            [attacker, defender].flatMap((actor) => {
-              if (!actor) return [];
-              const prior = before.find(
-                (item) => item.fighter.id === actor.fighter.id,
-              );
-              if (!prior) return [];
-              const delta = changes(prior, actor);
-              return delta.length
-                ? [
-                    <p className="duel-delta" key={actor.fighter.id}>
-                      {name(actor.fighter.id)} · {delta.join(" · ")}
-                    </p>,
-                  ]
-                : [];
-            })}
-        </details>
-        {waitingDefense &&
-          ready &&
-          (manual ? (
-            <div className="duel-reactions" aria-label="Reacciones defensivas">
-              {choices.map((action) => {
-                if (action.kind !== "defend" || !defender) return null;
-                const quote = describeDefense(
-                  defender.fighter,
-                  action.defense,
-                  state.setup.rules,
-                );
-                return (
-                  <button
-                    type="button"
-                    key={action.defense}
-                    onClick={() => onAction(action)}
-                  >
-                    <strong>{labels[action.defense]}</strong>
-                    <small>
-                      {quote.cost} Vigor
-                      {quote.probability !== null
-                        ? " · " + quote.probability + "%"
-                        : action.defense === "block"
-                          ? " · Automático"
-                          : ""}
-                    </small>
-                  </button>
-                );
-              })}
-            </div>
-          ) : paused ? (
-            <button type="button" onClick={onResume}>
-              Reanudar IA
-            </button>
-          ) : (
-            <p>La IA elige la defensa.</p>
-          ))}
+      <div className="exchange-stack">
+        {history.map((entry) => (
+          <EncounterWindow
+            {...historyControls}
+            key={entry.key}
+            embedded
+            state={entry.state}
+            detail={entry.detail}
+            attack={entry.attack}
+            effects={entry.effects}
+            before={entry.before}
+            declaration={entry.declaration}
+            ready
+            canContinue={false}
+            waiting={false}
+            manual={false}
+          />
+        ))}
+        <section className="exchange-history-entry" data-current="true">
+          <p className="exchange-entry-caption">
+            {typeof attackerId === "string" ? name(attackerId) : ""} →{" "}
+            {typeof defenderId === "string" ? name(defenderId) : ""}
+          </p>
+          {results}
+          {history.length > 0 && ready && !waitingDefense && (
+            <p className="exchange-entry-outcome">{result}</p>
+          )}
+        </section>
       </div>
       <footer className="exchange-footer">
-        {ready && !waitingDefense && <strong>{result}</strong>}
+        {ready && !waitingDefense && (
+          <strong>{history.length ? "Intercambio resuelto" : result}</strong>
+        )}
         {canContinue && (
           <button className="accent" type="button" onClick={onSkip}>
             Continuar
