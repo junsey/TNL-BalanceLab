@@ -790,6 +790,7 @@ export function Lab({
       ? getLegalActions(displayed, active).filter(
           (action) =>
             action.kind === command &&
+            (action.kind !== "technology" || action.mode === "projectile") &&
             (action.kind !== "attack" ||
               (action.weaponId === attackWeaponId &&
                 action.actionCost === attackActionCost &&
@@ -807,7 +808,8 @@ export function Lab({
     action.kind === "attack" ||
     action.kind === "kick" ||
     action.kind === "throwWeapon" ||
-    action.kind === "feint"
+    action.kind === "feint" ||
+    action.kind === "technology"
       ? [action.target]
       : [],
   );
@@ -817,6 +819,7 @@ export function Lab({
         (item.kind === "attack" ||
           item.kind === "kick" ||
           item.kind === "feint" ||
+          item.kind === "technology" ||
           item.kind === "throwWeapon") &&
         item.target === id,
     );

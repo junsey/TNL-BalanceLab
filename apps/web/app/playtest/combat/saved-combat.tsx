@@ -65,7 +65,7 @@ export function SavedCombat({ id }: { id: string }) {
       )}
       {encounter && decoded?.combat && (
         <CombatSession
-          key={id}
+          key={id + ":" + (encounter.waves?.current ?? 0)}
           encounter={encounter}
           combat={decoded.combat}
           profileState={state}
@@ -259,6 +259,7 @@ function CombatSession({
       ? legal.filter(
           (a) =>
             a.kind === category &&
+            (a.kind !== "technology" || a.mode === "projectile") &&
             (a.kind !== "attack" ||
               (a.weaponId === weaponId &&
                 a.actionCost === actionCost &&
@@ -274,7 +275,8 @@ function CombatSession({
     a.kind === "attack" ||
     a.kind === "kick" ||
     a.kind === "throwWeapon" ||
-    a.kind === "feint"
+    a.kind === "feint" ||
+    a.kind === "technology"
       ? [a.target]
       : [],
   );
@@ -285,6 +287,7 @@ function CombatSession({
         (a.kind === "attack" ||
           a.kind === "kick" ||
           a.kind === "feint" ||
+          a.kind === "technology" ||
           a.kind === "throwWeapon") &&
         a.target === id,
     );
@@ -292,8 +295,15 @@ function CombatSession({
   }
   const acting = p.frame?.actor as string | undefined;
   const resultReady = !!e.finalizedAt && cursor === null && !p.frame;
+  const transitionReady =
+    e.waves?.phase === "between_waves" && cursor === null && !p.frame;
+  const playerFighter = d.actors.find((a) => a.fighter.id === player)!.fighter;
   const title =
-    e.kind === "coliseum" ? "Coliseo · Nivel " + e.level : "Combate aleatorio";
+    e.kind === "coliseum"
+      ? "Coliseo · Nivel " +
+        e.level +
+        (e.waves ? ` · Oleada ${e.waves.current}/${e.waves.total}` : "")
+      : "Combate aleatorio";
   const sheetActor = d.actors.find((a) => a.fighter.id === sheet);
   // A visible exchange has its own frame-specific disclosure. Do not expose
   // later damage through the background log while that exchange is playing.
@@ -322,6 +332,90 @@ function CombatSession({
           Ver resultado del encuentro
         </button>
       )}
+      {transitionReady && (
+        <CombatDialog
+          title="Oleada superada"
+          canClose={false}
+          onClose={() => {}}
+          initialFocusTitle
+        >
+          <h2>
+            Oleada {e.waves!.current}/{e.waves!.total} superada
+          </h2>
+          <p>
+            Salud {playerFighter.health}/{playerFighter.healthMax} · Mental{" "}
+            {playerFighter.mentalHealth}/{playerFighter.mentalHealthMax}
+          </p>
+          <p>
+            Próxima oleada: Vigor {playerFighter.vigorMax}/
+            {playerFighter.vigorMax}. Se conservan Salud, equipo, estados
+            persistentes y consumibles.
+          </p>
+          {playerFighter.energy && (
+            <p>
+              Energía Diskos: {playerFighter.energy.remaining}/
+              {playerFighter.energy.capacity}
+            </p>
+          )}
+          {playerFighter.technology && (
+            <p>
+              Cargas corporales: {playerFighter.technology.remaining}/
+              {playerFighter.technology.model.capacity}
+            </p>
+          )}
+          <p>
+            Inyecciones: médicas {playerFighter.injections?.medical ?? 0} ·
+            estamina {playerFighter.injections?.stamina ?? 0}
+          </p>
+          {e.waves!.rewardEligible ? (
+            <p>
+              Premio provisional, aún sin acreditar:{" "}
+              {(e.waves!.rewards ?? []).reduce((n, r) => n + r.goldTokens, 0)}{" "}
+              Fichas; cristales P/M/G:{" "}
+              {(["small", "medium", "large"] as const)
+                .map((k) =>
+                  (e.waves!.rewards ?? []).reduce(
+                    (n, r) => n + r.crystals[k],
+                    0,
+                  ),
+                )
+                .join(" / ")}
+              . Se pierde si no completás el nivel.
+            </p>
+          ) : (
+            <p>Repetición sin premios.</p>
+          )}
+          <div className="pt-actions">
+            <button
+              className="accent"
+              disabled={s.busy || !!s.pending}
+              onClick={() => {
+                const operationId = crypto.randomUUID();
+                void s.submit(
+                  {
+                    action: "continue-wave",
+                    request: {
+                      operationId,
+                      encounterId: e.id,
+                      expectedRevision: e.revision,
+                    },
+                  },
+                  operationId,
+                  "Siguiente oleada preparada",
+                );
+              }}
+            >
+              Continuar a oleada {e.waves!.current + 1}
+            </button>
+            <button
+              disabled={s.busy || !!s.pending}
+              onClick={() => setAbandon(true)}
+            >
+              Abandonar intento
+            </button>
+          </div>
+        </CombatDialog>
+      )}
       {resultReady && resultOpen && combat.metrics && (
         <CombatDialog
           title="Resultado del encuentro"
@@ -336,6 +430,49 @@ function CombatSession({
             <h2>
               {playtestOutcomeNames[e.outcome ?? ""] ?? "Encuentro finalizado"}
             </h2>
+            {e.waves && (
+              <div>
+                {e.waves.rewardsState === "credited" ? (
+                  <>
+                    <h3>Premios del nivel</h3>
+                    <ul>
+                      {e.waves.rewards?.map((r) => (
+                        <li key={r.wave}>
+                          Oleada {r.wave}: {r.goldTokens} Fichas · P/M/G{" "}
+                          {r.crystals.small}/{r.crystals.medium}/
+                          {r.crystals.large}
+                        </li>
+                      ))}
+                    </ul>
+                    <p>
+                      Lote final: {e.waves.finalReward?.goldTokens ?? 0} Fichas
+                      · P/M/G {e.waves.finalReward?.crystals.small ?? 0}/
+                      {e.waves.finalReward?.crystals.medium ?? 0}/
+                      {e.waves.finalReward?.crystals.large ?? 0}
+                    </p>
+                    <p>
+                      Compra desbloqueada:{" "}
+                      {
+                        [
+                          "armadura avanzada",
+                          "Diskos",
+                          "Aliento de Dragón",
+                          "exoesqueleto",
+                          "Bobina Eléctrica",
+                        ][e.level! - 1]
+                      }
+                      .
+                    </p>
+                  </>
+                ) : (
+                  <p>
+                    {e.waves.rewardEligible
+                      ? "Los lotes provisionales se descartaron. Un reintento empieza en oleada 1."
+                      : "Repetición sin premios."}
+                  </p>
+                )}
+              </div>
+            )}
             {e.kind === "coliseum" && e.outcome === "won_encounter" && (
               <p>
                 Nivel {e.level} superado.{" "}

@@ -2120,6 +2120,22 @@ h3 {
   overflow-y: auto;
   overflow-x: hidden;
 }
+.technology-commands {
+  display: grid;
+  gap: 6px;
+  padding: 8px;
+  border-bottom: 1px solid #425a6b;
+}
+.technology-commands small {
+  display: block;
+  color: #acc5d3;
+  font-size: 0.72rem;
+}
+.technology-commands button {
+  text-align: left;
+  font-size: 0.78rem;
+  min-width: 0;
+}
 .dock-commands .command-list {
   border: 0;
   padding: 4px;

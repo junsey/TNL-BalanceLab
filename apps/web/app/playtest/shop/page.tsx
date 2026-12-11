@@ -104,7 +104,9 @@ export default function ShopPage() {
   const items = rows.filter(
     ({ item }) =>
       (item.kind === filter ||
-        (filter === "armor" && item.kind === "shield")) &&
+        (filter === "weapon" && item.kind === "device") ||
+        (filter === "armor" &&
+          (item.kind === "shield" || item.kind === "accessory"))) &&
       item.label
         .toLocaleLowerCase("es")
         .includes(query.toLocaleLowerCase("es")),

@@ -43,7 +43,11 @@ export function playtestCombatCharacter(
   const right = item(c.equipment.mainHand),
     left = item(c.equipment.offHand);
   const held = [right, left].filter((i) => i?.kind === "weapon");
-  const primary = held[0];
+  const primary =
+    held[0] ??
+    (c.equipment.device
+      ? c.inventory.find((i) => i.kind === "weapon")
+      : undefined);
   if (!primary?.catalogId)
     throw new RangeError("Equipá un arma poseída antes de entrar al combate");
   const model = models.weapons.find((w) => w.id === primary.catalogId);

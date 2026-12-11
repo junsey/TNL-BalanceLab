@@ -481,6 +481,25 @@ export function Detail({
           puede atacar primero.
         </p>
       );
+    case "COIL_DISCHARGE":
+      return (
+        <p>
+          ⚡ Bobina de {name(print(detail.actor))} →{" "}
+          {name(print(detail.targetActor))}: 1D6 ({print(detail.roll)}) −{" "}
+          {print(detail.reduction)} armadura = {print(detail.damage)} daño.
+          Cargas {print(detail.before)} → {print(detail.remaining)}.
+        </p>
+      );
+    case "TECHNOLOGY_DECLARED":
+      return (
+        <p>
+          {name(print(detail.actor))} usa{" "}
+          {detail.mode === "projection"
+            ? "Proyección ígnea"
+            : "Proyectil ígneo"}
+          : 2 Vigor, 1 carga. Cargas restantes {print(detail.remaining)}.
+        </p>
+      );
     case "DAGGER_PAIR":
       return (
         <p>

@@ -96,6 +96,15 @@ export function CatalogDetail({ item }: { item: PlaytestCatalogItem }) {
         {item.label}
       </h2>
       <p>{item.description}</p>
+      {item.device && (
+        <p>
+          Cargas máximas: {item.device.capacity} · Ranura corporal · Recarga
+          solo en Home
+        </p>
+      )}
+      {item.requiredLevel && (
+        <p>Compra: completar Coliseo nivel {item.requiredLevel}</p>
+      )}
       <ItemSprite item={item} />
       {item.weaponModes?.length > 0 && (
         <section className="pt-weapon-modes" aria-label="Modos de uso">

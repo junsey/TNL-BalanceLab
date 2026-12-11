@@ -44,6 +44,25 @@ export function ColiseumSelector() {
               <article className="pt-card" key={l.id}>
                 <p className="pt-eyebrow">Dificultad ordinal {l.order} / 5</p>
                 <h2>{l.label}</h2>
+                {l.waveCount && (
+                  <p>
+                    {l.waveCount} oleadas · Vigor se recupera entre combates
+                  </p>
+                )}
+                <p>
+                  Desbloquea compra de{" "}
+                  {
+                    [
+                      "armadura avanzada",
+                      "Diskos",
+                      "Aliento de Dragón",
+                      "exoesqueleto",
+                      "Bobina Eléctrica",
+                    ][l.id - 1]
+                  }
+                  .
+                </p>
+                {l.completed && <p>Repetición sin recompensas.</p>}
                 <strong>
                   {l.status === "pending"
                     ? "Configuración pendiente"

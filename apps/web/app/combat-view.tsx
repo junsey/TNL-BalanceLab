@@ -604,6 +604,7 @@ export function EnemyPanel({
 }
 
 const commands = [
+  { id: "technology", label: "Tecnología" },
   { id: "attack", label: "Atacar" },
   { id: "equipHands", label: "Cambiar arma" },
   { id: "move", label: "Mover" },
@@ -698,6 +699,8 @@ export function CommandMenu({
   const [proposedHands, setProposedHands] = useState<ReturnType<
     typeof handLoadout
   > | null>(null);
+  const [technologyConfirmation, setTechnologyConfirmation] =
+    useState<CombatAction | null>(null);
   const [groupIndex, setGroupIndex] = useState<number | null>(
     returnToAttack ? 0 : null,
   );
@@ -878,7 +881,8 @@ export function CommandMenu({
     (activeCategory === "attack" &&
       (!state.setup.rules.attackProfilesVersion || !!attackProfile)) ||
     activeCategory === "throwWeapon" ||
-    activeCategory === "feint";
+    activeCategory === "feint" ||
+    activeCategory === "technology";
   const choosingZone = activeCategory === "move" || activeCategory === "run";
   return (
     <details
@@ -904,6 +908,120 @@ export function CommandMenu({
               </p>
             )}
             <div className="command-content">
+              {!reaction && groupIndex === 0 && current?.fighter.technology && (
+                <section
+                  className="technology-commands"
+                  aria-label="Dispositivo corporal"
+                >
+                  <strong>
+                    {current.fighter.technology.model.kind === "dragon"
+                      ? "Aliento de Dragón"
+                      : "Bobina Eléctrica"}
+                  </strong>
+                  <small>
+                    Cargas {current.fighter.technology.remaining}/
+                    {current.fighter.technology.model.capacity}
+                    {current.fighter.technology.model.kind === "coil"
+                      ? current.fighter.technology.active
+                        ? " · Activa"
+                        : " · Apagada"
+                      : " · Mayor · 2 Vigor · 1 carga"}
+                  </small>
+                  {current.fighter.technology.model.kind === "dragon" ? (
+                    (["projection", "projectile"] as const).map((mode) => {
+                      const model =
+                        mode === "projection"
+                          ? current.fighter.technology!.model.area
+                          : current.fighter.technology!.model.projectile;
+                      const action = legal.find(
+                        (a) => a.kind === "technology" && a.mode === mode,
+                      );
+                      return (
+                        <button
+                          key={mode}
+                          disabled={!action}
+                          onClick={() => {
+                            if (!action) return;
+                            if (mode === "projection")
+                              setTechnologyConfirmation(action);
+                            else onCategory("technology");
+                          }}
+                        >
+                          <span>
+                            ◆{" "}
+                            {mode === "projection"
+                              ? "Proyección ígnea · Área Cerca"
+                              : "Proyectil ígneo · Objetivo visible"}
+                          </span>
+                          {model && (
+                            <small>
+                              Habilidad{" "}
+                              {attackSkill(current.fighter, model).capacity}% ·{" "}
+                              {model.damage.toUpperCase()} | +
+                              {model.halfExtra.toUpperCase()} | +
+                              {model.quarterExtra.toUpperCase()}
+                            </small>
+                          )}
+                        </button>
+                      );
+                    })
+                  ) : (
+                    <button
+                      disabled={!legal.some((a) => a.kind === "technology")}
+                      onClick={() => {
+                        const a = legal.find((a) => a.kind === "technology");
+                        if (a) onAction(a);
+                      }}
+                    >
+                      ◇{" "}
+                      {current.fighter.technology.active
+                        ? "Desactivar"
+                        : "Activar"}{" "}
+                      Bobina · 0 Vigor
+                    </button>
+                  )}
+                  {current.fighter.technology.model.kind === "dragon" && (
+                    <small>
+                      La proyección afecta a aliados. Sin recarga durante el
+                      intento.
+                    </small>
+                  )}
+                </section>
+              )}
+              {!reaction &&
+                groupIndex === 0 &&
+                legal
+                  .filter((a) => a.kind === "creatureArea")
+                  .map((a) => (
+                    <button key={JSON.stringify(a)} onClick={() => onAction(a)}>
+                      ◆ Rodar · Área · 3 Vigor
+                    </button>
+                  ))}
+              {technologyConfirmation && (
+                <CombatDialog
+                  title="Confirmar proyección ígnea"
+                  initialFocusTitle
+                  onClose={() => setTechnologyConfirmation(null)}
+                >
+                  <p>
+                    Afectará a todos los demás ocupantes vivos de tu zona,
+                    incluidos aliados. Cuesta una Mayor, 2 Vigor y 1 carga,
+                    aunque falle.
+                  </p>
+                  <button
+                    className="accent"
+                    onClick={() => {
+                      onAction(technologyConfirmation);
+                      setTechnologyConfirmation(null);
+                    }}
+                  >
+                    Proyectar fuego
+                  </button>
+                  <button onClick={() => setTechnologyConfirmation(null)}>
+                    Cancelar
+                  </button>
+                </CombatDialog>
+              )}
               {!editor && !reaction && (
                 <nav className="command-list" aria-label="Comandos">
                   {groups.map((group, index) => (
@@ -2214,6 +2332,30 @@ export function CharacterSheet({
             {durability(fighter.shield)}
           </p>
         )}
+        {fighter.technology && (
+          <p>
+            <strong>
+              {fighter.technology.model.kind === "dragon"
+                ? "Aliento de Dragón"
+                : "Bobina Eléctrica"}
+            </strong>{" "}
+            · Cargas {fighter.technology.remaining}/
+            {fighter.technology.model.capacity} ·{" "}
+            {fighter.technology.active ? "Activo" : "Apagado"} · Ranura corporal
+          </p>
+        )}
+        {fighter.electricProtector && <p>Protector contra Bobina equipado</p>}
+        {fighter.armor?.model.attributeBonuses &&
+          fighter.armor.remaining !== 0 &&
+          fighter.sheet && (
+            <p>
+              Fuerza {fighter.sheet.attributes.strength} +5 ={" "}
+              {fighter.sheet.attributes.strength + 5}; Destreza{" "}
+              {fighter.sheet.attributes.dexterity} +5 ={" "}
+              {fighter.sheet.attributes.dexterity + 5}. Capacidades asociadas
+              +10; reservas naturales.
+            </p>
+          )}
       </section>
       {!!fighter.conditions?.length && (
         <section className="sheet-wide">

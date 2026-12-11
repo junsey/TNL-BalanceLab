@@ -10,6 +10,8 @@ const slots = [
   ["mainHand", "Mano principal"],
   ["offHand", "Mano secundaria"],
   ["armor", "Armadura"],
+  ["device", "Dispositivo corporal"],
+  ["accessory", "Protector"],
 ] as const;
 type Slot = (typeof slots)[number][0];
 type DropSlot = Slot | "shield";
@@ -213,6 +215,17 @@ export default function EquipmentPage() {
         >
           {c?.equipment.armor ? "Cambiar armadura" : "Equipar armadura"}
         </button>
+      ) : !equipped(selection.id) &&
+        (selection.kind === "device" || selection.kind === "accessory") ? (
+        <button
+          disabled={locked}
+          onClick={() =>
+            void equip(selection.id, selection.kind as "device" | "accessory")
+          }
+        >
+          Equipar{" "}
+          {selection.kind === "device" ? "dispositivo corporal" : "protector"}
+        </button>
       ) : null}
       {equipped(selection.id) && (
         <button
@@ -266,6 +279,18 @@ export default function EquipmentPage() {
         <div className="pt-equipment-grid">
           <aside className="pt-card">
             <h2>Equipo actual</h2>
+            {c.inventory.some(
+              (i) =>
+                i.id === c.equipment.armor && i.catalogId === "exoskeleton",
+            ) && (
+              <p>
+                Fuerza {c.progression.attributes.strength} +5 ={" "}
+                {c.progression.attributes.strength + 5} · Destreza{" "}
+                {c.progression.attributes.dexterity} +5 ={" "}
+                {c.progression.attributes.dexterity + 5}. Capacidades asociadas
+                +10; reservas naturales sin cambio. Sin bono si está roto.
+              </p>
+            )}
             <p className="pt-muted pt-drag-help">
               Arrastrá un arma, armadura o escudo a su ranura.
             </p>

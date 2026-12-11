@@ -757,6 +757,7 @@ export function Coliseum({
   const options = legal.filter(
     (a) =>
       a.kind === category &&
+      (a.kind !== "technology" || a.mode === "projectile") &&
       (a.kind !== "attack" ||
         (a.weaponId === weaponId &&
           a.actionCost === attackActionCost &&

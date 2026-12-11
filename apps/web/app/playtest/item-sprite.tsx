@@ -19,7 +19,7 @@ export function ItemSprite({
     cyan = "#79ddd3";
   let art;
   if (item.kind === "armor") {
-    const heavy = item.id === "avanzada",
+    const heavy = item.id === "avanzada" || item.id === "exoskeleton",
       medium = item.id === "media";
     art = (
       <>
@@ -77,6 +77,21 @@ export function ItemSprite({
         <path fill={light} d="M12 12h2v8h-2z" />
         <path fill={shade} d="M18 12h2v2h-2zM18 17h2v2h-2zM15 25h2v6h-2z" />
         <path fill={gold} d="M10 23h12v2H10z" />
+      </>
+    );
+  } else if (item.kind === "device" || item.kind === "accessory") {
+    art = (
+      <>
+        <path fill={dark} d="M8 5h16v22H8zM5 10h3v12H5zM24 10h3v12h-3z" />
+        <path fill={shade} d="M10 7h12v18H10z" />
+        <path fill={gold} d="M11 9h10v2H11zM11 21h10v2H11z" />
+        {item.id === "dragon-breath" ? (
+          <path fill="#f69a55" d="M15 10l5 5-2 7h-5l-2-5 4-7z" />
+        ) : item.kind === "accessory" ? (
+          <path fill={cyan} d="M12 12h8v7l-4 3-4-3z" />
+        ) : (
+          <path fill="#7ec8ff" d="M12 12h8v2h-8zM12 16h8v2h-8zM12 20h8v2h-8z" />
+        )}
       </>
     );
   } else return null;
