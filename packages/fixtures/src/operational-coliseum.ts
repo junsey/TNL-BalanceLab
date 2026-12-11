@@ -1,5 +1,5 @@
 import { currentCreatureCatalog } from "./coliseum.ts";
-import { fighterState, type Fighter } from "../../engine/src/attack.ts";
+import { fighterState } from "../../engine/src/attack.ts";
 import { rollDice } from "../../engine/src/dice.ts";
 import { seedRng } from "../../engine/src/rng.ts";
 import {

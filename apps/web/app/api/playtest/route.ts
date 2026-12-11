@@ -27,9 +27,9 @@ import {
   recognizePlaytestPossessions,
 } from "../../../../../packages/engine/src/playtest-equipment.ts";
 import {
-  playtestEncounterProvider,
-  playtestLevelCatalog,
-} from "../../../../../packages/fixtures/src/playtest-encounters.ts";
+  coliseumWavesProvider as playtestEncounterProvider,
+  waveLevelCatalog as playtestLevelCatalog,
+} from "../../../../../packages/fixtures/src/coliseum-wave-provider.ts";
 import {
   startPlaytestRequest,
   playtestActionRequest,

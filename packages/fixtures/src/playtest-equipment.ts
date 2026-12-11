@@ -12,7 +12,8 @@ import {
   exoskeletonArmor,
 } from "../../engine/src/technology.ts";
 export const playtestArmors = [...armors, exoskeletonArmor];
-export const playtestEquipmentCatalogVersion = "playtest-equipment-v5-unlocks";
+export const playtestEquipmentCatalogVersion =
+  "playtest-equipment-v6-body-technology";
 const weaponPrices: Record<string, number> = {
   daga: 15,
   "espada-corta": 30,

@@ -239,6 +239,7 @@ const stateSchema = z.strictObject({
       capacity: count,
       remaining: z.array(id).max(64),
       ranged: z.boolean(),
+      paidCost: count.optional(),
     })
     .nullable()
     .optional(),
@@ -1033,7 +1034,8 @@ function unprofiledLegalActions(state: TacticalState, id: string): Action[] {
   if (
     state.setup.rules.technologyVersion &&
     fighter.technology &&
-    fighter.technology.durability !== 0
+    fighter.technology.durability !== 0 &&
+    fighter.recovery === "none"
   ) {
     const device = fighter.technology;
     if (device.model.kind === "coil" && actor.minor)
@@ -2007,6 +2009,9 @@ export function stepTacticalAction(
   const details: Detail[] = [];
   if (ai) details.push({ kind: "AI_DECISION", ...ai });
   const spendsMajor =
+    (decision.kind === "technology" &&
+      (decision.mode === "projection" || decision.mode === "projectile")) ||
+    decision.kind === "creatureArea" ||
     (decision.kind === "attack" && decision.actionCost !== "minor") ||
     [
       "run",
@@ -2227,6 +2232,7 @@ export function stepTacticalAction(
       state.areaAttack = {
         actor: decision.actor,
         model,
+        paidCost: attackVigorCost(model),
         roll: test.roll,
         capacity: attackSkill(actor.fighter, model).capacity,
         remaining: targets,
@@ -2294,6 +2300,7 @@ export function stepTacticalAction(
       state.areaAttack = {
         actor: decision.actor,
         model,
+        paidCost: 2,
         roll: test.roll,
         capacity,
         remaining: targets,
@@ -3144,9 +3151,13 @@ export function stepTacticalAction(
       : null;
     details.push({
       ...result.event,
+      cost: area.paidCost ?? 0,
+      ...(area.paidCost &&
+        area.model.damageType === "thermal" && { chargeCost: 1 }),
       actor: source.fighter.id,
       targetActor: nextId,
     });
+    area.paidCost = 0;
     if (!area.remaining.length) state.areaAttack = null;
   }
   // Only actual zone changes in this action trigger coils: never initial spawn,

@@ -39,3 +39,41 @@ Catálogo experimental aparte con siete criaturas originales (misma generación)
 
 ## 07 — Interfaz
 Selector muestra cantidades de oleadas, bloqueo, desbloqueo comercial y repetición sin premios. Combate mantiene layout compacto/intercambio y añade contador de oleada, transición bloqueada sin compras/equipo/curación y botón de continuación idempotente, Salud/Mental/cargas/consumibles y premio provisional. Cierre separa lotes y total; fracaso avisa pérdida y reinicio. Nuevo slot corporal/protector, iconos SVG internos, tarjeta de atributos naturales/efectivos, catálogo bloqueado visible. Tecnología compartida con Avanzado: proyectil selecciona objetivo del mapa, área pide confirmar aliados/coste antes de declarar, Bobina control Menor y registro de descargas. Tipado de frontend correcto; capturas multi-ancho y axe masivos diferidos por pedido.
+
+## 08 — Activación y primera entrega
+La API activa coliseumWavesProvider para nuevos intentos; el proveedor de encuentro
+único sigue disponible y random lo conserva. No se convierten partidas anteriores.
+Versiones: playtest-waves-provider-v1, coliseum-waves-v1,
+coliseum-operational-v1, coliseum-wave-rewards-v1,
+playtest-equipment-v6-body-technology y body-technology-v1; oportunidad de salida
+zone-exit-opportunity-v2. Aprendizaje mínimo 10 sin cambios. JSON aditivo, sin
+migración SQL destructiva. CI incluye runner mínimo y artefactos de oleadas.
+
+Primera implementación: build producción y typecheck completos aprobados; lint
+local detectó dos imports sin uso, corregidos y comprobados. Siete comprobaciones
+focales finales aprobadas, además de las de oportunidad/catálogo anteriores.
+La muestra fuerte N1 ganó tres oleadas reales: 19 Fichas provisionales + 10 del
+lote final = 29 acreditadas. No se fabricó una victoria ni se reinició Salud.
+
+Por petición explícita de ahorrar tokens y dejar pruebas extensas para después:
+pendientes circuito HTTP/SQL ampliado del Coliseo, QA visual/axe/teclado en todos
+los tamaños, matriz completa de tecnologías/estados, auditoría de Vigor posterior
+y calibración 30/100. Las pruebas/fixtures anteriores pueden necesitar adaptación
+al cambio de una batalla por nivel a una cadena y a bloqueos comerciales; no se
+desactivan reglas para satisfacer expectativas antiguas. No se afirma CI verde
+ni QA autenticado de producción. Los modelos definitivos conservan sus pendientes
+no implementados; las variantes nuevas solo habilitan las acciones expresas.
+
+Hitos publicados en main:
+- 01: 32f3a14, oportunidades versionadas.
+- 02: 7eb648f, contrato y continuidad de recursos.
+- 03: 248e157, premios y desbloqueos.
+- 04: b60c86f, tecnología y exoesqueleto.
+- 05: 0c3f35c, catálogo operativo.
+- 06: 9f61542, composiciones y runner.
+- 07: fe7e41a, interfaz. Vercel confirmó éxito de este hito.
+- 08: commit de activación que incorpora este registro; consultar git log.
+
+Reportes iniciales: reports/coliseum-waves-v1/summary.md, simulation.json,
+simulation.csv e initial-weak.json. Se distinguen carga mecánica fija y progreso
+prerrequisito de fixture de una progresión económica real; no se garantiza balance.

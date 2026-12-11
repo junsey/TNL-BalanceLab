@@ -387,7 +387,9 @@ export default function EquipmentPage() {
                     !!definition &&
                     (!!definition.weapon ||
                       !!definition.armor ||
-                      !!definition.shield);
+                      !!definition.shield ||
+                      !!definition.device ||
+                      !!definition.accessory);
                 return (
                   <button
                     className={

@@ -9,7 +9,7 @@ import { playtestCombatCharacter } from "../../engine/src/playtest-combat-charac
 import { currentCalculationVersion } from "../../engine/src/current-rules.ts";
 import { seedRng, rollDie } from "../../engine/src/rng.ts";
 import { currentCreatureCatalog } from "./coliseum.ts";
-import { weapons, armors } from "./index.ts";
+import { weapons } from "./index.ts";
 import {
   playtestShields,
   playtestArmors,

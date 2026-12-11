@@ -33,6 +33,7 @@ jobs:
       - run: npm run build
       - run: npm run audit:rewards
       - run: npm run audit:vigor
+      - run: npm run simulate:coliseum-waves -- --attempts=1
       - run: npm run test:web
         env:
           TNL_TEST_DATABASE_URL: postgresql://tnl:test@127.0.0.1:5432/tnl
@@ -90,6 +91,7 @@ jobs:
             reports/shop-v1/
             reports/playtest-fixes/
             reports/combat-vigor-v1/
+            reports/coliseum-waves-v1/
             reports/combat-card-exchange-fixes/
             reports/creation-ui/
             reports/creation-wizard/

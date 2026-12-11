@@ -281,6 +281,7 @@ export function EncounterWindow({
             {typeof offense.cost === "number" && (
               <span>{offense.cost} Vigor</span>
             )}
+            {offense.chargeCost === 1 && <span>1 carga</span>}
             {typeof offense.energyCost === "number" &&
               offense.energyCost > 0 && (
                 <span>{offense.energyCost} Energía</span>
